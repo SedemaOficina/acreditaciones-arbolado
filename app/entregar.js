@@ -1,11 +1,14 @@
-/* entregar.js · «Entregar la credencial» (personal; P203, 13/12/2026). ?folio=APD-S-… (la solicitud aprobada)
+/* entregar.js · «Entregar la credencial» (personal; P203, 13/12/2026). ?folio=APD-S-… (la solicitud)
    El día del examen, a quien aprobó (decisión 2026-10-17), en el Vivero (decisión 2026-10-18). Cada parte aparece cuando
    se cumple la anterior y se ve una a la vez, con los pasos en la columna de la persona (22/12/2026):
-     1. comprobar la identidad con la identificación oficial y emitir la acreditación (apd.acreditacion_alta);
-     2. tomar la fotografía de la credencial (requisito foto_credencial, momento «entrega»);
-     3. imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado
+     1. comprobar la identidad con la identificación oficial y tomar la fotografía de la credencial (requisito
+        foto_credencial, momento «entrega»);
+     2. imprimir la credencial (con esa fotografía) y el comprobante de recepción; cargar el comprobante firmado
         (acuse_entrega) y registrar la entrega (apd.acreditacion_cambio: sin las dos cargas responde sin_foto_credencial o
         sin_acuse_entrega; decisiones 2026-10-14).
+   La acreditación llega emitida: la emite la base al aprobar, con la fecha del examen (apd.emitir_al_aprobar; decisión de
+   Liber del 29/12/2026). Sólo la de una institución de gobierno que paga en parcialidades se emite aquí, antes de lo
+   demás y con la fecha del día, cuando Facturación confirma que liquidó (apd.acreditacion_alta).
    En la prueba, lo emitido y lo entregado son eventos de app/archivos-prueba.js («emitir», «entregada») y los archivos se
    guardan en este navegador con el folio «entrega:<número>». Después de guardar se vuelve a leer: si la base no lo habría
    aplicado, se retira y se dice (nunca un éxito falso). El directivo sólo consulta (P201). */
@@ -25,7 +28,7 @@
 
   function avisoHecho(datos, p, a) {
     const textos = {
-      emitida: ['ok', 'Acreditación emitida', `${a && APD.iniciaEn(a) > a.emitida_en ? `Empieza el ${fechaCorta(APD.iniciaEn(a))}, al terminar la anterior,` : 'Ya está vigente'} y «Verificar» la encuentra. Ahora tome la fotografía de la credencial.`],
+      emitida: ['ok', 'Acreditación emitida', `${a && APD.iniciaEn(a) > a.emitida_en ? `Empieza el ${fechaCorta(APD.iniciaEn(a))}, al terminar la anterior,` : 'Ya está vigente'} y «Verificar» la encuentra. Ya puede entregar la credencial.`],
       foto: ['ok', 'Fotografía guardada', 'Imprima la credencial y el comprobante de recepción, pida a la persona que firme el comprobante y cárguelo.'],
       entregada: ['ok', 'Entrega registrada', 'La persona ve en «Mis trámites» su credencial entregada y puede imprimir de nuevo su comprobante.']
     };
@@ -80,7 +83,8 @@
     avisoHecho(datos, p, a);
     document.title = `Entregar la credencial · ${nombre} · Personal · Acreditaciones de arbolado urbano`;
     /* La persona, su acreditación y los pasos en la columna (decisión de Liber del 22/12/2026, el diseño de «Cotejo documental») */
-    const PASOS = ['Identidad', 'Fotografía', 'Comprobante y entrega'];
+    const espera = APD.esperaLiquidacion(datos, s);
+    const PASOS = ['Identidad y fotografía', 'Comprobante y entrega'];
     const columna = (pasos, actual, alIr) => P.columnaDeTrabajo(datos, { p, caso: `${APD.TIPOS[s.tipo_acreditacion]} · ${(APD.MODALIDADES[s.modalidad] || '').toLocaleLowerCase('es-MX')}`,
       linea: a ? [el('span', { class: 'mono', texto: a.numero }), `vigente ${APD.iniciaEn(a) > a.emitida_en ? `del ${fechaCorta(APD.iniciaEn(a))} al` : 'hasta el'} ${fechaCorta(a.vence_en)}`] : [el('span', { class: 'mono', texto: s.folio })],
       detalle: ['Grupo y calificación', [['Solicitud', s.folio], ['Grupo', g ? APD.grupoTitulo(g, datos) : ''], ['Calificación', examen ? `${examen.calificacion} (examen del ${fechaCorta(examen.presentado_en)})` : '']]],
@@ -110,11 +114,12 @@
       di('Esta solicitud no tiene una acreditación por entregar: se entrega a quien aprobó el examen.');
       return;
     }
-    if (soloConsulta) { columna([]); pinta(a ? 'Emitida · por entregar' : 'Aprobada · por emitir', 'marcha'); di('La entrega la registra el personal del Vivero; aquí solo se consulta.'); return; }
+    if (!a && !espera) { columna([]); pinta('Sin acreditación', 'terminado'); di('La acreditación que renovaba se canceló: esta no se emite.'); return; }
+    if (soloConsulta) { columna([]); pinta(a ? 'Por entregar' : 'Su institución debe', a ? 'marcha' : 'pend'); di('La entrega la registra el personal del Vivero; aquí solo se consulta.'); return; }
 
-    /* 1 · Comprobar la identidad y emitir */
+    /* Con parcialidades: emitir cuando la institución ya liquidó */
     if (!a) {
-      columna(PASOS, 0);
+      columna([]);
       muestra('emitir');
       const form = $('#emitir');
       FormKit.iniciar(form, {
@@ -132,21 +137,23 @@
       return;
     }
 
-    /* 2 y 3 · Fotografía, impresión y comprobante firmado */
+    /* 1 y 2 · Identidad y fotografía; impresión y comprobante firmado */
     cargasDe(a).then((docs) => {
       const tomada = ultima(docs, 'foto_credencial');
       const formF = $('#foto');
       /* Con la fotografía guardada toca el comprobante; se puede regresar a tomar otra desde los pasos o con «Tomar otra» */
       const alPaso = (n, titulo) => () => { muestra(n); $(titulo).focus(); };
-      const pasos = columna(PASOS, tomada ? 2 : 1, tomada ? { 1: alPaso('foto', '#t-foto'), 2: alPaso('comprobante', '#t-comprobante') } : {});
+      const pasos = columna(PASOS, tomada ? 1 : 0, tomada ? { 0: alPaso('foto', '#t-foto'), 1: alPaso('comprobante', '#t-comprobante') } : {});
       muestra(tomada ? 'comprobante' : 'foto');
       if (tomada) {
         const otra = el('button', { type: 'button', class: 'btn-enlace', texto: 'Tomar otra' });
-        otra.addEventListener('click', () => { pasos.ir(1); alPaso('foto', '#t-foto')(); });
+        otra.addEventListener('click', () => { pasos.ir(0); alPaso('foto', '#t-foto')(); });
         $('[data-foto-guardada]').replaceChildren(el('div', { class: 'foto-guardada' }, [
           el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('img', { class: 'perfil-imagen', src: URL.createObjectURL(tomada.blob), alt: `Fotografía de la credencial de ${nombre}` })]),
           el('div', {}, [el('p', { class: 'texto-gris', texto: `Fotografía guardada el ${fechaCorta(A.alCorte(datos, tomada.cargado_en), { hora: true })}.` }), otra])]));
         $('#t-foto').textContent = 'Tome otra fotografía';
+        // La identidad ya se comprobó con la primera
+        $('[data-campo="identidad"]', formF).hidden = true;
         formF.before(el('p', { class: 'bajada', texto: 'Sustituye a la que ya guardó.' }));
         $('[data-accion="enviar"]', formF).textContent = 'Guardar otra fotografía';
       }

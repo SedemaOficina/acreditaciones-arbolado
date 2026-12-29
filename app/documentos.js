@@ -307,7 +307,8 @@
           ['Calificación', c.examen ? `${Number(c.examen.calificacion).toFixed(1)} (mínima ${min != null ? min.toFixed(1) : '—'})` : ''],
           ['Resultado', texto]
         ])]),
-        parrafo(aprobo ? 'La Secretaría emite tu acreditación con la fecha del examen. Recoge tu credencial en la oficina del Vivero, con tu identificación oficial.'
+        parrafo(aprobo && c.s.estado === 'aprobada' && APD.enParcialidades(datos, c.s) ? 'Tu acreditación se emite cuando tu institución termine de pagar el curso, con la fecha de ese día.'
+          : aprobo ? 'Tu acreditación se emitió con la fecha del examen. Recoge tu credencial en la oficina del Vivero, con tu identificación oficial.'
           : 'Para obtener la acreditación haces un trámite nuevo, con su pago.')
       ] });
   }

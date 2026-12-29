@@ -136,13 +136,13 @@
     const x = APD_PERSONAL.esperaDeCurso(datos, s.tipo_acreditacion, s.modalidad);
     return !x.abierto && x.falta ? x.lista.length : 0;
   }
-  // Emisión y entrega simuladas en un paso (el atajo; la pantalla del personal es «Entregar la credencial», P203):
-  // evento «emitida» de la prueba (archivos-prueba.js)
+  // La entrega simulada en un paso (el atajo; la pantalla del personal es «Entregar la credencial», P203): evento
+  // «emitida» de la prueba (archivos-prueba.js). La acreditación ya la emitió el examen aprobado (29/12/2026)
   async function entrega(st) {
     const A = global.APD_ARCHIVOS_PRUEBA;
     if (!A || !A.guardaEventoAcreditacion({ tipo: 'emitida', folio: st.folio, por: 'recorrido.prueba' })) return 'No se pudo guardar en este navegador.';
     const datos = await APD.cargar();
-    return acreditacionDe(st, datos) ? '' : 'La acreditación no se emitió: la solicitud tiene que estar aprobada.';
+    return (acreditacionDe(st, datos) || {}).entregada_en ? '' : 'La credencial no se entregó: la persona tiene que haber aprobado el examen.';
   }
   /* ── El curso del recorrido (st.curso, «poda-nueva» si no dice) ── */
   const CURSOS = ['poda-nueva', 'poda-renovacion', 'dictaminador-nueva', 'dictaminador-renovacion'];
@@ -486,10 +486,10 @@
     { papel: PERSONA, quien: nombreDe, titulo: 'Mira tu resultado y recoge tu credencial',
       que: () => 'En «Mis trámites», mira tu resultado y lo que sigue para recoger tu credencial. Con la credencial entregada, «Credencial y comprobante de recepción» la muestra lista para imprimir.',
       pantalla: () => 'tramites.html', sesion: 'persona',
-      extra: (st, datos) => (acreditacionDe(st, datos) ? null : { nota: 'La Secretaría emite tu acreditación y te entrega la credencial en «Entregar la credencial» del personal (Acreditaciones → Credenciales por entregar). Para seguir rápido, aquí se puede simular.', boton: 'Simular la entrega de la credencial', accion: () => entrega(st) }),
+      extra: (st, datos) => ((acreditacionDe(st, datos) || {}).entregada_en ? null : { nota: 'Tu acreditación ya se emitió con la fecha del examen. La Secretaría te entrega la credencial en «Entregar la credencial» del personal (Acreditaciones → Credenciales por entregar). Para seguir rápido, aquí se puede simular.', boton: 'Simular la entrega de la credencial', accion: () => entrega(st) }),
       hecho: (st, datos) => {
         const a = acreditacionDe(st, datos);
-        if (!a) return null;
+        if (!a || !a.entregada_en) return null;
         st.numero = a.numero;
         return `Recibiste tu credencial: acreditación ${a.numero}, vigente ${APD.iniciaEn(a) > a.emitida_en ? `del ${APD.fechaCorta(APD.iniciaEn(a))} al` : 'hasta el'} ${APD.fechaCorta(a.vence_en)}.`;
       },
