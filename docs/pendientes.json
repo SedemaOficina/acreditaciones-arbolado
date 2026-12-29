@@ -1016,6 +1016,22 @@
       "recomendacion": "Quien perdió su correo no lee el aviso que sale al anterior: si alguien del personal cambiara un correo sin la persona presente, sólo quedaría el registro. Propuesta (revisión de P242): una lista para la Dirección con cada cambio, quién lo hizo, cuándo, dónde y con qué motivo. Hoy eso se ve en la ficha de cada persona, en «Datos corregidos», y en la bitácora."
     },
     {
+      "id": "P282",
+      "grupo": "estandar",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Hallazgo del estándar de formularios 1.10.1: la ventana de confirmar acepta el «Sí» desde que se abre",
+      "recomendacion": "El segundo clic de un doble clic puede caer en «Sí» y confirmar sin que la persona lea la ventana; pasaba al enviar el examen. Propuesta: que FormKit.confirma no acepte «Sí» durante el primer medio segundo ni en el segundo clic de un doble clic. Mientras, el proyecto lo resuelve en el examen (app/examen.js)."
+    },
+    {
+      "id": "P283",
+      "grupo": "sia",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Que el servidor guarde el acuse de la solicitud al recibirla",
+      "recomendacion": "El acuse es el comprobante de lo que la persona entregó. La versión de prueba lo arma cada vez con lo cargado hasta el envío. Propuesta: que el servidor guarde el documento al recibir la solicitud y entregue siempre ese mismo, aunque después cambien el nombre, la CURP o los documentos."
+    },
+    {
       "id": "P284",
       "grupo": "verificacion",
       "bloquea": "no",

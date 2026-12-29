@@ -80,12 +80,12 @@ paso que falle. Los resultados de la última corrida de cada prueba están en la
 
 Requiere un clon de `SedemaOficina/estandares-sia` junto a este repositorio (el Estándar de formularios del SIA 1.10.3
 vive en su carpeta `formularios/`) y `npm install` (Playwright para las pruebas). La 1.10.3 no tiene etiqueta: se usa su
-commit `f701d71`, el mismo que usa GitHub; con otra versión del estándar el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
+commit `9f0e7b2`, el mismo que usa GitHub; con otra versión del estándar el sitio saldría distinto. `construir-sitio` anota la versión en `sitio/formkit/LEEME.md`. Playwright necesita su navegador:
 `npx playwright install chromium`, o `CHROMIUM=<ruta a un Chromium>` en cada prueba. `npm run textos` requiere Python
 con `openpyxl`.
 
 ```sh
-git clone https://github.com/SedemaOficina/estandares-sia ../estandares-sia && git -C ../estandares-sia checkout f701d71
+git clone https://github.com/SedemaOficina/estandares-sia ../estandares-sia && git -C ../estandares-sia checkout 9f0e7b2
 npm run construir-sitio -- ../estandares-sia/formularios   # copia el estándar, la versión, los ficticios y genera los documentos
 npm run probar-esquemas -- ../estandares-sia/formularios   # esquemas del servidor y su validación con validar.mjs
 AXE=../estandares-sia/formularios/vendor/axe-core/axe.min.js npm run probar-sitio   # sirve sitio/ en el puerto 8765 mientras dura (herramientas/con-servidor.sh); teléfono y escritorio, consola, accesibilidad, capturas
@@ -96,6 +96,7 @@ npm run acomodos                                    # todas las pantallas a 390,
 npm run probar-lector                               # lectura automática de la CURP y de la constancia (reglas y en el sitio)
 npm run probar-revelado                             # revelado progresivo: nada condicional a la vista antes de tiempo, nada deshabilitado
 npm run probar-menu                                 # menú de pruebas: todas sus paradas con «Siguiente», en teléfono y computadora
+npm run probar-tramites                             # los cuatro cursos de punta a punta y trámites encadenados de la misma persona, en teléfono y computadora
 npm run lint                                        # ESLint, sólo reglas que marcan errores reales (eslint.config.mjs)
 npm run verificar-esquema                           # tablas y modelo de datos generados al día con db/esquema.json
 npm run pendientes -- --verificar                   # documentos generados de pendientes al día
@@ -106,7 +107,7 @@ node herramientas/construir-artefacto.mjs <carpeta> # la misma versión de prueb
 Cada push y cada PR corren solos en GitHub (`.github/workflows/pruebas.yml`, pestaña «Actions»): la base en un
 PostgreSQL 16 desechable (`probar-base`, y que los ficticios regenerados sean los guardados), y el sitio con el
 estándar 1.10.3 (ESLint, que `sitio/` sea lo que construye el generador, `auditar-campos` del estándar, pendientes y esquemas al día, `probar-sitio` con axe,
-`probar-lector`, `probar-examen`, `probar-volumen`, `probar-revelado`, `probar-menu` y `acomodos`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
+`probar-lector`, `probar-examen`, `probar-volumen`, `probar-revelado`, `probar-menu`, `probar-tramites` y `acomodos`). Si algo falla, el commit o el PR queda en rojo. No publica: la publicación sigue
 siendo `publicar-sitio.sh`, a mano. Las baterías anotan cada falla y siguen; una parte que se detiene cuenta como falla.
 
 ## Lo que este proyecto toca del SIA

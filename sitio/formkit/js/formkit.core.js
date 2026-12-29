@@ -498,8 +498,8 @@
       }
 
       /* Lo que se contesta en cada visita (consentimientos, declaraciones) no vuelve marcado: al recargar, Firefox repone
-         las casillas si no llevan autocomplete="off" (P260). */
-      if (el.hasAttribute('data-sin-borrador')) for (const c of $$('input[type="checkbox"],input[type="radio"]', el)) if (!c.hasAttribute('autocomplete')) c.autocomplete = 'off';
+         las casillas antes de que arranque el formulario, y aquí regresan a como las trae la página (P260). */
+      if (el.hasAttribute('data-sin-borrador')) for (const c of $$('input[type="checkbox"],input[type="radio"]', el)) c.checked = c.defaultChecked;
 
       /* Texto largo: contador y crecimiento automático. */
       const area = t === 'texto' ? $('textarea', el) : null;

@@ -70,7 +70,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: SedemaOficina/estandares-sia
-          ref: be4698f6c669453d6ea5aaa2ce5fafcd6685bd9a
+          ref: 9f0e7b2de84b446bf5e4759839806954bf0f29e2
           path: .estandares
       - uses: actions/setup-node@v4
         with:
@@ -115,6 +115,9 @@ jobs:
       - name: probar-menu (todas las paradas del menú de pruebas, en teléfono y computadora; 26/12/2026)
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh probar-menu npm run probar-menu
+      - name: probar-tramites (trámites completos y encadenados de la misma persona, en teléfono y computadora; 29/12/2026)
+        if: ${{ !cancelled() }}
+        run: bash herramientas/en-github.sh probar-tramites npm run probar-tramites
       - name: revisar-acomodos (avisos partidos, pasos corridos, columnas angostas; reporte de Liber del 14/12/2026)
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh revisar-acomodos npm run acomodos
