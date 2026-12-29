@@ -14138,7 +14138,8 @@ async function sinInternet(navegador, ancho, alto) {
     const { c, page, errores } = await contexto26(navegador, ancho, alto);
     await page.goto(BASE + `asistencia.html?folio=${G}`);
     await page.waitForSelector('.asistencia-fila');
-    const accion = () => page.evaluate(() => APD_PRUEBAS_AQUI()[0][0]);
+    // La pantalla la publica al final de su carga: al recargar, el aviso de la cola puede salir antes
+    const accion = async () => { await page.waitForFunction(() => window.APD_PRUEBAS_AQUI); return page.evaluate(() => APD_PRUEBAS_AQUI()[0][0]); };
     comprueba(await accion() === 'Quitar la conexión', t('el menú de pruebas quita la conexión'));
     await page.evaluate(() => APD_PRUEBAS_AQUI()[0][1]());
     await marcaTodas(page, 0);
