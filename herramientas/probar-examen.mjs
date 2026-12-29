@@ -247,6 +247,9 @@ async function enviar(ex) {
   const antes4 = await ap.evaluate((x) => { const r = JSON.parse(localStorage.getItem(`apd.examen.c.${x}`)); return { ins: r.inscripcion_id, respuestas: Object.keys(r.respuestas).length }; }, c4);
   const quedaba = await ap.evaluate((x) => APD_EXAMEN_API.estado(x).restante_ms, c4);
   await ap.evaluate(() => localStorage.setItem('apd.examen.prueba.reloj', String(20 * 60000))); // pasan 20 minutos suspendido
+  // Suspendido y sin código nuevo, lo dicen la ficha del grupo y «Mis trámites» (auditoría 2026-12-29, C7-03)
+  const dato4 = await ap.evaluate((x) => APD.cargar().then((d) => (d.inscripcion.find((i) => i.id === x) || {}).examen_suspendido), antes4.ins);
+  ok(dato4 && dato4.motivo.includes('teléfono'), 'suspendido: la inscripción lleva el motivo que leen la persona y la ficha del grupo');
   const renglon4 = ap.locator(`li.persona-examen[data-ins="${antes4.ins}"]`);
   await captura(ap, 'examen-suspendido-escritorio');
   await renglon4.locator('[data-accion="reponer"]').click();

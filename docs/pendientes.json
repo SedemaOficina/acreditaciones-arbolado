@@ -1038,6 +1038,22 @@
       "desde": "2026-12-29",
       "titulo": "Detalles menores de Firefox y Safari",
       "recomendacion": "Quedaron de las pruebas del 29/12/2026: el visor de documentos del personal no abre en Safari anterior a 17.4 (lo dice y da el enlace; se resuelve con la compilación compatible de pdf.js); «Dar de baja», en la ficha de un grupo en teléfono, queda en Firefox una fracción de punto más cerca del borde que el mínimo; y Safari escribe «ResizeObserver loop» en la consola en Revisión, Citas y Grupos, sin efecto a la vista. Atenderlos cuando se toque esa parte."
+    },
+    {
+      "id": "P290",
+      "grupo": "verificacion",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "En teléfono, tres avisos quedan justo debajo de lo que se ve",
+      "recomendacion": "Ya pasaba en la 0.186. «Se regresó el cotejo documental», en ventanilla, queda a 901 de 844 (Safari y Chrome); «Grupo armado» y «Se agregó 1 persona al grupo», en la ficha del grupo, a 848 de 844 (Safari). Propuesta: que la pantalla lleve la vista hasta el aviso, como pide la regla de avisos, y probarlo en los dos navegadores."
+    },
+    {
+      "id": "P291",
+      "grupo": "sia",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "El grupo guarda el lugar y las horas que tuvo cuando se cierra, no el último día del curso",
+      "recomendacion": "Si «Configuración» cambia entre el último día del curso y la última calificación, el documento queda con el lugar nuevo. Se dedujo del código, sin reproducirlo. Propuesta: guardarlos al pasar el último día. Además, solo en la versión de prueba, el grupo que se cierra al cancelar la solicitud de su última persona pendiente guarda el lugar que había al empezar la prueba; la base lo hace bien."
     }
   ],
   "resueltos": [

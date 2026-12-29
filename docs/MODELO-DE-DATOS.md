@@ -666,6 +666,9 @@ Grupo de un curso. Copia del curso, al crearse, los cupos, la duración, la asis
 | `fecha_inicio` | `date` | No | Primer día; obligatoria para confirmar |
 | `hora_entrada` | `time` | No | Hora de entrada del curso, la misma todos los días; obligatoria para confirmar. El curso es de 9:00 a 15:00 (P91, sesión de trabajo del 23/10/2026): entre curso_hora_entrada y antes de curso_hora_salida; la salida no se guarda por grupo |
 | `examen_hora` | `time` | No | Hora del examen de este grupo, el último día, cuando el área la cambia para este caso; vacía, la general (parámetro examen_hora). Entre curso_hora_entrada y antes de curso_hora_salida; la cambia, con motivo y hasta concluir el grupo, el área de Instructores y Capacitación o la administración, y queda en la bitácora (configuración, bloque 4, 13/12/2026) |
+| `curso_lugar` | `text` | No | Dónde se dio el curso: el parámetro curso_lugar del día en que el grupo concluyó o se canceló; lo guarda la base para que un cambio posterior no altere sus documentos. Vacío mientras el grupo sigue: vale el parámetro (decisión 2026-12-29) |
+| `hora_salida` | `time` | No | Hora de salida que tuvo el curso (parámetro curso_hora_salida); se guarda como curso_lugar |
+| `examen_lugar` | `text` | No | Dónde fue el examen (parámetro examen_lugar); se guarda como curso_lugar. La hora queda en examen_hora: si el grupo no tenía propia, la general de ese día |
 | `estado` | `text` | Sí | en_integracion, confirmado, en_curso, concluido o cancelado (por omisión: `'en_integracion'`) |
 | `estado_desde` | `timestamptz` | Sí | Desde cuándo; lo pone la base (por omisión: `now()`) |
 | `motivo_cancelacion` | `text` | No | Obligatorio al cancelar |
@@ -685,6 +688,7 @@ Restricciones e índices:
 - `CONSTRAINT grupo_estado_ck CHECK (estado IN ('en_integracion', 'confirmado', 'en_curso', 'concluido', 'cancelado'))`
 - `CONSTRAINT grupo_confirmado_ck CHECK (estado IN ('en_integracion', 'cancelado') OR (instructor IS NOT NULL AND sede IS NOT NULL AND fecha_inicio IS NOT NULL AND hora_entrada IS NOT NULL))`
 - `CONSTRAINT grupo_cancelado_ck CHECK (estado <> 'cancelado' OR length(trim(coalesce(motivo_cancelacion, ''))) > 0)`
+- `CONSTRAINT grupo_cerrado_ck CHECK (num_nonnulls(curso_lugar, hora_salida, examen_lugar) = CASE WHEN estado IN ('concluido', 'cancelado') THEN 3 ELSE 0 END)`
 - `CREATE INDEX grupo_curso_estado ON apd.grupo (tipo_acreditacion, modalidad, estado)`
 - `CREATE INDEX grupo_organizacion ON apd.grupo (organizacion_id)`
 
