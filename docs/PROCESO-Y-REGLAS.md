@@ -1,7 +1,7 @@
 # Proceso y reglas del trámite
 
 Cómo funciona hoy el trámite de acreditación en la versión de prueba 0.162: pasos, plazos, estados, permisos,
-requisitos y las reglas R01 a R80. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
+requisitos y las reglas R01 a R81. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
 hace primero en este documento.
 
 El motivo y la fecha de cada decisión están en `DECISIONES.md`, y lo que impone la base, en `REGLAS.md`. Si hay
@@ -203,6 +203,7 @@ renueva (R63).
 | Configuración de nivel A (operación) | — | — | — | ◐ | — | ◐ | ● | — |
 | Configuración de nivel B (con fundamento de la Gaceta) y cupos de cada curso | — | — | — | ◐ | — | ◐ | ● | — |
 | Cambiar el costo de un curso o la cuota de reposición (motivo y publicación) | — | — | — | — | — | ◐ | ● | — |
+| Registrar o corregir la reducción anual de la cuota para el personal de la Secretaría (con su oficio) | — | — | — | — | — | ◐ | ● | — |
 | Calendario de días inhábiles | — | — | — | — | — | — | ● | — |
 | Registrar un día de falla del sistema, que amplía plazos de corrección | — | — | — | — | — | — | ● | — |
 | Catálogos de empresas y carreras: corregir, juntar y ocultar | — | — | — | — | — | ◐ | ● | — |
@@ -356,6 +357,10 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 **R49.** Al validar y asignar la cita, el sistema da a la persona los datos para pagar: concepto, monto, referencia e instrucciones. Paga antes de la cita y presenta el comprobante en el cotejo documental. El monto es distinto para cada curso (poda nueva, poda renovación, dictaminador nueva, dictaminador renovación) y es configurable: lo actualiza sólo la administración, con motivo y sin programar, cuando la Gaceta Oficial publica uno nuevo, con la publicación y la fecha desde la que aplica; queda en la bitácora (decisión 2026-10-14). Quien ya tiene cita conserva el monto que se le indicó. Montos vigentes: pendientes (P16; hoy ficticios); lo que se paga sería una «cuota», no un «derecho» (P144). Referencia provisional (el folio sin guiones) hasta que Finanzas defina la referencia o línea de captura (P17). Se hace un solo pago por el monto total, con el IVA incluido, en ventanilla o por transferencia a la cuenta de la Secretaría que está en «Configuración»; no se aceptan cheques (P18, Liber, 21/12/2026). La persona guarda esos datos como imagen o los imprime desde «Mis trámites», para llevarlos a la ventanilla; no llevan su nombre ni su CURP (Liber, 22/12/2026).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 24/12/2026.*
+
+**R81.** Reducción de la cuota para el personal de la Secretaría (decisión de Liber, 29/12/2026). Cambia cada año, con el oficio que la autoriza: la administración registra en «Configuración» el porcentaje, las fechas y el oficio, una por año y sin pasar a otro, la de este año o la del siguiente. Al validar la solicitud de quien declaró que trabaja en la Secretaría, quien revisa marca si ya tiene autorizada la reducción, y el sistema calcula lo que paga. Factura, datos de pago y cotejo documental usan ese monto. Sin una reducción vigente se cobra la cuota completa. Quien ya tiene cita conserva el monto que se le indicó, aunque la reducción se corrija o venza; si se corrige para quién trabaja y ya no es la Secretaría, pierde la reducción mientras no haya pagado. «Configuración» recuerda registrar la del año siguiente desde 30 días antes de que venza. La de 2026 es de 75 %, del 25/09 al 31/12/2026 (Gaceta Oficial No. 1954, del 25/09/2026).
+
+*Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 
 **R16.** Se juntó con R14. Decía: Para validar, todos los documentos deben estar aceptados y debe asignarse la cita de cotejo documental. En la revisión por pasos, la fecha de la cita sólo se pide si todo está bien; la cita es de lunes a viernes, de 9:30 a 14:30 (R60).
 

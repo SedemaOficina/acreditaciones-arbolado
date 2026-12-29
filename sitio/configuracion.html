@@ -54,7 +54,7 @@
        conservan sus reglas (bloque 113) y las citas ya dadas, su hora. Lo llena app/configuracion.js. -->
   <section class="tarjeta" aria-labelledby="t-configuracion">
     <h2 class="titulo-paso" id="t-configuracion">Configuración</h2>
-    <p class="bajada" data-bajada-configuracion>Los horarios, lugares, plazos, cupos, examen y días inhábiles que usa el sistema. Un cambio aplica desde que se guarda: los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.</p>
+    <p class="bajada" data-bajada-configuracion>Los horarios, lugares, plazos, cupos, reducción de cuota, examen y días inhábiles que usa el sistema. Un cambio aplica desde que se guarda: los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.</p>
     <p class="resumen-filtro" role="status" data-cuenta>Cargando la configuración…</p>
   </section>
 
@@ -66,6 +66,18 @@
     <h2 class="titulo-paso" id="t-cupos-cursos">Cupos de cada curso</h2>
     <p class="bajada">Cuántas personas, como mínimo y como máximo, lleva un grupo de cada curso. Se cambian con el acuerdo publicado en la Gaceta Oficial y aplican a los grupos que se creen desde ese día.</p>
     <ul class="lista-config" data-cursos></ul>
+  </section>
+
+  <!-- Reducción anual de la cuota para el personal de la Secretaría (apd.reduccion_cuota; Liber, 29/12/2026: «es un valor que
+       cambia cada año porque tengo que emitir un oficio») -->
+  <section class="tarjeta" aria-labelledby="t-reduccion-cuota" data-reduccion-cuota hidden>
+    <h2 class="titulo-paso" id="t-reduccion-cuota">Reducción de cuota para personal de la Secretaría</h2>
+    <p class="bajada">Cambia cada año, con el oficio que la autoriza. Se aplica a quien la tiene autorizada al darle su cita. Sin una vigente, se cobra la cuota completa.</p>
+    <div data-reduccion-aviso></div>
+    <ul class="lista-config" data-reducciones></ul>
+    <div class="acciones-grupo" data-reduccion-agregar-marco hidden>
+      <button type="button" class="btn btn-secundario" data-reduccion-agregar>Registrar la reducción de otro año</button>
+    </div>
   </section>
 
   <!-- Calendario de días inhábiles (apd.dia_inhabil; tarjeta del 13/12/2026: «Sí, calendario vacío») -->
@@ -184,6 +196,52 @@
       <div class="acciones">
         <button type="button" class="btn btn-secundario" data-cancelar-cupo>Cancelar</button>
         <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar los cupos</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Registrar o corregir la reducción de la cuota de un año (sólo administración) -->
+  <section class="config-editor" aria-labelledby="t-reduccion" data-editor-reduccion hidden>
+    <h3 class="titulo-paso" id="t-reduccion" data-reduccion-titulo>Registrar la reducción</h3>
+    <p class="bajada">Se aplica entre las fechas que escriba. Los montos que ya se indicaron no cambian.</p>
+    <form id="form-reduccion" data-formkit="manual" data-cambios action="#" method="post">
+      <input type="hidden" id="modo" name="modo" value="nueva" data-campo="modo" data-auxiliar data-uso="Si se registra o se corrige: al corregir se pide el motivo. Lo pone la página.">
+      <div class="campo" data-campo="porcentaje" data-requerido data-formato="texto" data-uso="Qué parte de la cuota se descuenta (apd.reduccion_cuota.porcentaje).">
+        <label class="etiqueta" for="porcentaje">Porcentaje que se descuenta</label>
+        <p class="ayuda" id="ay-porcentaje">Un número entero de 1 a 99, sin el signo %.</p>
+        <!-- autocomplete off: lo fija el oficio. -->
+        <input class="control control-corto" id="porcentaje" name="porcentaje" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="ay-porcentaje">
+      </div>
+      <div class="campo" data-campo="vigente_desde" data-formato="fecha-dma" data-requerido data-uso="Primer día en que se aplica (apd.reduccion_cuota.vigente_desde).">
+        <label class="etiqueta" for="vigente_desde">Vigente desde</label>
+        <p class="ayuda" id="ay-vigente_desde">Como lo diga el oficio.</p>
+        <!-- autocomplete off: la fija el oficio. -->
+        <div class="control-grupo control-corto control-con-calendario"><input class="control" id="vigente_desde" name="vigente_desde" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-vigente_desde"><button type="button" class="control-calendario" data-calendario="vigente_desde" aria-label="Elegir en el calendario: Vigente desde"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+      </div>
+      <div class="campo" data-campo="vigente_hasta" data-formato="fecha-dma" data-requerido data-uso="Último día en que se aplica (apd.reduccion_cuota.vigente_hasta).">
+        <label class="etiqueta" for="vigente_hasta">Vigente hasta</label>
+        <p class="ayuda" id="ay-vigente_hasta">Del mismo año.</p>
+        <!-- autocomplete off: la fija el oficio. -->
+        <div class="control-grupo control-corto control-con-calendario"><input class="control" id="vigente_hasta" name="vigente_hasta" type="text" inputmode="numeric" maxlength="14" placeholder="dd/mm/aaaa" autocomplete="off" aria-describedby="ay-vigente_hasta"><button type="button" class="control-calendario" data-calendario="vigente_hasta" aria-label="Elegir en el calendario: Vigente hasta"><svg class="icono" aria-hidden="true"><use href="#i-fecha"></use></svg></button><input class="control-calendario-nativo" type="date" tabindex="-1" aria-hidden="true"></div>
+      </div>
+      <div class="campo" data-campo="oficio" data-requerido data-formato="texto" data-uso="Oficio que autoriza la reducción (apd.reduccion_cuota.oficio): queda en el historial.">
+        <label class="etiqueta" for="oficio">Oficio que la autoriza</label>
+        <p class="ayuda" id="ay-oficio">Número y fecha; si se publicó en la Gaceta Oficial, también su número.</p>
+        <!-- autocomplete off: lo escribe el personal. -->
+        <input class="control" id="oficio" name="oficio" type="text" minlength="5" maxlength="300" autocomplete="off" aria-describedby="ay-oficio">
+      </div>
+      <div data-si="modo=corregir">
+        <div class="campo" data-campo="motivo_reduccion" data-requerido data-formato="texto" data-uso="Por qué se corrige: queda en el historial (bitácora, contexto apd.motivo).">
+          <label class="etiqueta" for="motivo_reduccion">Motivo del cambio</label>
+          <p class="ayuda" id="ay-motivo_reduccion">Queda en el historial con su nombre y la fecha.</p>
+          <!-- autocomplete off: lo escribe el personal. -->
+          <textarea class="control" id="motivo_reduccion" name="motivo_reduccion" rows="2" minlength="5" maxlength="400" autocomplete="off" aria-describedby="ay-motivo_reduccion"></textarea>
+        </div>
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" data-cancelar-reduccion>Cancelar</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Guardar la reducción</button>
       </div>
     </form>
   </section>

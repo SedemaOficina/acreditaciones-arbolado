@@ -825,6 +825,50 @@
     const vigente = c.monto != null && c.vigente_desde && c.vigente_desde <= hoy(datos);
     return { monto: vigente ? Number(c.monto) : null, texto: vigente ? moneda(c.monto) : null, fundamento: c.fundamento || '', concepto: c.concepto || 'Reposición de la credencial' };
   }
+  /* La reducción anual de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026), como la base
+     (apd.reduccion_cuota y apd.solicitud_cambio): la que hoy está vigente o null */
+  const reduccionVigente = (datos) => (datos.reduccion_cuota || []).find((r) => diaDe(r.vigente_desde) <= hoy(datos) && hoy(datos) <= diaDe(r.vigente_hasta)) || null;
+  const esDeLaSecretaria = (datos, s) => /^sedema(_|$)/.test(((datos.organizacion || []).find((o) => o.id === s.organizacion_id) || {}).clave || '');
+  const menosReduccion = (cuota, porcentaje) => Math.round(Number(cuota) * (100 - porcentaje)) / 100;
+  /* Lo que paga una solicitud: el monto que se le indicó al darle la cita o, si entonces aún no había, el vigente de su
+     curso. { importe, texto (vacío sin monto), reduccion («75 % de $1,200.00…», vacía si no tiene) } */
+  function montoDelCurso(datos, s) {
+    const c = curso(datos, s.tipo_acreditacion, s.modalidad) || {};
+    const importe = s.pago_monto != null ? Number(s.pago_monto) : c.pago_monto != null ? Number(c.pago_monto) : null;
+    return { importe, texto: importe != null ? moneda(importe) : '',
+      reduccion: s.reduccion_porcentaje && s.pago_cuota != null ? `${s.reduccion_porcentaje} % de ${moneda(s.pago_cuota)}, para personal de la Secretaría` : '' };
+  }
+  /* El monto que la base pone al validar la solicitud, con la reducción si la tiene autorizada */
+  function montoAlValidar(datos, s, autorizada) {
+    const c = curso(datos, s.tipo_acreditacion, s.modalidad) || {};
+    const cuota = s.pago_cuota != null && s.pago_monto != null ? s.pago_cuota : s.pago_monto != null ? s.pago_monto : c.pago_monto != null ? c.pago_monto : null;
+    const nueva = autorizada && !s.reduccion_porcentaje && esDeLaSecretaria(datos, s) ? reduccionVigente(datos) : null;
+    const [anio, porcentaje] = !autorizada ? [null, null] : nueva ? [nueva.anio, nueva.porcentaje] : [s.reduccion_anio || null, s.reduccion_porcentaje || null];
+    return { reduccion_autorizada: autorizada, reduccion_anio: anio, reduccion_porcentaje: porcentaje, pago_cuota: cuota,
+      pago_monto: cuota == null ? null : menosReduccion(cuota, porcentaje || 0) };
+  }
+  /* Al corregir para quién trabaja: si ya no es la Secretaría, pierde la reducción y paga la cuota completa; con el pago ya
+     verificado, lo que pagó no cambia (apd.solicitud_cambio). Devuelve lo que cambia o null */
+  function sinReduccion(datos, s, nueva) {
+    if (!s.reduccion_autorizada || s.lista_para_curso_en || s.factura_id || esDeLaSecretaria(datos, nueva)) return null;
+    return { reduccion_autorizada: null, reduccion_anio: null, reduccion_porcentaje: null, pago_monto: s.pago_cuota != null ? s.pago_cuota : s.pago_monto };
+  }
+  /* Registrar la reducción de un año o corregir una ya registrada (anio), como apd.reduccion_cuota_cambio: { error, campo }
+     o { anio } */
+  function reglaReduccion(datos, r, anio) {
+    const [desde, hasta] = [String(r.vigente_desde || ''), String(r.vigente_hasta || '')];
+    if (!Number.isInteger(r.porcentaje) || r.porcentaje < 1 || r.porcentaje > 99) return { campo: 'porcentaje', error: 'Escriba un número entero de 1 a 99, sin el signo %.' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde)) return { campo: 'vigente_desde', error: 'Escriba la fecha como dd/mm/aaaa.' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta)) return { campo: 'vigente_hasta', error: 'Escriba la fecha como dd/mm/aaaa.' };
+    if (hasta < desde) return { campo: 'vigente_hasta', error: 'Debe ser el mismo día en que empieza o uno posterior.' };
+    if (hasta.slice(0, 4) !== desde.slice(0, 4)) return { campo: 'vigente_hasta', error: `Debe ser del mismo año en que empieza (${desde.slice(0, 4)}): la de otro año se registra aparte.` };
+    const suyo = Number(desde.slice(0, 4));
+    if (anio) return suyo === anio ? { anio } : { campo: 'vigente_desde', error: `Esta es la reducción de ${anio}: la de otro año se registra aparte.` };
+    if (hasta < hoy(datos)) return { campo: 'vigente_hasta', error: 'Esa vigencia ya terminó: registre la de este año o la del siguiente.' };
+    if (suyo > Number(hoy(datos).slice(0, 4)) + 1) return { campo: 'vigente_desde', error: 'Registre la de este año o la del siguiente.' };
+    if ((datos.reduccion_cuota || []).some((x) => x.anio === suyo)) return { campo: 'vigente_desde', error: `La reducción de ${suyo} ya está registrada: corríjala en la lista.` };
+    return { anio: suyo };
+  }
   const moneda = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
   /* Sábados y domingos inhábiles; sin calendario de días festivos (decisión del 26/10/2026, P150 resuelto) */
@@ -1470,7 +1514,7 @@
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
     lugarDelGrupo, horaSalida, enLaSede, diaDePausa, sinArchivosPrevios, tuvoCita, solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
-    perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
+    perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, reduccionVigente, esDeLaSecretaria, montoDelCurso, montoAlValidar, sinReduccion, reglaReduccion, moneda,
     el, letrero, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublicado, examenesPorPreparar, CON_MATERIAL, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno

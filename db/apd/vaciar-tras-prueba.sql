@@ -13,7 +13,7 @@
 -- inscripciones, asistencia, exámenes, acreditaciones, reposiciones y los contadores de folios (los folios vuelven a
 -- empezar en 1); del catálogo, sólo las instituciones y carreras que escribieron las personas (sin clave o sin
 -- clasificar); de la bitácora, sólo lo que habla de lo borrado.
--- Conserva: parámetros, cursos, cuotas, requisitos, el material de estudio, las instituciones con clave, las carreras
+-- Conserva: parámetros, cursos, cuotas, la reducción anual, requisitos, el material de estudio, las instituciones con clave, las carreras
 -- clasificadas, el registro de migraciones y la bitácora de los catálogos.
 -- La constancia queda en apd.vaciado (no en la bitácora, que sólo guarda la operación real).
 --

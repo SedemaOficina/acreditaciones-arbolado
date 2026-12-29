@@ -25,7 +25,7 @@ await import(pathToFileURL(join(raiz, 'sitio/app/perfil-academico.js')).href);
 // Textos de usted de las pantallas del personal (desde la 1.3.2 todos viven en «mensajes», P95): el servidor los recibe
 // igual, con validaPayload(…, { mensajes })
 await import(pathToFileURL(join(raiz, 'sitio/app/mensajes-usted.js')).href);
-const PERSONAL = new Set(['revisar', 'cotejo', 'examen-suspender', 'grupo-crear', 'grupo-confirmar', 'grupo-baja', 'grupo-cancelar', 'material', 'config-parametro', 'config-inhabil', 'config-falla', 'config-cupo-curso',
+const PERSONAL = new Set(['revisar', 'cotejo', 'examen-suspender', 'grupo-crear', 'grupo-confirmar', 'grupo-baja', 'grupo-cancelar', 'material', 'config-parametro', 'config-inhabil', 'config-falla', 'config-reduccion', 'config-cupo-curso',
   'acreditacion-cancelar', 'reposicion-acta', 'reposicion-entrega', 'factura', 'factura-quitar', 'entrega-deshacer', 'reposicion-cancelar']);
 let ultimo = null;
 const cfgEstandar = globalThis.FORMKIT_VALIDACIONES;
@@ -76,7 +76,7 @@ for (const [archivo, id, nombre] of [['grupos.html', 'armar', 'grupo-crear'], ['
   ['material-personal.html', 'form-material', 'material'],
   // Configuración (bloque 3, 13/12/2026): cambiar un valor y agregar un día inhábil. La base revisa además el perfil, el
   // nivel, la forma del valor y el fundamento del nivel B (apd.parametro_cambio, apd.dia_inhabil_cambio).
-  ['configuracion.html', 'form-parametro', 'config-parametro'], ['configuracion.html', 'form-inhabil', 'config-inhabil'], ['configuracion.html', 'form-falla', 'config-falla'], ['configuracion.html', 'form-cupo-curso', 'config-cupo-curso'],
+  ['configuracion.html', 'form-parametro', 'config-parametro'], ['configuracion.html', 'form-inhabil', 'config-inhabil'], ['configuracion.html', 'form-falla', 'config-falla'], ['configuracion.html', 'form-reduccion', 'config-reduccion'], ['configuracion.html', 'form-cupo-curso', 'config-cupo-curso'],
   // Ficha de una acreditación (sesión de trabajo del 23/10/2026): cancelarla (P120), revisar el acta y entregar la credencial
   // repuesta (P140). La base revisa además el perfil, la vigencia y el paso de la reposición (apd.acreditacion_cambio,
   // apd.reposicion_cambio).
@@ -157,6 +157,7 @@ function calcula(form, d, ctx) {
   // Configuración: la clave y el nivel los pone la página según el valor elegido (`_clave`, `_nivel`)
   if (form === 'config-parametro') { d.nivel = d._nivel || 'A'; d.clave = d._clave || ''; }
   if (form === 'config-cupo-curso') d.curso = d._curso || '';
+  if (form === 'config-reduccion') d.modo = d._modo || 'nueva';
   // Corrección del mismo día (persona): sólo los documentos que quedaron en pausa (`_pausa`)
   if (form === 'corregir') {
     const pausa = d._pausa || [];
@@ -424,6 +425,9 @@ caso('Configuración: un día inhábil con fecha y motivo se acepta', 'config-in
 caso('Configuración: los cupos de un curso con motivo y fundamento se aceptan', 'config-cupo-curso', { _curso: 'poda/nueva', cupo_minimo: '6', cupo_maximo: '20', motivo_cupo: 'Aula nueva', fundamento_cupo: 'Acuerdo publicado en la Gaceta Oficial' }, true);
 caso('Configuración: los cupos de un curso sin fundamento se rechazan', 'config-cupo-curso', { _curso: 'poda/nueva', cupo_minimo: '6', cupo_maximo: '20', motivo_cupo: 'Aula nueva' }, ['fundamento_cupo']);
 caso('Configuración: un día inhábil sin fecha se rechaza', 'config-inhabil', { fecha: '', motivo_dia: 'Suspensión de labores' }, ['fecha']);
+caso('Configuración: la reducción de un año con su oficio se acepta', 'config-reduccion', { porcentaje: '75', vigente_desde: '04/01/2027', vigente_hasta: '31/12/2027', oficio: 'Oficio de prueba 1' }, true);
+caso('Configuración: la reducción sin oficio se rechaza', 'config-reduccion', { porcentaje: '75', vigente_desde: '04/01/2027', vigente_hasta: '31/12/2027', oficio: '' }, ['oficio']);
+caso('Configuración: corregir la reducción sin decir el motivo se rechaza', 'config-reduccion', { _modo: 'corregir', porcentaje: '50', vigente_desde: '25/09/2026', vigente_hasta: '31/12/2026', oficio: 'Oficio de prueba 1' }, ['motivo_reduccion']);
 caso('Configuración: una falla del sistema con día y motivo se acepta', 'config-falla', { falla_fecha: '09/12/2026', motivo_falla: 'Sin servicio desde las 14:00' }, true);
 caso('Configuración: una falla del sistema sin decir qué falló se rechaza', 'config-falla', { falla_fecha: '09/12/2026', motivo_falla: '' }, ['motivo_falla']);
 caso('Material: reemplazar con el PDF se acepta', 'material', { _modo: 'reemplazar' }, true, pdfMaterial);

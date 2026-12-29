@@ -1,0 +1,94 @@
+{
+  "formulario": "config-reduccion.html",
+  "generado": "2026-12-29T19:16:31.326Z",
+  "campos": {
+    "modo": {
+      "etiqueta": "modo",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Si se registra o se corrige: al corregir se pide el motivo. Lo pone la página.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "porcentaje": {
+      "etiqueta": "Porcentaje que se descuenta",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Qué parte de la cuota se descuenta (apd.reduccion_cuota.porcentaje).",
+      "atributos": {
+        "maxlength": "2"
+      },
+      "autocomplete": "off"
+    },
+    "vigente_desde": {
+      "etiqueta": "Vigente desde",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Primer día en que se aplica (apd.reduccion_cuota.vigente_desde).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "vigente_hasta": {
+      "etiqueta": "Vigente hasta",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "fecha-dma",
+      "sensible": false,
+      "uso": "Último día en que se aplica (apd.reduccion_cuota.vigente_hasta).",
+      "atributos": {
+        "maxlength": "14"
+      },
+      "autocomplete": "off"
+    },
+    "oficio": {
+      "etiqueta": "Oficio que la autoriza",
+      "tipo": "texto",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Oficio que autoriza la reducción (apd.reduccion_cuota.oficio): queda en el historial.",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "300"
+      },
+      "autocomplete": "off"
+    },
+    "motivo_reduccion": {
+      "etiqueta": "Motivo del cambio",
+      "tipo": "textarea",
+      "requerido": true,
+      "formato": "texto",
+      "sensible": false,
+      "uso": "Por qué se corrige: queda en el historial (bitácora, contexto apd.motivo).",
+      "atributos": {
+        "minlength": "5",
+        "maxlength": "400"
+      },
+      "autocomplete": "off",
+      "si": {
+        "campo": "modo",
+        "valores": [
+          "corregir"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "modo",
+          "valores": [
+            "corregir"
+          ]
+        }
+      ]
+    }
+  },
+  "repetibles": [],
+  "limitesRepetibles": {}
+}

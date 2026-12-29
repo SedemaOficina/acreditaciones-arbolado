@@ -4381,3 +4381,22 @@ Bloque 2 de la revisión del 29/12/2026, aprobado por Liber ese día.
 - Sin cambio, a propósito: «Pendientes de revisión documental» y «En espera de grupo» son decisión de Liber del 21/12/2026.
 - Pruebas: `SOLO=documentos2`, una comprobación por texto; con el sitio anterior falla.
 - Quedan P290 (tres avisos bajo lo que se ve en teléfono) y P291 (cuándo guarda el grupo su lugar).
+
+## 2026-12-29 · Bloque 246 · Reducción anual de la cuota para el personal de la Secretaría
+
+Pedido de Liber del 29/12/2026: la reducción cambia cada año, porque se emite un oficio. Hasta aquí el sistema rechazaba la factura
+de quien pagaba con reducción.
+
+- Base: tabla `apd.reduccion_cuota`, una por año, y en `apd.solicitud` la cuota, el porcentaje y el año con que se calculó lo que
+  paga cada persona. La factura se compara con lo que se le indicó.
+- «Configuración»: apartado «Reducción de cuota para personal de la Secretaría», para registrar la del año y corregirla con motivo.
+  Desde 30 días antes de que venza recuerda registrar la siguiente; al vencer se cobra la cuota completa.
+- «Revisión documental»: en «Resultado», una pregunta sólo para quien declaró que trabaja en la Secretaría, con lo que pagaría en
+  cada caso. «Mis trámites», los datos de pago, la hoja de la cita, el cotejo documental y «Cargar factura» dicen el monto reducido.
+- Datos ficticios: la reducción de 2026 y dos personas nuevas (APD-S-2026-00089 y APD-S-2026-00090). Dos paradas en el menú de
+  pruebas. Una explicación en «Ayuda».
+- Contrato de la API y esquema del formulario nuevo, al día. Correos, sin cambios: no llevan montos.
+- Pruebas: unos 20 casos en `probar-reglas`, tres en `probar-esquemas` y `SOLO=reduccion`, en teléfono y computadora.
+- Quedan P285 (reducción autorizada después de la cita), P286 (reporte mensual) y P287 (una frase en los lineamientos).
+- Revisión de otro hilo: quien deja de ser personal de la Secretaría antes de pagar pierde la reducción, y «Corregir un dato» lo dice
+  antes de guardar; no se registra una de más allá del año siguiente; y la de este año se puede corregir aunque haya vencido.

@@ -33,10 +33,10 @@ comprueba $([ "$r" = 0 ] && [ "$(huella)" = "$antes" ] && echo 0 || echo 1) "con
 psql -X -q -d "$base" -U apd_api -v confirmar=VACIAR-APD -f "$guion" >/dev/null 2>&1 && r=1 || r=0
 comprueba $([ "$r" = 0 ] && [ "$(huella)" = "$antes" ] && echo 0 || echo 1) "la cuenta del servicio (apd_api) no lo puede correr, ni con la confirmación"
 
-conserva="SELECT (SELECT count(*) FROM apd.parametro), (SELECT count(*) FROM apd.curso), (SELECT count(*) FROM apd.cuota),
+conserva="SELECT (SELECT count(*) FROM apd.parametro), (SELECT count(*) FROM apd.curso), (SELECT count(*) FROM apd.cuota), (SELECT count(*) FROM apd.reduccion_cuota),
   (SELECT count(*) FROM apd.requisito), (SELECT count(*) FROM apd.requisito_curso), (SELECT count(*) FROM apd.material_estudio),
   (SELECT count(*) FROM apd.organizacion WHERE clave IS NOT NULL), (SELECT count(*) FROM apd.carrera WHERE grupo IS NOT NULL),
-  (SELECT count(*) FROM apd.migraciones), (SELECT count(*) FROM apd.bitacora WHERE entidad IN ('curso', 'cuota', 'material_estudio', 'parametro', 'requisito', 'requisito_curso'))"
+  (SELECT count(*) FROM apd.migraciones), (SELECT count(*) FROM apd.bitacora WHERE entidad IN ('curso', 'cuota', 'material_estudio', 'parametro', 'reduccion_cuota', 'requisito', 'requisito_curso'))"
 conservaAntes="$(sql "$conserva")"
 personas="$(sql "SELECT count(*) FROM apd.solicitante")"
 psql -X -q -d "$base" -v ON_ERROR_STOP=1 -v confirmar=VACIAR-APD -f "$guion" >/dev/null 2>&1 && r=0 || r=1
@@ -48,7 +48,7 @@ quedan="$(sql "SELECT (SELECT count(*) FROM apd.solicitante) + (SELECT count(*) 
   + (SELECT count(*) FROM apd.organizacion WHERE clave IS NULL) + (SELECT count(*) FROM apd.carrera WHERE grupo IS NULL)")"
 comprueba $(( quedan == 0 ? 0 : 1 )) "la operación queda en 0 (personas, solicitudes, grupos, acreditaciones, folios…; quedan $quedan)"
 conservaDespues="$(sql "$conserva")"
-comprueba $([ "$conservaAntes" = "$conservaDespues" ] && echo 0 || echo 1) "conserva parámetros, cursos, cuotas, requisitos, material, catálogos con clave o clasificados, migraciones y su bitácora ($conservaDespues)"
+comprueba $([ "$conservaAntes" = "$conservaDespues" ] && echo 0 || echo 1) "conserva parámetros, cursos, cuotas, reducción, requisitos, material, catálogos con clave o clasificados, migraciones y su bitácora ($conservaDespues)"
 huerfanos="$(sql "SELECT count(*) FROM apd.bitacora WHERE entidad IN ('solicitante', 'solicitud', 'acreditacion', 'grupo', 'reposicion')")"
 comprueba $(( huerfanos == 0 ? 0 : 1 )) "de la bitácora se borró lo que hablaba de la operación ($huerfanos renglones quedan)"
 encendido="$(sql "SELECT tgenabled FROM pg_trigger WHERE tgname = 'bitacora_inmutable'")"

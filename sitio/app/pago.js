@@ -19,8 +19,8 @@
     if (s) {
       if (s.estado !== 'validada_en_linea' || !s.cita_en || s.cotejo_pausa || yaPago(s)) return null;
       const c = APD.curso(datos, s.tipo_acreditacion, s.modalidad) || {};
-      const importe = s.pago_monto != null ? s.pago_monto : c.pago_monto;
-      return con(s.folio, [['Concepto', c.pago_concepto], ['Monto', importe != null ? APD.moneda(importe) : ''], ['Referencia', s.pago_referencia]]);
+      const monto = APD.montoDelCurso(datos, s);
+      return con(s.folio, [['Concepto', c.pago_concepto], ['Monto', monto.texto], ['Reducción', monto.reduccion], ['Referencia', s.pago_referencia]]);
     }
     const r = a && APD.reposicionAbierta(datos, a);
     if (!r || r.estado !== 'acta_aceptada') return null;

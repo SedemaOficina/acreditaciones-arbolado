@@ -33,7 +33,7 @@
     $('[data-datos]').replaceChildren(APD.lineaDatos([
       el('strong', { class: 'mono', texto: s.folio }),
       s.factura_con_datos === false ? 'factura a público en general (sin constancia)' : APD.esGobierno(s) && o ? `factura a nombre de ${o.nombre} (gobierno)` : s.factura_en_cita ? 'factura con los datos fiscales de la persona (la pidió en su cita de cotejo documental)' : 'factura con los datos fiscales de la persona',
-      s.pago_monto != null ? `cuota ${APD.moneda(s.pago_monto)}` : '',
+      s.pago_monto != null ? `cuota ${APD.moneda(s.pago_monto)}${s.reduccion_porcentaje ? `, ya con la reducción de ${s.reduccion_porcentaje} %` : ''}` : '',
       // Sólo si ya se verificó: antes de la cita decía una fecha que no era (auditoría 2026-12-29, C7-04)
       s.lista_para_curso_en || s.estado === 'lista_para_curso' ? `pago verificado el ${fechaCorta(s.lista_para_curso_en || s.estado_desde)}` : ''
     ]));

@@ -123,6 +123,28 @@ COMMENT ON COLUMN apd.falla_sistema.solicitudes_ampliadas IS 'A cuántas solicit
 COMMENT ON COLUMN apd.falla_sistema.registrada_por IS 'Cuenta del personal (acceso) que la registró; la pone la base';
 COMMENT ON COLUMN apd.falla_sistema.registrada_en IS 'Cuándo se registró; lo pone la base';
 
+CREATE TABLE apd.reduccion_cuota (
+  anio                       smallint      NOT NULL DEFAULT 0,
+  porcentaje                 smallint      NOT NULL,
+  vigente_desde              date          NOT NULL,
+  vigente_hasta              date          NOT NULL,
+  oficio                     text          NOT NULL,
+  actualizada_por            text          NOT NULL DEFAULT '',
+  actualizada_en             timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT reduccion_cuota_pk PRIMARY KEY (anio),
+  CONSTRAINT reduccion_cuota_porcentaje_ck CHECK (porcentaje BETWEEN 1 AND 99),
+  CONSTRAINT reduccion_cuota_vigencia_ck CHECK (vigente_desde <= vigente_hasta AND extract(year FROM vigente_desde) = anio AND extract(year FROM vigente_hasta) = anio),
+  CONSTRAINT reduccion_cuota_oficio_ck CHECK (length(trim(oficio)) > 0)
+);
+COMMENT ON TABLE apd.reduccion_cuota IS 'Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): cambia cada año, con el oficio que la autoriza. Una por año; la registra y la corrige el perfil de administración en «Configuración». Sin una vigente se cobra la cuota completa. No aplica a la reposición de la credencial.';
+COMMENT ON COLUMN apd.reduccion_cuota.anio IS 'Año en que aplica: el de su vigencia; lo pone la base';
+COMMENT ON COLUMN apd.reduccion_cuota.porcentaje IS 'Qué parte de la cuota se descuenta, en porcentaje entero (75: la persona paga la cuarta parte)';
+COMMENT ON COLUMN apd.reduccion_cuota.vigente_desde IS 'Primer día en que aplica';
+COMMENT ON COLUMN apd.reduccion_cuota.vigente_hasta IS 'Último día en que aplica, del mismo año';
+COMMENT ON COLUMN apd.reduccion_cuota.oficio IS 'Oficio que la autoriza, con su número y fecha, y su publicación en la Gaceta Oficial si la hay';
+COMMENT ON COLUMN apd.reduccion_cuota.actualizada_por IS 'Cuenta del personal (acceso) que la registró o la corrigió por última vez; la pone la base';
+COMMENT ON COLUMN apd.reduccion_cuota.actualizada_en IS 'Último cambio; lo pone la base';
+
 CREATE TABLE apd.requisito (
   clave                      text          NOT NULL,
   nombre                     text          NOT NULL,
@@ -527,6 +549,10 @@ CREATE TABLE apd.solicitud (
   enviada_en                 timestamptz   NULL,
   cita_en                    timestamptz   NULL,
   pago_monto                 numeric(10,2) NULL,
+  pago_cuota                 numeric(10,2) NULL,
+  reduccion_autorizada       boolean       NULL,
+  reduccion_anio             smallint      NULL,
+  reduccion_porcentaje       smallint      NULL,
   pago_referencia            text          NULL,
   lista_para_curso_en        timestamptz   NULL,
   motivo_cierre              text          NULL,
@@ -546,6 +572,8 @@ CREATE TABLE apd.solicitud (
   CONSTRAINT solicitud_estado_ck CHECK (estado IN ('borrador', 'enviada', 'con_observaciones', 'validada_en_linea', 'lista_para_curso', 'inscrita', 'aprobada', 'acreditada', 'no_acreditada', 'sin_derecho_examen', 'cancelada', 'concluida_sin_atender', 'rechazada')),
   CONSTRAINT solicitud_renovacion_ck CHECK ((modalidad = 'renovacion') = (acreditacion_anterior_id IS NOT NULL)),
   CONSTRAINT solicitud_factura_fk FOREIGN KEY (factura_id) REFERENCES apd.factura (id),
+  CONSTRAINT solicitud_reduccion_fk FOREIGN KEY (reduccion_anio) REFERENCES apd.reduccion_cuota (anio),
+  CONSTRAINT solicitud_reduccion_ck CHECK ((reduccion_anio IS NULL) = (reduccion_porcentaje IS NULL)),
   CONSTRAINT solicitud_nivel_ck CHECK (nivel_estudios IN ('ninguna', 'preescolar', 'primaria', 'secundaria', 'preparatoria', 'tecnica', 'licenciatura', 'maestria', 'doctorado')),
   CONSTRAINT solicitud_estatus_ck CHECK (estatus_estudios IN ('en_curso', 'trunco', 'concluido', 'titulado')),
   CONSTRAINT solicitud_carrera_fk FOREIGN KEY (carrera_id) REFERENCES apd.carrera (id),
@@ -585,7 +613,11 @@ COMMENT ON COLUMN apd.solicitud.estado IS 'Ver apd.transicion_solicitud()';
 COMMENT ON COLUMN apd.solicitud.estado_desde IS 'Desde cuándo está en el estado actual; lo pone la base';
 COMMENT ON COLUMN apd.solicitud.enviada_en IS 'Primer envío a revisión; lo pone la base';
 COMMENT ON COLUMN apd.solicitud.cita_en IS 'Cita para el cotejo presencial';
-COMMENT ON COLUMN apd.solicitud.pago_monto IS 'Monto que se le indicó a la persona al darle su cita: el vigente en ese momento. Un cambio de costo posterior no lo altera. Vacío si aún no había monto capturado';
+COMMENT ON COLUMN apd.solicitud.pago_monto IS 'Monto que se le indicó a la persona al darle su cita: el vigente en ese momento, ya con su reducción si la tiene autorizada. Un cambio de costo posterior no lo altera. Vacío si aún no había monto capturado';
+COMMENT ON COLUMN apd.solicitud.pago_cuota IS 'Cuota completa del curso cuando se le indicó el monto; igual a pago_monto si no tiene reducción. La pone la base';
+COMMENT ON COLUMN apd.solicitud.reduccion_autorizada IS 'Si la persona tiene autorizada la reducción de cuota para personal de la Secretaría: lo registra quien revisa sus documentos, junto con la cita (Liber, 29/12/2026). Vacía si no se preguntó';
+COMMENT ON COLUMN apd.solicitud.reduccion_anio IS 'Reducción que se le aplicó (apd.reduccion_cuota); la pone la base al validar';
+COMMENT ON COLUMN apd.solicitud.reduccion_porcentaje IS 'Porcentaje que se le descontó. Una corrección posterior de la reducción no lo altera. Lo pone la base';
 COMMENT ON COLUMN apd.solicitud.pago_referencia IS 'Referencia del pago de derechos que se da a la persona con su cita. La asigna la base al validar en línea. Formato provisional (folio sin guiones) hasta definir con Finanzas la referencia o línea de captura';
 COMMENT ON COLUMN apd.solicitud.lista_para_curso_en IS 'Inicio de la espera de grupo; no cambia si un grupo se cancela, para conservar la antigüedad';
 COMMENT ON COLUMN apd.solicitud.motivo_cierre IS 'Motivo de cancelación, conclusión sin atender (también «Se agotaron las oportunidades de corrección», 25/10/2026) o rechazo';

@@ -355,6 +355,63 @@ END $$;
 CREATE TRIGGER cuota_cambio BEFORE UPDATE ON apd.cuota
   FOR EACH ROW EXECUTE FUNCTION apd.cuota_cambio();
 
+-- Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): «es un valor que cambia cada
+-- año» y lo autoriza un oficio. La registra la administración, una por año; corregirla pide el motivo y no toca los montos
+-- que ya se indicaron (apd.solicitud.pago_monto). Al vencer, sin una nueva, se cobra la cuota completa.
+CREATE FUNCTION apd.es_de_la_secretaria(p_organizacion uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id = p_organizacion AND (o.clave = 'sedema' OR o.clave LIKE 'sedema\_%'))
+$$;
+CREATE FUNCTION apd.reduccion_cuota_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+    PERFORM apd.error('reduccion_de_administracion', 'La reducción de la cuota la registra el perfil de administración');
+  END IF;
+  NEW.oficio := btrim(coalesce(NEW.oficio, ''));
+  IF NEW.oficio = '' THEN
+    PERFORM apd.error('reduccion_sin_oficio', 'Escriba el oficio que autoriza la reducción, con su número y su fecha');
+  END IF;
+  IF NEW.porcentaje IS NULL OR NEW.porcentaje NOT BETWEEN 1 AND 99 THEN
+    PERFORM apd.error('reduccion_porcentaje', 'El porcentaje es un número entero de 1 a 99');
+  END IF;
+  IF NEW.vigente_desde IS NULL OR NEW.vigente_hasta IS NULL OR NEW.vigente_desde > NEW.vigente_hasta
+     OR extract(year FROM NEW.vigente_desde) <> extract(year FROM NEW.vigente_hasta) THEN
+    PERFORM apd.error('reduccion_vigencia', 'La vigencia empieza y termina en el mismo año, y el primer día no es posterior al último');
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    NEW.anio := extract(year FROM NEW.vigente_desde);
+    IF NEW.vigente_hasta < apd.hoy() THEN
+      PERFORM apd.error('reduccion_pasada', 'Esa vigencia ya terminó: registre la de este año o la del siguiente');
+    END IF;
+    -- No se borra ni cambia de año: un año escrito por error quedaría para siempre
+    IF NEW.anio > extract(year FROM apd.hoy()) + 1 THEN
+      PERFORM apd.error('reduccion_muy_lejana', 'Registre la de este año o la del siguiente');
+    END IF;
+    IF EXISTS (SELECT 1 FROM apd.reduccion_cuota WHERE anio = NEW.anio) THEN
+      PERFORM apd.error('reduccion_repetida', format('La reducción de %s ya está registrada: corríjala', NEW.anio));
+    END IF;
+  ELSE
+    IF NEW.anio <> OLD.anio OR extract(year FROM NEW.vigente_desde) <> OLD.anio THEN
+      PERFORM apd.error('reduccion_otro_anio', format('Esta es la reducción de %s: la de otro año se registra aparte', OLD.anio));
+    END IF;
+    IF (NEW.porcentaje, NEW.vigente_desde, NEW.vigente_hasta, NEW.oficio)
+       IS NOT DISTINCT FROM (OLD.porcentaje, OLD.vigente_desde, OLD.vigente_hasta, OLD.oficio) THEN
+      RETURN OLD;
+    END IF;
+    IF btrim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('reduccion_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
+  END IF;
+  NEW.actualizada_por := apd.contexto('usuario');
+  NEW.actualizada_en := apd.ahora();
+  PERFORM apd.registrar('reduccion_cuota', 'reduccion_cuota', NEW.anio::text, concat_ws(' · ',
+    CASE WHEN TG_OP = 'UPDATE' THEN format('%s %% del %s al %s →', OLD.porcentaje, to_char(OLD.vigente_desde, 'DD/MM/YYYY'), to_char(OLD.vigente_hasta, 'DD/MM/YYYY')) END,
+    format('%s %% del %s al %s', NEW.porcentaje, to_char(NEW.vigente_desde, 'DD/MM/YYYY'), to_char(NEW.vigente_hasta, 'DD/MM/YYYY')),
+    'Oficio: ' || NEW.oficio, 'Motivo: ' || CASE WHEN TG_OP = 'UPDATE' THEN btrim(apd.contexto('motivo')) END));
+  RETURN NEW;
+END $$;
+CREATE TRIGGER reduccion_cuota_cambio BEFORE INSERT OR UPDATE ON apd.reduccion_cuota
+  FOR EACH ROW EXECUTE FUNCTION apd.reduccion_cuota_cambio();
+
 -- Qué pide cada curso (apd.requisito_curso): agregar, quitar o cambiar un requisito cambia lo que se exige a cada
 -- solicitud, así que queda en la bitácora con lo que había (E2-04, auditoría 2026-10-19). El disparador se crea en
 -- 04-apd-catalogos.sql, después del catálogo inicial, para que la instalación no llene la bitácora.
@@ -1850,6 +1907,7 @@ BEGIN
   NEW.lista_para_curso_en := NULL;
   NEW.pago_referencia := NULL;
   NEW.pago_monto := NULL;
+  NEW.pago_cuota := NULL; NEW.reduccion_autorizada := NULL; NEW.reduccion_anio := NULL; NEW.reduccion_porcentaje := NULL;
   NEW.factura_id := NULL;
   RETURN NEW;
 END $$;
@@ -2167,6 +2225,20 @@ BEGIN
   -- Quien manda las fechas de control y la referencia de pago es la base
   NEW.pago_referencia := OLD.pago_referencia;
   NEW.pago_monto := OLD.pago_monto;
+  NEW.pago_cuota := OLD.pago_cuota; NEW.reduccion_anio := OLD.reduccion_anio; NEW.reduccion_porcentaje := OLD.reduccion_porcentaje;
+  -- Si tiene autorizada la reducción de cuota lo registra quien revisa sus documentos, antes de darle su cita y su monto
+  IF NEW.reduccion_autorizada IS DISTINCT FROM OLD.reduccion_autorizada
+     AND (apd.contexto('usuario_tipo') <> 'personal' OR NOT apd.perfil_en('perfiles_atienden')
+          OR OLD.estado <> 'enviada' OR OLD.lista_para_curso_en IS NOT NULL) THEN
+    PERFORM apd.error('reduccion_fuera_de_turno', 'La reducción de la cuota la registra quien revisa los documentos, antes de dar la cita y de que la persona pague');
+  END IF;
+  -- Si se corrige para quién trabaja y ya no es la Secretaría, pierde la reducción y paga la cuota completa. Con el pago ya
+  -- verificado (lista_para_curso_en o su factura), lo que pagó no cambia
+  IF NEW.organizacion_id IS DISTINCT FROM OLD.organizacion_id AND OLD.reduccion_autorizada
+     AND OLD.lista_para_curso_en IS NULL AND OLD.factura_id IS NULL AND NOT apd.es_de_la_secretaria(NEW.organizacion_id) THEN
+    NEW.reduccion_autorizada := NULL; NEW.reduccion_anio := NULL; NEW.reduccion_porcentaje := NULL;
+    NEW.pago_monto := OLD.pago_cuota;
+  END IF;
   -- La factura la carga el perfil de facturación después de la cita, con el pago ya verificado y antes del grupo
   -- (decisión D5 de Liber, 13/12/2026), o la administración del sistema, que puede hacerlo todo (Liber, 15/12/2026); una
   -- vez ligada no se cambia: si se cargó en la solicitud equivocada, se quita con motivo mientras la persona no tenga grupo
@@ -2411,7 +2483,22 @@ BEGIN
       -- Formato provisional (folio sin guiones) [pendiente: referencia o línea de captura que defina Finanzas].
       IF NEW.pago_referencia IS NULL THEN NEW.pago_referencia := replace(NEW.folio, '-', ''); END IF;
       -- El monto que se le indica es el vigente hoy para su curso; si después cambia, el suyo no
-      IF NEW.pago_monto IS NULL THEN NEW.pago_monto := curso.pago_monto; END IF;
+      IF NEW.pago_cuota IS NULL OR NEW.pago_monto IS NULL THEN NEW.pago_cuota := coalesce(NEW.pago_monto, curso.pago_monto); END IF;
+      -- Con la reducción autorizada (apd.reduccion_cuota), menos su porcentaje. Quien ya tenía su monto con la reducción lo
+      -- conserva aunque la solicitud se revise otra vez después de que venció
+      IF coalesce(NEW.reduccion_autorizada, false) AND NEW.reduccion_porcentaje IS NULL THEN
+        IF NOT apd.es_de_la_secretaria(NEW.organizacion_id) THEN
+          PERFORM apd.error('reduccion_no_aplica', 'La reducción de la cuota es solo para el personal de la Secretaría: revise para quién trabaja la persona');
+        END IF;
+        SELECT anio, porcentaje INTO NEW.reduccion_anio, NEW.reduccion_porcentaje
+          FROM apd.reduccion_cuota WHERE apd.hoy() BETWEEN vigente_desde AND vigente_hasta;
+        IF NEW.reduccion_porcentaje IS NULL THEN
+          PERFORM apd.error('reduccion_sin_vigencia', 'Hoy no hay una reducción de la cuota vigente: la persona paga la cuota completa');
+        END IF;
+      ELSIF NOT coalesce(NEW.reduccion_autorizada, false) THEN
+        NEW.reduccion_anio := NULL; NEW.reduccion_porcentaje := NULL;
+      END IF;
+      NEW.pago_monto := round(NEW.pago_cuota * (100 - coalesce(NEW.reduccion_porcentaje, 0)) / 100, 2);
     WHEN 'lista_para_curso' THEN
       IF OLD.estado = 'inscrita' AND ins.id IS NOT NULL THEN
         PERFORM apd.error('sigue_inscrita', 'La solicitud vuelve a la espera de grupo solo si se da de baja del grupo');
@@ -2542,6 +2629,12 @@ BEGIN
     PERFORM apd.registrar('cita_asignada', 'solicitud', NEW.id::text,
       format('%s → %s', coalesce(to_char(OLD.cita_en AT TIME ZONE 'America/Mexico_City', 'DD/MM/YYYY HH24:MI'), 'sin cita'),
                         coalesce(to_char(NEW.cita_en AT TIME ZONE 'America/Mexico_City', 'DD/MM/YYYY HH24:MI'), 'sin cita')));
+  END IF;
+  IF NEW.reduccion_porcentaje IS DISTINCT FROM OLD.reduccion_porcentaje THEN
+    PERFORM apd.registrar('reduccion_aplicada', 'solicitud', NEW.id::text, CASE WHEN NEW.reduccion_porcentaje IS NULL
+      THEN format('sin reducción · monto %s', coalesce(NEW.pago_monto::text, 'sin monto'))
+      ELSE format('%s %% de %s · cuota %s · monto %s', NEW.reduccion_porcentaje, NEW.reduccion_anio,
+                  coalesce(NEW.pago_cuota::text, 'sin monto'), coalesce(NEW.pago_monto::text, 'sin monto')) END);
   END IF;
   IF OLD.estado <> 'borrador' THEN
     IF NEW.nivel_estudios IS DISTINCT FROM OLD.nivel_estudios THEN

@@ -182,7 +182,7 @@
 
   /* 4 · Cita de cotejo con los datos de pago; sin ellos si el pago ya se verificó (cotejo documental regresado) */
   function cita(datos, c) {
-    const importe = c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
+    const monto = APD.montoDelCurso(datos, c.s);
     const pago = APD.pago(datos);
     const pagada = APD_PAGO.yaPago(c.s);
     return hoja(datos, { titulo: 'CITA DE COTEJO DOCUMENTAL', subtitulo: pagada ? '' : 'Y DATOS PARA EL PAGO', folioDoc: c.s.folio, asunto: pagada ? 'Cita para repetir el cotejo documental.' : 'Cita para el cotejo documental y verificación del pago.',
@@ -194,7 +194,8 @@
         ])]),
         pagada ? parrafo('No pagues otra vez: lleva el comprobante del pago que ya hiciste.') : seccion('Datos para el pago', [APD.datosLista([
           ['Concepto', c.curso && c.curso.pago_concepto],
-          ['Monto', importe != null ? APD.moneda(importe) : 'Sin monto'],
+          ['Monto', monto.texto || 'Sin monto'],
+          ['Reducción', monto.reduccion],
           ['Referencia', c.s.pago_referencia]
         ]), pago.instrucciones ? parrafo(pago.instrucciones) : null,
         pago.cuenta.length ? APD.datosLista(pago.cuenta) : el('p', {}, [pendiente('Pendiente: banco y cuenta')]),
@@ -222,7 +223,7 @@
   function factura(datos, c) {
     if (c.pdf) return facturaReal(c);
     const f = c.fac || {};
-    const importe = f.total != null ? f.total : c.s.pago_monto != null ? c.s.pago_monto : c.curso && c.curso.pago_monto;
+    const importe = f.total != null ? f.total : APD.montoDelCurso(datos, c.s).importe;
     return hoja(datos, { titulo: 'FACTURA', subtitulo: 'MUESTRA SIN VALIDEZ FISCAL', clase: 'doc-muestra', folioDoc: f.folio_fiscal,
       asunto: 'Pago de derechos por la acreditación.',
       cuerpo: [
