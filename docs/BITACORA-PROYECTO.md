@@ -4248,3 +4248,16 @@ Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean u
 - Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
 - Correos: el botón de C4 («Crear otra contraseña») lleva a `entrar.html#olvide`; los textos no cambian.
 - Base, reglas del trámite y lineamientos, sin cambios.
+
+## 2026-12-29 · Bloque por numerar · La bandeja de revisión marca los atrasos en días hábiles
+
+Cierra P199. Liber lo aprobó el 29/12/2026; el número de bloque lo asigna quien une.
+
+- `APD.habilesEntre` cuenta como `apd.dias_habiles_entre`, con el calendario de días inhábiles. La usan la bandeja, el aviso
+  «N atrasadas» del menú y el indicador «Por revisar».
+- El plazo sale de `dias_habiles_revision`; se quitaron los valores de prueba (3 y 10 días naturales) y la nota «Pendiente … (P02)»,
+  que ya estaba resuelto. En ámbar desde 3 días hábiles antes de que venza; atrasada, al pasarlo.
+- Textos: columna «Espera (días hábiles)», la cuenta y la nota al pie de la tabla.
+- La bandeja abierta en otra pestaña se vuelve a pintar si cambia el plazo o un día inhábil.
+- Pruebas: `SOLO=visual` revisa el último día del plazo, el siguiente, un sábado, un día inhábil y otro plazo; `probar-volumen`, al día.
+- Correos, base y lineamientos, sin cambios (el art. 29 ya dice diez días).

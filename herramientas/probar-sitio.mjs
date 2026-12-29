@@ -6840,7 +6840,7 @@ async function formatosFecha(navegador) {
    C6-02 con P164 (decisión 2): un solo botón principal (relleno guinda) por pantalla en «Grupos», «Programar», «Mis grupos
    de hoy» y «Mis trámites» con la poda por vencer, y ningún principal entre los destinos con «Ninguna elegida» (C2-01).
    C6-01: con colores forzados, lo elegido se distingue. C6-03: lo elegido con el tratamiento del estándar. C6-04
-   (decisión 3 a): la espera de 10 días o más, «te toca actuar» en rojo con «N días · atrasada». C6-09 (decisión 4 a):
+   (decisión 3 a): la espera que pasó el plazo de revisión, «te toca actuar» en rojo con «N días · atrasada». C6-09 (decisión 4 a):
    «Asistencia» con la opción corta Sí/No del estándar. Decisión 5 b: el motivo de una opción deshabilitada va fuera de
    ella, a contraste normal. A6-02: los días del calendario delimitados a 3:1 o más. */
 async function sistemaVisual(navegador) {
@@ -6927,26 +6927,38 @@ async function sistemaVisual(navegador) {
     }
   }
 
-  // 4. Bandeja: una solicitud que espera 15 días lleva la etiqueta de «te toca actuar» en rojo, «15 días · atrasada»
+  // 4. Bandeja, en días hábiles (P199, 29/12/2026): el último día del plazo (dias_habiles_revision) sigue en ámbar y al
+  // siguiente está atrasada, en rojo; el ámbar empieza tres días hábiles antes. Un día inhábil y un plazo distinto cuentan
   {
-    const propios = JSON.parse(JSON.stringify(datos));
-    const s = propios.solicitud.find((x) => x.estado === 'enviada');
-    const hace = new Date(`${propios.fecha_corte}T12:00:00-06:00`);
-    hace.setDate(hace.getDate() - 15);
-    s.estado_desde = `${hace.toISOString().slice(0, 10)}T10:00:00-06:00`;
-    const { c, page, errores } = await nuevo(1440, 900, { datosPropios: propios });
-    await page.goto(BASE + 'revision.html');
-    await page.waitForSelector(`[data-filas] tr[data-folio="${s.folio}"]`, { state: 'attached' });
-    const e = await page.$eval(`[data-filas] tr[data-folio="${s.folio}"] .estado`, (x) => ({ texto: x.textContent.trim(), clase: x.className, icono: (x.querySelector('use') || { getAttribute: () => '' }).getAttribute('href'), fondo: getComputedStyle(x).backgroundColor, borde: getComputedStyle(x).borderTopColor }));
-    const otras = await page.$$eval('[data-filas] .estado-rechazo', (l) => l.length);
-    // Las que llevan 10 días o más en la bandeja: ésta y las de los ficticios que ya esperaban tanto (desde los ajustes del
-    // equipo, 25/10/2026, la reenviada con su segunda corrección espera desde el 17/09)
-    const diaMx = (iso) => new Date(`${new Date(iso.length === 10 ? `${iso}T12:00:00-06:00` : iso).toLocaleDateString('en-CA', { timeZone: ZONA })}T12:00:00Z`);
-    const atrasadas = propios.solicitud.filter((x) => x.estado === 'enviada' && Math.round((diaMx(propios.fecha_corte) - diaMx(x.estado_desde)) / 864e5) >= 10).length;
-    comprueba(e.texto === '15 días · atrasada' && /estado-atencion/.test(e.clase) && /alerta/.test(e.icono) && e.fondo === 'rgb(253, 243, 242)' && e.borde === 'rgb(179, 38, 30)' && !otras
-      && new RegExp(`${atrasadas} con 10 días o más`).test(await page.textContent('[data-cuenta]')) && !errores.length,
-      t(`C6-04: la espera de 15 días dice «${e.texto}», con la etiqueta de «te toca actuar» (${e.icono}) en rojo; ninguna con la de «cerrado sin éxito»`));
-    await c.close();
+    const corre = async (cambia, dice, frase) => {
+      const propios = JSON.parse(JSON.stringify(datos));
+      const env = propios.solicitud.filter((x) => x.estado === 'enviada');
+      // Corte: miércoles 09/12. Llegadas: con 11, 10, 7 y 6 días hábiles, un sábado (05/12) y hoy; las demás, hoy
+      const LLEGO = ['2026-11-24', '2026-11-25', '2026-11-30', '2026-12-01', '2026-12-05', '2026-12-09'];
+      env.forEach((x, k) => { x.estado_desde = `${LLEGO[k] || '2026-12-09'}T18:30:00-06:00`; });
+      cambia(propios);
+      const { c, page, errores } = await nuevo(1440, 900, { datosPropios: propios });
+      await page.goto(BASE + 'revision.html');
+      await page.waitForSelector('[data-filas] tr', { state: 'attached' });
+      const lee4 = (folio) => page.$eval(`[data-filas] tr[data-folio="${folio}"] .estado`, (x) => ({ texto: x.textContent.trim(), atencion: x.classList.contains('estado-atencion'), icono: (x.querySelector('use') || { getAttribute: () => '' }).getAttribute('href'), fondo: getComputedStyle(x).backgroundColor, borde: getComputedStyle(x).borderTopColor }));
+      const l = [];
+      for (const x of env.slice(0, 6)) l.push(await lee4(x.folio));
+      const vio = l.map((e) => `${e.texto}${/atrasada/.test(e.texto) ? '' : e.atencion ? ' (ámbar)' : ''}`);
+      const rojas = l.filter((e) => /atrasada/.test(e.texto));
+      const cuenta = await page.textContent('[data-cuenta]');
+      const menu = ((await page.textContent('.menu-enlace[data-seccion="revision"]').catch(() => '')) || '').replace(/\s+/g, ' ');
+      comprueba(JSON.stringify(vio) === JSON.stringify(dice) && cuenta.includes(frase)
+        && rojas.every((e) => e.atencion && /alerta/.test(e.icono) && e.fondo === 'rgb(253, 243, 242)' && e.borde === 'rgb(179, 38, 30)')
+        && (rojas.length ? menu.includes(`${rojas.length} atrasada`) : !/atrasada/.test(menu))
+        && !(await page.$('[data-filas] .estado-rechazo')) && !errores.length,
+      t(`P199 y C6-04: la bandeja cuenta días hábiles (${vio.join(' | ')}; «${cuenta}»)`));
+      await c.close();
+    };
+    await corre(() => {}, ['11 días · atrasada', '10 días (ámbar)', '7 días (ámbar)', '6 días', '3 días', 'Hoy'], '1 con más de 10 días hábiles y 2 de 7 a 10 días hábiles');
+    await corre((d) => { d.dia_inhabil = [{ fecha: '2026-12-02', motivo: 'Día de prueba', fundamento: null, activo: true }]; },
+      ['10 días (ámbar)', '9 días (ámbar)', '6 días', '5 días', '3 días', 'Hoy'], ': 2 de 7 a 10 días hábiles');
+    await corre((d) => { d.parametro.find((p) => p.clave === 'dias_habiles_revision').valor = '6'; },
+      ['11 días · atrasada', '10 días · atrasada', '7 días · atrasada', '6 días (ámbar)', '3 días (ámbar)', 'Hoy'], '3 con más de 6 días hábiles y 2 de 3 a 6 días hábiles');
   }
 
   // 5. «Asistencia»: «¿Asistió?» con la opción corta Sí/No del estándar; «No» elegido no se parece al botón de peligro
@@ -10443,7 +10455,7 @@ async function cifrasGrupos(navegador) {
     await pg.goto(BASE + 'grupos.html');
     await pg.waitForFunction(() => window.APD_PERSONAL && window.APD);
     const r = await pg.evaluate(() => ['2026-11-25', '2026-11-24', '2026-11-23', '2026-12-09', '2026-11-25T07:00:00Z', '2026-11-25T23:30:00-06:00']
-      .map((d) => APD_PERSONAL.espera(d, '2026-12-09').n));
+      .map((d) => APD_PERSONAL.dias(d, '2026-12-09')));
     comprueba(JSON.stringify(r) === JSON.stringify([14, 15, 16, 0, 14, 14]),
       t(`${zona}: 14, 15 y 16 días exactos al 09/12 (fecha sin hora) y la fecha con hora en la de la Ciudad (${r.join(', ')})`));
     comprueba(errores.length === 0, t(`${zona}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
