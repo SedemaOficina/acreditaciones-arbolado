@@ -119,6 +119,20 @@
     const form = $('#form-catalogo');
     let actual = null;
     let origen = null;
+    /* Lo escrito sin guardar, como en «Configuración» (P257), con el módulo «cambios» del estándar: compara el formulario con
+       como se abrió. Al salir de la página pregunta el navegador (data-cambios); al abrir otro cambio, este recuadro.
+       «Cancelar» descarta sin preguntar */
+    let ultimoCampo = null;
+    form.addEventListener('focusin', (e) => { if (e.target.matches('input, select, textarea')) ultimoCampo = e.target; });
+    const alDia = () => { FormKit.cambios.huella(form); ultimoCampo = null; };
+    function siSeDescarta(boton, sigue) {
+      if ($('[data-editor]').hidden || !FormKit.cambios.hay(form)) { sigue(); return; }
+      FormKit.confirma(boton, { titulo: '¿Descartar el cambio?', texto: `No ha guardado el cambio de «${actual.r.nombre}».`,
+        si: 'Descartar cambio', no: 'Seguir editando', peligro: true }).then((si) => {
+        if (si) { sigue(); return; }
+        if (ultimoCampo) { ultimoCampo.focus({ preventScroll: true }); ultimoCampo.scrollIntoView({ block: 'center' }); }
+      });
+    }
     const ponValor = (id, v) => { const c = document.getElementById(id); c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); };
     const TITULO = { corregir: 'Corregir el nombre', juntar: 'Juntar', ocultar: 'Ocultar de la lista', mostrar: 'Volver a mostrar' };
     const BOTON = { corregir: 'Guardar el nombre', juntar: 'Juntar', ocultar: 'Ocultar', mostrar: 'Volver a mostrar' };
@@ -130,6 +144,7 @@
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
       sel.replaceChildren(el('option', { value: '', texto: 'Elija una' }), ...opciones.map((x) => el('option', { value: x.id, texto: x.nombre })));
       ponValor('destino', '');
+      alDia();
       const n = cuenta[cat][r.id] || 0;
       $('[data-editor-titulo]').textContent = `${TITULO[accion]}: «${r.nombre}»`;
       $('[data-editor-bajada]').textContent = accion === 'juntar'
@@ -143,13 +158,13 @@
       $('#t-cambio').setAttribute('tabindex', '-1');
       $('#t-cambio').focus();
     }
-    const cierra = () => { $('[data-editor]').hidden = true; if (origen) origen.focus(); };
+    const cierra = () => { $('[data-editor]').hidden = true; alDia(); if (origen) origen.focus(); };
     document.querySelectorAll('[data-catalogo]').forEach((sec) => sec.addEventListener('click', (e) => {
       const b = e.target.closest('[data-accion-catalogo]');
       const li = b && b.closest('li[data-id]');
       const cat = sec.dataset.catalogo;
       const r = li && filas[cat].find((x) => x.id === li.dataset.id);
-      if (r) abre(cat, r, b.dataset.accionCatalogo, b);
+      if (r) siSeDescarta(b, () => abre(cat, r, b.dataset.accionCatalogo, b));
     }));
     $('[data-cancelar]').addEventListener('click', cierra);
 
@@ -189,7 +204,7 @@
         });
       },
       alFallar(e) { APD.muestraRechazo(e, form); },
-      alEnviar(r) { location.href = `catalogos.html?hecho=${r.accion}&catalogo=${r.cat}&id=${encodeURIComponent(r.id)}`; }
+      alEnviar(r) { alDia(); location.href = `catalogos.html?hecho=${r.accion}&catalogo=${r.cat}&id=${encodeURIComponent(r.id)}`; }
     });
   }).catch(() => {
     $('[data-cuenta]').textContent = 'No se pudieron cargar los catálogos. Intente de nuevo más tarde.';

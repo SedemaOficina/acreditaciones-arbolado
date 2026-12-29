@@ -4248,3 +4248,12 @@ Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean u
 - Pendientes nuevos, para la siguiente versión de los estándares: P278, P279 y P280. P252 y P275, al día.
 - Correos: el botón de C4 («Crear otra contraseña») lleva a `entrar.html#olvide`; los textos no cambian.
 - Base, reglas del trámite y lineamientos, sin cambios.
+
+## 2026-12-29 · Bloque por asignar · «Catálogos» avisa antes de perder un cambio sin guardar
+
+El mismo aviso del bloque 236, ahora en «Catálogos». Pedido de Liber del 29/12/2026.
+
+- Con algo sin guardar, abrir otro cambio (corregir, juntar, ocultar o volver a mostrar) pregunta «¿Descartar el cambio?»; «Seguir
+  editando» regresa al campo. Al salir de la página pregunta el navegador. «Cancelar» descarta sin preguntar.
+- Usa el módulo «cambios» del estándar de formularios.
+- Pruebas: `SOLO=catalogos2`. Decisiones, pendientes, correos y lineamientos, sin cambios.
