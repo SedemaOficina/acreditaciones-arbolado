@@ -4733,7 +4733,7 @@ async function estandarAlDia() {
   const leer = (r) => readFileSync(join(raiz, r), 'utf8');
   const paginas = readdirSync(join(raiz, 'sitio')).filter((f) => f.endsWith('.html'));
   const app = readdirSync(join(raiz, 'sitio/app')).filter((f) => f.endsWith('.js')).map((f) => leer(`sitio/app/${f}`)).join('\n');
-  comprueba(/versión 1\.10\.3 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.10.4 (29/12/2026)'));
+  comprueba(/versión 1\.10\.4 del /.test(leer('sitio/formkit/LEEME.md')), t('sitio/formkit es la copia de la 1.10.4 (29/12/2026)'));
   // P130: el <img> del logotipo dice el tamaño real del archivo (477 × 96), en todas las páginas
   const png = readFileSync(join(raiz, 'sitio/formkit/imagenes/logotipo-sedema.png'));
   const [ancho, alto] = [png.readUInt32BE(16), png.readUInt32BE(20)];
