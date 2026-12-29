@@ -104,6 +104,17 @@ Otro cambio de paso es `transicion_reposicion`; el motivo (pérdida o robo) sól
 cambia sólo la administración (`cuota_de_personal`), con motivo (`monto_sin_motivo`), su publicación (`monto_sin_fundamento`) y su
 fecha de inicio (`cuota_monto_ck`), y queda en la bitácora. El costo de cada curso, igual (`monto_de_personal`; 24/12/2026).
 
+## Reducción anual de la cuota (29/12/2026)
+
+- `apd.reduccion_cuota` guarda una por año: porcentaje de 1 a 99 (`reduccion_porcentaje`), fechas del mismo año
+  (`reduccion_vigencia`) y oficio (`reduccion_sin_oficio`). La escribe sólo la administración (`reduccion_de_administracion`).
+  No se registra una que ya venció (`reduccion_pasada`) ni dos del mismo año (`reduccion_repetida`); al corregirla no cambia de
+  año (`reduccion_otro_anio`) y pide motivo (`reduccion_sin_motivo`). Todo queda en la bitácora.
+- `solicitud.reduccion_autorizada` la marca el personal de `perfiles_atienden` al revisar (`reduccion_fuera_de_turno`), sólo a
+  quien declaró que trabaja en la Secretaría (`reduccion_no_aplica`) y con una reducción vigente ese día (`reduccion_sin_vigencia`).
+- Al validar, la base guarda en la solicitud la cuota (`pago_cuota`), el porcentaje, el año y lo que se paga (`pago_monto`). La
+  factura se compara con `pago_monto`. Una corrección posterior de la reducción no cambia lo ya guardado.
+
 ## Grupos
 
 Sede única (decisión 2026-10-16): un grupo nuevo toma la sede del parámetro `sede` (Vivero Nezahualcóyotl) si no se indica otra; la cita de cotejo documental y el examen también son ahí (el examen, decisión 2026-12-27); la entrega de la credencial, en la oficina del Vivero (decisión 2026-10-18).

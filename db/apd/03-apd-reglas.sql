@@ -2469,7 +2469,7 @@ BEGIN
       -- Formato provisional (folio sin guiones) [pendiente: referencia o línea de captura que defina Finanzas].
       IF NEW.pago_referencia IS NULL THEN NEW.pago_referencia := replace(NEW.folio, '-', ''); END IF;
       -- El monto que se le indica es el vigente hoy para su curso; si después cambia, el suyo no
-      IF NEW.pago_monto IS NULL THEN NEW.pago_cuota := curso.pago_monto; END IF;
+      IF NEW.pago_cuota IS NULL OR NEW.pago_monto IS NULL THEN NEW.pago_cuota := coalesce(NEW.pago_monto, curso.pago_monto); END IF;
       -- Con la reducción autorizada (apd.reduccion_cuota), menos su porcentaje. Quien ya tenía su monto con la reducción lo
       -- conserva aunque la solicitud se revise otra vez después de que venció
       IF coalesce(NEW.reduccion_autorizada, false) AND NEW.reduccion_porcentaje IS NULL THEN

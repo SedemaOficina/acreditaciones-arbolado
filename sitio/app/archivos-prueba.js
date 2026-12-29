@@ -196,7 +196,7 @@
      Cambios de un parámetro ({ tipo: 'parametro', clave, valor, motivo, fundamento, perfil, por, en }) y del calendario
      de días inhábiles ({ tipo: 'dia_inhabil', fecha, motivo, fundamento, activo, perfil, por, en }), en orden. Como la
      falla_sistema: una falla del sistema (P277), con lo que la base pondría: limite_nuevo y las ampliadas (id y observada_en). Como la
-     base (apd.parametro_cambio, apd.dia_inhabil_cambio, apd.falla_sistema_alta): el que no cumple la regla no se aplica. */
+     base (apd.parametro_cambio, apd.dia_inhabil_cambio, apd.falla_sistema_alta, apd.reduccion_cuota_cambio): el que no cumple la regla no se aplica. */
   const eventosConfiguracion = () => { const v = leeLs(CLAVES.configuracion, []); return Array.isArray(v) ? v : []; };
   function guardaEventoConfiguracion(e) {
     const ev = Object.assign({ en: new Date().toISOString() }, e);
@@ -212,7 +212,7 @@
     const historial = [];
     if (!eventos.length) return Object.assign({}, datos, { configuracion_historial: historial });
     const d = Object.assign({}, datos, { parametro: (datos.parametro || []).map((p) => Object.assign({}, p)), dia_inhabil: (datos.dia_inhabil || []).map((x) => Object.assign({}, x)),
-      falla_sistema: (datos.falla_sistema || []).slice(), ampliacion_correccion: (datos.ampliacion_correccion || []).slice(),
+      falla_sistema: (datos.falla_sistema || []).slice(), reduccion_cuota: (datos.reduccion_cuota || []).map((r) => Object.assign({}, r)), ampliacion_correccion: (datos.ampliacion_correccion || []).slice(),
       curso: (datos.curso || []).map((c) => Object.assign({}, c)), organizacion: (datos.organizacion || []).map((o) => Object.assign({}, o)),
       carrera: (datos.carrera || []).map((c) => Object.assign({}, c)), catalogo_alias: (datos.catalogo_alias || []).map((a) => Object.assign({}, a)) });
     const APDg = global.APD;
@@ -257,6 +257,15 @@
         const ampliadas = (Array.isArray(e.ampliadas) ? e.ampliadas : []).filter((a) => esObjeto(a) && conTexto(a, 'id') && conTexto(a, 'observada_en'));
         d.falla_sistema.push({ fecha: f, motivo, limite_nuevo: limite, solicitudes_ampliadas: ampliadas.length, registrada_por: e.por || '', registrada_en: e.en });
         d.ampliacion_correccion.push(...ampliadas.map((a) => ({ falla_fecha: f, solicitud_id: a.id, observada_en: a.observada_en, limite })));
+      } else if (e.tipo === 'reduccion_cuota') {
+        // La reducción de la cuota de un año: registrarla (sin anio) o corregirla (con anio y motivo)
+        const r = { porcentaje: Number(e.porcentaje), vigente_desde: String(e.vigente_desde || ''), vigente_hasta: String(e.vigente_hasta || ''), oficio: String(e.oficio || '').trim() };
+        const ya = e.anio ? d.reduccion_cuota.find((x) => x.anio === e.anio) : null;
+        const regla = APDg.reglaReduccion(d, r, e.anio);
+        if (e.perfil !== 'administracion' || !r.oficio || regla.error || (e.anio && (!ya || !motivo))) continue;
+        Object.assign(r, { anio: regla.anio, actualizada_por: e.por || '', actualizada_en: e.en });
+        if (ya) historial.push({ entidad: 'reduccion_cuota', id: String(ya.anio), antes: `${ya.porcentaje} %`, despues: `${r.porcentaje} %`, motivo, por: e.por || '', en: e.en });
+        if (ya) Object.assign(ya, r); else d.reduccion_cuota.push(r);
       } else if (e.tipo === 'catalogo') {
         const h = cambioDeCatalogo(d, e, motivo);
         if (h) historial.push(Object.assign(h, { motivo, por: e.por || '', en: e.en }));
@@ -1324,7 +1333,9 @@
               motivo_cierre: cierra ? global.APD.MOTIVO_SIN_OPORTUNIDADES : rev.resultado === 'rechazada' ? rd.motivo_rechazo || null : s.motivo_cierre });
             // Al validar, la base crea la cita pendiente (apd.solicitud_cita). Es una cita nueva después de corregir: ya no se
             // debe a la inasistencia, al pago ni al cambio de una anterior (auditoría 2026-12-29, C4-07)
-            if (rev.resultado === 'validada') pon({ cita_motivo: null, cita_anterior: null });
+            // El monto que se le indica con la cita, menos su reducción si la tiene autorizada (Liber, 29/12/2026)
+            if (rev.resultado === 'validada') pon(Object.assign({ cita_motivo: null, cita_anterior: null },
+              global.APD.montoAlValidar(d, s, rd.reduccion_autorizada ? rd.reduccion_autorizada === 'si' : s.reduccion_autorizada == null ? null : s.reduccion_autorizada)));
             if (rev.resultado === 'validada' && s.cita_en) abreCita(s.cita_en);
           } else if (e.tipo === 'cotejo') {
             aplicaCotejo(e.c);

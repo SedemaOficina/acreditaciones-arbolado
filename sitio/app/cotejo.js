@@ -275,10 +275,11 @@
 
     /* ----- Pago: lo que se le indicó al darle la cita ----- */
     const c = APD.curso(datos, s.tipo_acreditacion, s.modalidad);
-    const importe = s.pago_monto != null ? s.pago_monto : c && c.pago_monto;
+    const monto = APD.montoDelCurso(datos, s);
     const PAGO = [
       ['Concepto', c ? c.pago_concepto : '', 'texto oficial del concepto de pago.'],
-      ['Monto que se le indicó', importe != null ? Number(importe).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) : 'Sin monto', 'lo fija la Gaceta Oficial.'],
+      ['Monto que se le indicó', monto.texto || 'Sin monto', 'lo fija la Gaceta Oficial.'],
+      ['Reducción', monto.reduccion],
       ['Referencia', s.pago_referencia || s.folio.replace(/-/g, ''), 'formato de la referencia de pago.']
     ].filter((x) => x[1]);
     $('[data-pago-datos]').replaceChildren(datosLista(PAGO));
@@ -286,7 +287,7 @@
        uno; debajo de 1024 px se ve la ficha (app/apd.css) */
     $('[data-pago-linea]').replaceChildren(
       APD.lineaDatos(PAGO.map(([etq, valor]) => [document.createTextNode(`${etq}: `), el('strong', { texto: valor })])),
-      el('p', { class: 'datos-nota' }, [`Por confirmar: ${PAGO.map(([etq, , nota]) => `${etq.toLowerCase()} (${nota.replace(/\.$/, '')})`).join('; ')}.`]));
+      el('p', { class: 'datos-nota' }, [`Por confirmar: ${PAGO.filter((x) => x[2]).map(([etq, , nota]) => `${etq.toLowerCase()} (${nota.replace(/\.$/, '')})`).join('; ')}.`]));
 
     /* ----- Lo que calcula la página ----- */
     let calculando = false;

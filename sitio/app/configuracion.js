@@ -6,7 +6,8 @@
    Cambiar pide el valor nuevo y el motivo (y el fundamento en el B); la base revisa lo mismo (apd.parametro_cambio) y lo
    deja en la bitácora, de donde sale el historial. El calendario de días inhábiles lo llena sólo la administración
    (apd.dia_inhabil_cambio), y también registra las fallas del sistema, que amplían un día hábil el plazo para corregir de
-   quienes vencían ese día (P277; apd.falla_sistema_alta). Un cambio aplica hacia adelante: los grupos ya creados conservan sus reglas (bloque 113).
+   quienes vencían ese día (P277; apd.falla_sistema_alta), y la reducción anual de la cuota para el personal de la Secretaría,
+   con el oficio que la autoriza (apd.reduccion_cuota_cambio; Liber, 29/12/2026). Un cambio aplica hacia adelante: los grupos ya creados conservan sus reglas (bloque 113).
    ACCESO SIMULADO (P27): el perfil sale de ?perfil= (administración si no se dice). En la prueba los cambios se guardan
    en este navegador (archivos-prueba.js, apd.personal.configuracion) y APD.cargar los aplica con las reglas de la base. */
 (function () {
@@ -50,6 +51,7 @@
     if (p.tipo === 'lista') return v.split(',').join(', ');
     return v;
   }
+  const reduccionTexto = (r) => `${r.porcentaje} %, del ${fechaCorta(r.vigente_desde)} al ${fechaCorta(r.vigente_hasta)}`;
   const ultimoCambio = (datos, entidad, id) => (datos.configuracion_historial || []).filter((h) => h.entidad === entidad && h.id === id);
   const nombreDe = (usuario) => (Object.values(P.PERFILES || {}).find((x) => x.usuario === usuario) || {}).nombre || usuario;
 
@@ -72,6 +74,8 @@
         : hecho === 'inhabil' ? [`${fechaCorta(params.get('fecha'))} agregado como día inhábil`, 'Ya no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Las citas y los grupos ya dados ese día no se mueven solos: revíselos.']
           : hecho === 'desactivado' ? [`${fechaCorta(params.get('fecha'))} vuelve a ser hábil`, 'Cuenta otra vez en los plazos en días hábiles.'] : null;
       if (RES) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: RES[0], texto: RES[1], quien: quien.nombre });
+      const rc = hecho === 'reduccion' && (datos.reduccion_cuota || []).find((x) => String(x.anio) === params.get('clave'));
+      if (rc) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: `Reducción de ${rc.anio} guardada`, quien: quien.nombre, texto: `Ahora: ${reduccionTexto(rc)}. Los montos que ya se indicaron no cambian.` });
       const dia = params.get('fecha');
       const fallo = hecho === 'falla' && (datos.falla_sistema || []).find((x) => APD.diaDe(x.fecha) === dia);
       if (fallo) {
@@ -143,6 +147,32 @@
       ]);
     }));
 
+    /* La reducción anual de la cuota para el personal de la Secretaría: la ven todos; la registra la administración. La
+       que ya venció no se corrige aquí. Un mes antes de que venza, sin la del año siguiente, lo recuerda */
+    const reducciones = (datos.reduccion_cuota || []).slice().sort((a, b) => b.anio - a.anio);
+    const hoy = APD.hoy(datos);
+    const vigente = APD.reduccionVigente(datos);
+    $('[data-reduccion-cuota]').hidden = false;
+    $('[data-reducciones]').hidden = !reducciones.length;
+    const vence = vigente && APD.diaDe(vigente.vigente_hasta);
+    const recuerda = !vigente ? 'Hoy no hay una vigente: el personal de la Secretaría paga la cuota completa.'
+      : vence <= APD.sumaDias(hoy, 30) && !reducciones.some((x) => x.anio > vigente.anio) ? `Vence el ${APD.fechaLarga(vence)}. Después se cobra la cuota completa, hasta que registre la de ${vigente.anio + 1}.` : '';
+    if (recuerda) $('[data-reduccion-aviso]').replaceChildren(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'atencion', texto: recuerda }));
+    $('[data-reducciones]').replaceChildren(...reducciones.map((x) => {
+      const cambios = ultimoCambio(datos, 'reduccion_cuota', String(x.anio));
+      const ultimo = cambios[cambios.length - 1];
+      const vencida = APD.diaDe(x.vigente_hasta) < hoy;
+      return el('li', { class: 'config-valor', 'data-anio': String(x.anio) }, [
+        el('div', { class: 'config-valor-cabeza' }, [el('span', { class: 'config-valor-nombre', texto: String(x.anio) }),
+          x === vigente ? estado('Vigente', 'ok') : vencida ? estado('Vencida', 'cerrado') : estado('Por iniciar', 'pend')]),
+        el('p', { class: 'config-valor-actual', texto: reduccionTexto(x) }),
+        el('p', { class: 'config-valor-desc', texto: x.oficio }),
+        el('p', { class: 'config-valor-cambio', texto: `${ultimo ? 'Último cambio' : 'Registrada'}: ${fechaCorta(x.actualizada_en)}, ${nombreDe(x.actualizada_por)}.${ultimo ? ` Motivo: ${ultimo.motivo}` : ''}` }),
+        admin && !vencida ? el('button', { type: 'button', class: 'btn-enlace', 'data-corregir-reduccion': String(x.anio), 'aria-label': `Corregir la reducción de ${x.anio}`, texto: 'Corregir' }) : null
+      ]);
+    }));
+    $('[data-reduccion-agregar-marco]').hidden = !admin;
+
     /* El calendario de días inhábiles: lo ven todos; lo llena y lo desactiva la administración */
     const dias = (datos.dia_inhabil || []).slice().sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     const activos = dias.filter((x) => x.activo !== false);
@@ -194,7 +224,7 @@
 
     /* Un formulario abierto a la vez, debajo de lo que cambia (repaso del 25/12/2026): antes salía al final de la página, lejos
        del valor. Mientras está abierto, su botón no se ve; al cancelar regresa, con el foco */
-    const EDITORES = ['[data-editor]', '[data-editor-cupo]', '[data-editor-inhabil]', '[data-editor-falla]'].map((s) => $(s));
+    const EDITORES = ['[data-editor]', '[data-editor-cupo]', '[data-editor-reduccion]', '[data-editor-inhabil]', '[data-editor-falla]'].map((s) => $(s));
     let botonAbierto = null;
     /* Lo escrito sin guardar (P257), con el módulo «cambios» del estándar: compara el formulario con como se abrió. Al salir de
        la página pregunta el navegador (data-cambios); al abrir otro valor, este recuadro. «Cancelar» descarta sin preguntar */
@@ -333,6 +363,44 @@
       },
       alFallar(e) { APD.muestraRechazo(e, formCupo); },
       alEnviar(r) { alDia(formCupo); location.href = `configuracion.html?hecho=cupo_curso&curso=${encodeURIComponent(r.curso)}`; }
+    });
+
+    /* Registrar la reducción de un año o corregir la registrada (administración) */
+    const formReduccion = $('#form-reduccion');
+    const dmaDe = (iso) => APD.diaDe(iso).split('-').reverse().join('/');
+    const agregaReduccion = $('[data-reduccion-agregar]');
+    let anioAbierto = null; // el que se corrige; null al registrar uno nuevo
+    function abreReduccion(r, boton, lugar) {
+      anioAbierto = r ? r.anio : null;
+      ponValor('modo', r ? 'corregir' : 'nueva');
+      ponValor('porcentaje', r ? String(r.porcentaje) : '');
+      ponValor('vigente_desde', r ? dmaDe(r.vigente_desde) : ''); ponValor('vigente_hasta', r ? dmaDe(r.vigente_hasta) : '');
+      ponValor('oficio', r ? r.oficio : ''); ponValor('motivo_reduccion', '');
+      const titulo = r ? `Corregir la reducción de ${r.anio}` : 'Registrar la reducción de otro año';
+      $('[data-reduccion-titulo]').textContent = titulo;
+      abreEditor($('[data-editor-reduccion]'), boton, lugar, titulo);
+    }
+    agregaReduccion.addEventListener('click', () => siSeDescarta(agregaReduccion, () => abreReduccion(null, agregaReduccion, $('[data-reduccion-agregar-marco]'))));
+    $('[data-reducciones]').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-corregir-reduccion]');
+      if (b) siSeDescarta(b, () => abreReduccion(reducciones.find((x) => String(x.anio) === b.dataset.corregirReduccion), b, b.closest('.config-valor')));
+    });
+    $('[data-cancelar-reduccion]').addEventListener('click', () => cierraEditor(true));
+    FormKit.iniciar(formReduccion, {
+      enviar(payload) {
+        const d = payload.datos;
+        const anio = anioAbierto;
+        const iso = (v) => (window.FORMKIT_VALIDACIONES && FORMKIT_VALIDACIONES.isoDeDma(v)) || '';
+        const r = { porcentaje: /^\d{1,2}$/.test(String(d.porcentaje || '').trim()) ? Number(d.porcentaje) : NaN, vigente_desde: iso(d.vigente_desde), vigente_hasta: iso(d.vigente_hasta), oficio: String(d.oficio || '').trim() };
+        const regla = APD.reglaReduccion(datos, r, anio);
+        if (regla.error) return falla(regla.campo, regla.error);
+        const igual = (x) => x.anio === regla.anio && x.porcentaje === r.porcentaje && APD.diaDe(x.vigente_desde) === r.vigente_desde && APD.diaDe(x.vigente_hasta) === r.vigente_hasta && x.oficio === r.oficio;
+        if (reducciones.some(igual)) return falla('porcentaje', 'No cambió ningún dato: corrija lo que haga falta o cancele.');
+        return guardaYComprueba(Object.assign({ tipo: 'reduccion_cuota', motivo: String(d.motivo_reduccion || '').trim() }, r, anio ? { anio } : {}),
+          (x) => (x.reduccion_cuota || []).some(igual), `la reducción de ${regla.anio}`).then(() => ({ anio: regla.anio }));
+      },
+      alFallar(e) { APD.muestraRechazo(e, formReduccion); },
+      alEnviar(r) { alDia(formReduccion); location.href = `configuracion.html?hecho=reduccion&clave=${r.anio}`; }
     });
 
     /* Agregar, desactivar o volver a marcar un día inhábil (administración) */

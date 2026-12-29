@@ -1,6 +1,6 @@
 {
   "formulario": "revisar.html",
-  "generado": "2026-12-25T18:50:38.807Z",
+  "generado": "2026-12-29T19:13:48.804Z",
   "campos": {
     "perfil_revision": {
       "etiqueta": "perfil_revision",
@@ -8,6 +8,16 @@
       "requerido": false,
       "sensible": false,
       "uso": "Mostrar la pregunta de perfil que corresponde: carrera por clasificar o perfil que podría no cumplir; lo calculan la página y el servidor con apd.perfil_academico.",
+      "atributos": {
+        "auxiliar": ""
+      }
+    },
+    "reduccion_aplica": {
+      "etiqueta": "reduccion_aplica",
+      "tipo": "auxiliar",
+      "requerido": false,
+      "sensible": false,
+      "uso": "Preguntar por la reducción de la cuota solo si la persona trabaja en la Secretaría, todavía no paga y hay una vigente (apd.reduccion_cuota); lo calculan la página y el servidor.",
       "atributos": {
         "auxiliar": ""
       }
@@ -637,6 +647,39 @@
           "campo": "decision_comprobantes_experiencia",
           "valores": [
             "con_observacion"
+          ]
+        }
+      ]
+    },
+    "reduccion_autorizada": {
+      "etiqueta": "¿Tiene autorizada la reducción de su cuota?",
+      "tipo": "opcion",
+      "requerido": true,
+      "sensible": false,
+      "uso": "Cobrar la cuota con la reducción para personal de la Secretaría si la tiene autorizada (apd.solicitud.reduccion_autorizada).",
+      "atributos": {},
+      "opciones": [
+        "si",
+        "no"
+      ],
+      "autocomplete": "off",
+      "si": {
+        "campo": "reduccion_aplica",
+        "valores": [
+          "si"
+        ]
+      },
+      "condiciones": [
+        {
+          "campo": "resultado",
+          "valores": [
+            "validada"
+          ]
+        },
+        {
+          "campo": "reduccion_aplica",
+          "valores": [
+            "si"
           ]
         }
       ]

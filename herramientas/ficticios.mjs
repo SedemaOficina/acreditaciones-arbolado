@@ -399,6 +399,7 @@ emitir(`UPDATE apd.cuota SET monto = 88.00, vigente_desde = '2026-08-26',
 emitir(`SELECT set_config('apd.motivo', '', false)`);
 // Reducción de la cuota de los cursos para el personal de la Secretaría (Liber, 29/12/2026): la del año, con su oficio
 en('2026-09-25', '09:00');
+como('administracion.prueba', 'personal', 'administracion');
 emitir(`INSERT INTO apd.reduccion_cuota (porcentaje, vigente_desde, vigente_hasta, oficio)
   VALUES (75, '2026-09-25', '2026-12-31', 'Oficio ficticio SEDEMA/PRUEBA/000/2026, del 25/09/2026')`);
 

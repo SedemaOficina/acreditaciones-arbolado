@@ -235,9 +235,7 @@
     const citaNueva = s.estado === 'validada_en_linea' && s.cita_motivo && s.cita_anterior;
     // En una cita en pausa la persona ya está en su cita: los datos de pago ya no van
     if (s.estado === 'validada_en_linea' && c && !s.cotejo_pausa && !pagada) {
-      // El monto que se le indicó al darle la cita; si entonces aún no había, el vigente de su curso
-      const importe = s.pago_monto != null ? s.pago_monto : c.pago_monto;
-      const monto = importe != null ? Number(importe).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) : null;
+      const monto = APD.montoDelCurso(datos, s);
       // Con el icono de su tono, como todo aviso del estándar (auditoría 2026-10-20, C6-08)
       extra.push(el('div', { class: 'aviso' }, [APD.icono('info'),
         el('div', { class: 'aviso-texto aviso-pila' }, [
@@ -245,7 +243,8 @@
           citaNueva ? el('p', { texto: 'Si ya pagaste, no pagues otra vez: lleva el comprobante de ese pago.' }) : null,
           APD.datosLista([
             ['Concepto', c.pago_concepto, 'texto oficial del concepto de pago.'],
-            ['Monto', monto || 'Sin monto', 'lo fija la Gaceta Oficial.'],
+            ['Monto', monto.texto || 'Sin monto', 'lo fija la Gaceta Oficial.'],
+            ['Reducción', monto.reduccion],
             ['Referencia', s.pago_referencia, 'formato de la referencia de pago.']
           ]),
           s.pago_monto == null && c.pago_fundamento ? el('p', { class: 'texto-gris', texto: c.pago_fundamento }) : null,

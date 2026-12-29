@@ -4333,3 +4333,20 @@ Decisiones de Liber del 29/12/2026.
 - `SOLO=sin-internet` toca la etiqueta «No» en vez de forzar la casilla oculta: en la 0.185 fallaba en GitHub si la pantalla se
   desplazaba en ese instante. Las pantallas no cambian.
 - Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.
+
+## 2026-12-29 · Bloque por asignar · Reducción anual de la cuota para el personal de la Secretaría
+
+Pedido de Liber del 29/12/2026: la reducción cambia cada año, porque se emite un oficio. Hasta aquí el sistema rechazaba la factura
+de quien pagaba con reducción.
+
+- Base: tabla `apd.reduccion_cuota`, una por año, y en `apd.solicitud` la cuota, el porcentaje y el año con que se calculó lo que
+  paga cada persona. La factura se compara con lo que se le indicó.
+- «Configuración»: apartado «Reducción de cuota para personal de la Secretaría», para registrar la del año y corregirla con motivo.
+  Desde 30 días antes de que venza recuerda registrar la siguiente; al vencer se cobra la cuota completa.
+- «Revisión documental»: en «Resultado», una pregunta sólo para quien declaró que trabaja en la Secretaría, con lo que pagaría en
+  cada caso. «Mis trámites», los datos de pago, la hoja de la cita, el cotejo documental y «Cargar factura» dicen el monto reducido.
+- Datos ficticios: la reducción de 2026 y dos personas nuevas (APD-S-2026-00089 y APD-S-2026-00090). Dos paradas en el menú de
+  pruebas. Una explicación en «Ayuda».
+- Contrato de la API y esquema del formulario nuevo, al día. Correos, sin cambios: no llevan montos.
+- Pruebas: unos 20 casos en `probar-reglas`, tres en `probar-esquemas` y `SOLO=reduccion`, en teléfono y computadora.
+- Quedan P284 (reducción autorizada después de la cita), P285 (reporte mensual) y P286 (una frase en los lineamientos).

@@ -93,6 +93,7 @@
 
     <!-- Campos auxiliares: los calcula la página y el servidor los vuelve a calcular; no viajan. -->
     <input type="hidden" id="perfil_revision" name="perfil_revision" value="" data-campo="perfil_revision" data-auxiliar data-uso="Mostrar la pregunta de perfil que corresponde: carrera por clasificar o perfil que podría no cumplir; lo calculan la página y el servidor con apd.perfil_academico.">
+    <input type="hidden" id="reduccion_aplica" name="reduccion_aplica" value="no" data-campo="reduccion_aplica" data-auxiliar data-uso="Preguntar por la reducción de la cuota solo si la persona trabaja en la Secretaría, todavía no paga y hay una vigente (apd.reduccion_cuota); lo calculan la página y el servidor.">
     <input type="hidden" id="resultado" name="resultado" value="" data-campo="resultado" data-auxiliar data-uso="Mostrar los datos que pide el resultado (cita, mensaje o motivo); lo calculan la página y el servidor con las decisiones.">
     <!-- revision-auxiliares:inicio (generado por herramientas/construir-sitio.mjs; no se edita a mano) -->
       <input type="hidden" id="revisar_identificacion_oficial" name="revisar_identificacion_oficial" value="no" data-campo="revisar_identificacion_oficial" data-auxiliar data-uso="Pedir la revisión de «Identificación oficial» solo si está cargado y la solicitud no se rechaza por perfil; lo calculan la página y el servidor.">
@@ -393,6 +394,20 @@
       <ul class="resumen-pasos" data-resumen-lista></ul>
       <div data-si="resultado=validada">
         <div class="aviso aviso-ok"><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg><div class="aviso-texto"><p><strong>La solicitud queda validada.</strong> En el siguiente paso elija la fecha de su cita de cotejo documental.</p></div></div>
+        <!-- Reducción anual de la cuota para el personal de la Secretaría (Liber, 29/12/2026; Configuración): la confirma quien
+             revisa. Los montos y el aviso, cuando no se pregunta, los pone app/revisar.js -->
+        <div data-si="reduccion_aplica=si">
+          <fieldset class="grupo" data-campo="reduccion_autorizada" data-requerido data-uso="Cobrar la cuota con la reducción para personal de la Secretaría si la tiene autorizada (apd.solicitud.reduccion_autorizada).">
+            <legend class="etiqueta">¿Tiene autorizada la reducción de su cuota?</legend>
+            <p class="ayuda" id="ay-reduccion_autorizada">La persona trabaja en la Secretaría. Marque «Sí» solo si ya tiene la respuesta que la autoriza.</p>
+            <!-- autocomplete off: decisión de quien revisa; el navegador no tiene un valor que proponer. -->
+            <div class="opciones-lista">
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="reduccion_autorizada" autocomplete="off" value="si"><span><span class="opcion-nombre">Sí</span><span class="opcion-desc" data-reduccion-si></span></span></label>
+              <label class="opcion-fila"><input class="opcion-fila-input" type="radio" name="reduccion_autorizada" autocomplete="off" value="no"><span><span class="opcion-nombre">No</span><span class="opcion-desc" data-reduccion-no></span></span></label>
+            </div>
+          </fieldset>
+        </div>
+        <p class="aviso" data-reduccion-nota hidden><svg class="icono" aria-hidden="true"><use href="#i-info"></use></svg><span class="aviso-texto"></span></p>
       </div>
       <div data-si="resultado=con_observaciones">
         <!-- En la revisión de la segunda corrección, con algo observado, la solicitud se cierra en lugar de regresar (ajustes

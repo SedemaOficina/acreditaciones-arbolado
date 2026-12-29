@@ -53,7 +53,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Una acreditación | `acreditacion.html?numero=` | Situación, titular, fechas y entrega. Cancelarla (directivo y administración) pide motivo y fundamento. Una entrega registrada por error se puede deshacer |
 | Consulta de trámites | `ventanilla.html` | Busca a una persona y muestra lo que ella ve en «Mis trámites». Según el perfil: corregir un dato (también el correo de quien ya no puede entrar a él), reprogramar la cita, cancelar, reabrir o desbloquear la cuenta |
 | Material de estudio | `material-personal.html` | Agregar, editar, reemplazar, publicar u ocultar documentos. Reemplazar no borra el anterior |
-| Configuración | `configuracion.html` | Horarios, lugares, plazos, cupos, examen, días inhábiles y fallas del sistema. El cambio se abre debajo de su valor. Cada perfil cambia solo lo que le toca |
+| Configuración | `configuracion.html` | Horarios, lugares, plazos, cupos, examen, días inhábiles, fallas del sistema y la reducción anual de la cuota para el personal de la Secretaría. El cambio se abre debajo de su valor. Cada perfil cambia solo lo que le toca |
 | Catálogos | `catalogos.html` | Corregir, juntar u ocultar empresas y carreras |
 | Ayuda | `ayuda.html` | Buscador, qué puede hacer su perfil y con qué pasos, qué hacer si algo se atora, a quién acudir y las palabras del sistema. El manual saldrá ahí cuando exista (P274) |
 | Mi perfil | `perfil-personal.html` | Nombre, perfil, usuario y lo que puede hacer |

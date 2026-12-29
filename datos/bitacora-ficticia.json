@@ -828,7 +828,7 @@
    "accion": "reduccion_cuota",
    "detalle": "75 % del 25/09/2026 al 31/12/2026 · Oficio: Oficio ficticio SEDEMA/PRUEBA/000/2026, del 25/09/2026",
    "entidad": "reduccion_cuota",
-   "usuario": "administracion.ficticia",
+   "usuario": "administracion.prueba",
    "entidad_id": "2026",
    "procedencia": "192.0.2.10",
    "usuario_tipo": "personal"

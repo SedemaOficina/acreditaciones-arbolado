@@ -89,7 +89,7 @@
       "bloquea": "datos reales",
       "desde": "2026-10-14",
       "titulo": "Monto vigente de cada curso y la publicación de la Gaceta que lo fija (hoy hay montos ficticios)",
-      "recomendacion": "Pedir a la Dirección o a Finanzas el artículo y los montos vigentes de los cuatro conceptos. El personal los captura en la base con la publicación y la fecha desde la que aplican. Hallazgo (18/10/2026): el Aviso SEDEMA de la Gaceta del 27/10/2025 trata los cuatro cursos como ingresos de aplicación automática; sus claves, conceptos y cuotas se fijaron en el Aviso de la Gaceta No. 1548 del 14/02/2025. La reducción de hasta 75 % que prevé el Aviso del 27/10/2025 es sólo para trabajadores adscritos a la Secretaría. Lo que se paga sería una «cuota», no un «derecho» (P144). Auditoría del 19/10/2026 (G1-02): cuotas con IVA por persona del Aviso del 14/02/2025: poda nueva $4,264.00 (2.7.1.1), poda renovación $767.00 (2.7.1.2), dictaminador nuevo $6,025.00 (2.7.1.2.11), dictaminador renovación $1,210.00 (2.5.18.1). Falta confirmar las cifras en el ejemplar y con Finanzas si siguen vigentes en 2026. Sesión de trabajo del 23/10/2026: el monto de cada acreditación es configurable (parámetro con su publicación y fecha de inicio); falta el monto vigente. Comprobado en el sistema (23/10/2026): cada uno de los cuatro cursos guarda su monto con la publicación que lo fija y la fecha desde la que aplica (apd.curso.pago_monto, pago_fundamento y pago_vigente_desde); sólo el personal lo cambia, sin programar, y queda en la bitácora; quien ya tiene cita conserva el monto que se le indicó. El monto de la reposición (P140) va aparte. Dato del 21/12/2026: la hoja «Datos para depositar» que entregó Liber cobra $2,055.00 (importe $1,771.55 más IVA $283.45) por una renovación de poda y una de dictaminador; con las cuotas del Aviso del 14/02/2025 serían $1,977.00, así que las vigentes parecen ser otras.",
+      "recomendacion": "Pedir a la Dirección o a Finanzas el artículo y los montos vigentes de los cuatro conceptos. El personal los captura en la base con la publicación y la fecha desde la que aplican. Hallazgo (18/10/2026): el Aviso SEDEMA de la Gaceta del 27/10/2025 trata los cuatro cursos como ingresos de aplicación automática; sus claves, conceptos y cuotas se fijaron en el Aviso de la Gaceta No. 1548 del 14/02/2025. La reducción de hasta 75 % que prevé el Aviso del 27/10/2025 es sólo para trabajadores adscritos a la Secretaría. Lo que se paga sería una «cuota», no un «derecho» (P144). Auditoría del 19/10/2026 (G1-02): cuotas con IVA por persona del Aviso del 14/02/2025: poda nueva $4,264.00 (2.7.1.1), poda renovación $767.00 (2.7.1.2), dictaminador nuevo $6,025.00 (2.7.1.2.11), dictaminador renovación $1,210.00 (2.5.18.1). Falta confirmar las cifras en el ejemplar y con Finanzas si siguen vigentes en 2026. Sesión de trabajo del 23/10/2026: el monto de cada acreditación es configurable (parámetro con su publicación y fecha de inicio); falta el monto vigente. Comprobado en el sistema (23/10/2026): cada uno de los cuatro cursos guarda su monto con la publicación que lo fija y la fecha desde la que aplica (apd.curso.pago_monto, pago_fundamento y pago_vigente_desde); sólo el personal lo cambia, sin programar, y queda en la bitácora; quien ya tiene cita conserva el monto que se le indicó. El monto de la reposición (P140) va aparte. Dato del 21/12/2026: la hoja «Datos para depositar» que entregó Liber cobra $2,055.00 (importe $1,771.55 más IVA $283.45) por una renovación de poda y una de dictaminador; con las cuotas del Aviso del 14/02/2025 serían $1,977.00, así que las vigentes parecen ser otras. Dato del 29/12/2026: el aviso de la Gaceta Oficial No. 1803 (19/02/2026) fija las de 2026, con IVA: poda nueva $4,431.00, poda renovación $797.00, dictaminador nueva $6,261.00 y dictaminador renovación $1,258.00. Faltan las de 2027. La reducción para el personal de la Secretaría se registra cada año en «Configuración», con su oficio (29/12/2026).",
       "lineamientos": "Anteproyecto 0.5: Art. 49. Cambia a «cuota» (ingresos de aplicación automática)."
     },
     {
@@ -1030,6 +1030,31 @@
       "desde": "2026-12-29",
       "titulo": "Que el servidor guarde el acuse de la solicitud al recibirla",
       "recomendacion": "El acuse es el comprobante de lo que la persona entregó. La versión de prueba lo arma cada vez con lo cargado hasta el envío. Propuesta: que el servidor guarde el documento al recibir la solicitud y entregue siempre ese mismo, aunque después cambien el nombre, la CURP o los documentos."
+    },
+    {
+      "id": "P284",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Reducción de la cuota que se autoriza después de dar la cita",
+      "recomendacion": "Hoy se marca sólo al validar: si la respuesta llega después, la persona ya tiene indicada la cuota completa. Propuesta: que la administración pueda aplicarla en «Corregir un dato», con motivo, mientras la persona no haya pagado."
+    },
+    {
+      "id": "P285",
+      "grupo": "finanzas",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Reporte mensual de las reducciones otorgadas para la Tesorería",
+      "recomendacion": "El aviso de la Gaceta Oficial No. 1954 (25/09/2026) pide informar cada mes las reducciones. El sistema ya guarda la cuota, el porcentaje y lo que pagó cada persona; falta confirmar con Finanzas el formato y quién lo envía."
+    },
+    {
+      "id": "P286",
+      "grupo": "liber",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Lineamientos: que la factura con reducción no se lea como un pago incompleto",
+      "recomendacion": "El artículo 52 dice que el importe pagado no podrá ser menor al monto de la cuota. Propuesta: agregar «con la reducción que, en su caso, proceda conforme al artículo 51».",
+      "lineamientos": "Anteproyecto 0.20: Art. 52."
     }
   ],
   "resueltos": [
