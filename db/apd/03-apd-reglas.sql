@@ -29,8 +29,11 @@ END $$;
 COMMENT ON FUNCTION apd.error(text, text) IS 'Levanta una regla incumplida con su código para el backend (HINT apd:<codigo>).';
 -- Pertenencia (P170, auditoría 2026-12-12): la persona solicitante sólo toca lo suyo. Sin el id de su cuenta en el contexto
 -- tampoco: la regla no supone a quién pertenece la sesión. Al personal no se le aplica (sus reglas van por perfil).
-CREATE FUNCTION apd.comprobar_pertenencia(p_solicitante uuid) RETURNS void LANGUAGE plpgsql AS $$
+-- p_sin_sesion: lo que la persona hace antes de entrar (crear su cuenta, entrar, recuperar su contraseña); lo demás pide que
+-- el servicio declare quién escribe (29/12/2026).
+CREATE FUNCTION apd.comprobar_pertenencia(p_solicitante uuid, p_sin_sesion boolean DEFAULT false) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
+  PERFORM apd.comprobar_contexto(p_sin_sesion);
   IF apd.contexto('usuario_tipo') = 'solicitante' AND apd.contexto('solicitante_id') IS DISTINCT FROM p_solicitante::text THEN
     PERFORM apd.error('no_es_de_la_persona', 'Este trámite no es de tu cuenta');
   END IF;
@@ -38,6 +41,19 @@ END $$;
 
 CREATE FUNCTION apd.contexto(nombre text) RETURNS text
   LANGUAGE sql STABLE AS $$ SELECT coalesce(current_setting('apd.' || nombre, true), '') $$;
+
+-- El contexto de quien escribe, completo (29/12/2026): un tipo conocido y, del personal, su cuenta. Sin tipo sólo escribe
+-- quien instala o administra la base, o el servicio en lo que pasa antes de que la persona entre (p_sin_sesion).
+CREATE FUNCTION apd.comprobar_contexto(p_sin_sesion boolean DEFAULT false) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE tipo text := apd.contexto('usuario_tipo');
+BEGIN
+  IF tipo NOT IN ('', 'solicitante', 'personal', 'sistema', 'migracion')
+     OR (tipo = 'personal' AND btrim(apd.contexto('usuario')) = '')
+     OR (tipo = '' AND NOT p_sin_sesion AND session_user = 'apd_api') THEN
+    PERFORM apd.error('contexto_invalido', 'No se sabe quién hace este cambio: vuelva a entrar e inténtelo de nuevo');
+  END IF;
+END $$;
+COMMENT ON FUNCTION apd.comprobar_contexto(boolean) IS 'Exige que el servicio declare quién escribe: un tipo conocido y, del personal, su cuenta.';
 
 -- Número de una serie con ceros a la izquierda; si ya tiene más cifras que el largo, va completo
 CREATE FUNCTION apd.con_ceros(n integer, largo integer) RETURNS text LANGUAGE sql IMMUTABLE AS $$
@@ -138,6 +154,7 @@ BEGIN
   IF pg_trigger_depth() = 0 THEN
     PERFORM apd.error('bitacora_directa', 'La bitácora solo la escriben las reglas de la base');
   END IF;
+  PERFORM apd.comprobar_contexto(true);
   INSERT INTO apd.bitacora (accion, entidad, entidad_id, detalle)
   VALUES (p_accion, p_entidad, p_entidad_id, coalesce(p_detalle, ''));
 END $$;
@@ -166,11 +183,16 @@ BEGIN
   END IF;
 END $$;
 
+-- El texto sin sus acentos, diéresis, cedillas o tildes, sean cuales sean (á, ü, ç, ã, ö): cada letra se separa de su signo y
+-- el signo se quita, igual que la pantalla (29/12/2026)
+CREATE FUNCTION apd.sin_acentos(t text) RETURNS text
+  LANGUAGE sql IMMUTABLE AS $$ SELECT regexp_replace(normalize(t, NFD), '[\u0300-\u036f]', '', 'g') $$;
+
 -- Nombre comparable: sin acentos, minúsculas, sin puntuación y sin espacios dobles («C.F.E.» = «CFE»).
 CREATE FUNCTION apd.normalizar(t text) RETURNS text
   LANGUAGE sql IMMUTABLE AS $$
   SELECT trim(regexp_replace(regexp_replace(
-           lower(translate(t, 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNaeiouun')),
+           lower(apd.sin_acentos(t)),
            '[^a-z0-9 ]', '', 'g'), '\s+', ' ', 'g'))
 $$;
 
@@ -196,6 +218,7 @@ DECLARE
   par text;
   dia date;
 BEGIN
+  PERFORM apd.comprobar_contexto();
   -- La clave, el nombre, el nivel, el apartado y la forma los pone la instalación (04); la cuenta del servicio sólo
   -- cambia el valor (05), así que basta revisar el valor
   IF NEW.valor IS NOT DISTINCT FROM OLD.valor THEN
@@ -242,16 +265,12 @@ BEGIN
       WHEN 'lista' THEN 'escriba las claves separadas por coma, sin espacios'
       ELSE 'no puede quedar vacío' END));
   END IF;
-  -- Preguntas y minutos del examen: al menos 1 pregunta y entre 10 y 240 minutos (configuración, bloque 5)
-  IF NEW.clave IN ('examen_poda_preguntas', 'examen_dictaminador_preguntas') AND NEW.valor::integer < 1 THEN
-    PERFORM apd.error('parametro_forma', format('%s: el examen lleva al menos 1 pregunta', OLD.nombre));
-  END IF;
-  IF NEW.clave IN ('examen_poda_minutos', 'examen_dictaminador_minutos') AND NEW.valor::integer NOT BETWEEN 10 AND 240 THEN
-    PERFORM apd.error('parametro_forma', format('%s: entre 10 y 240 minutos', OLD.nombre));
-  END IF;
-  -- Citas por horario: al menos 1 (con 0 no se podría dar ninguna cita; cupo por horario, decisión de Liber del 19/12/2026)
-  IF NEW.clave = 'citas_por_horario' AND NEW.valor::integer NOT BETWEEN 1 AND 50 THEN
-    PERFORM apd.error('parametro_forma', format('%s: entre 1 y 50 citas', OLD.nombre));
+  -- Cada número, entre su mínimo y su máximo (apd.parametro.minimo y maximo, 29/12/2026): un error de dedo no cambia el
+  -- trámite de todos. Los tamaños se guardan en bytes y se dicen en MB
+  IF OLD.tipo = 'entero' AND NEW.valor::integer NOT BETWEEN OLD.minimo AND OLD.maximo THEN
+    PERFORM apd.error('parametro_forma', CASE WHEN OLD.clave LIKE '%\_bytes'
+      THEN format('%s: entre %s y %s MB', OLD.nombre, OLD.minimo / 1048576, OLD.maximo / 1048576)
+      ELSE format('%s: entre %s y %s', OLD.nombre, OLD.minimo, OLD.maximo) END);
   END IF;
   -- El mantenimiento programado (27/12/2026): un solo día, que no haya pasado, y termina después de empezar
   IF OLD.tipo = 'periodo_opcional' AND NEW.valor <> '' THEN
@@ -303,6 +322,17 @@ BEGIN
     PERFORM apd.registrar('cambio_monto', 'curso', NEW.tipo_acreditacion || '/' || NEW.modalidad,
       format('%s → %s desde %s. %s', coalesce(OLD.pago_monto::text, 'sin monto'), coalesce(NEW.pago_monto::text, 'sin monto'),
              coalesce(NEW.pago_vigente_desde::text, '—'), coalesce(NEW.pago_fundamento, '')));
+  END IF;
+  -- El nombre, la duración, la asistencia, la calificación mínima, el concepto de pago y si está activo: sólo la
+  -- administración, con motivo (decisión de Liber del 29/12/2026)
+  IF (NEW.nombre, NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.pago_concepto, NEW.activo)
+     IS DISTINCT FROM (OLD.nombre, OLD.dias_duracion, OLD.dias_minimos_asistencia, OLD.calificacion_minima, OLD.pago_concepto, OLD.activo) THEN
+    IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+      PERFORM apd.error('curso_sin_permiso', 'La duración, la asistencia, la calificación mínima y los demás datos de un curso solo los cambia el perfil de administración');
+    END IF;
+    IF btrim(apd.contexto('motivo')) = '' THEN
+      PERFORM apd.error('curso_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+    END IF;
   END IF;
   -- Los cupos de cada curso (configuración, bloque 5; decisión de Liber del 13/12/2026: nivel B): sólo la administración,
   -- con motivo y con el acuerdo de la Gaceta que los funda, como un plazo de los lineamientos
@@ -363,6 +393,7 @@ CREATE FUNCTION apd.es_de_la_secretaria(p_organizacion uuid) RETURNS boolean LAN
 $$;
 CREATE FUNCTION apd.reduccion_cuota_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  PERFORM apd.comprobar_contexto();
   IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
     PERFORM apd.error('reduccion_de_administracion', 'La reducción de la cuota la registra el perfil de administración');
   END IF;
@@ -415,6 +446,29 @@ CREATE TRIGGER reduccion_cuota_cambio BEFORE INSERT OR UPDATE ON apd.reduccion_c
 -- Qué pide cada curso (apd.requisito_curso): agregar, quitar o cambiar un requisito cambia lo que se exige a cada
 -- solicitud, así que queda en la bitácora con lo que había (E2-04, auditoría 2026-10-19). El disparador se crea en
 -- 04-apd-catalogos.sql, después del catálogo inicial, para que la instalación no llene la bitácora.
+-- Sólo la administración, con motivo (decisión de Liber del 29/12/2026); igual los datos de cada requisito (apd.requisito).
+CREATE FUNCTION apd.requisito_permiso() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
+    PERFORM apd.error('requisito_sin_permiso', 'Los requisitos de los cursos solo los cambia el perfil de administración');
+  END IF;
+  IF btrim(apd.contexto('motivo')) = '' THEN
+    PERFORM apd.error('requisito_sin_motivo', 'Escriba el motivo del cambio: queda en el historial');
+  END IF;
+  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+END $$;
+CREATE FUNCTION apd.requisito_registrar() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE cambios text;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    SELECT string_agg(format('%s «%s» → «%s»', n.key, coalesce(o.value, ''), coalesce(n.value, '')), '; ' ORDER BY n.key) INTO cambios
+      FROM jsonb_each_text(to_jsonb(NEW)) n JOIN jsonb_each_text(to_jsonb(OLD)) o USING (key) WHERE n.value IS DISTINCT FROM o.value;
+    IF cambios IS NULL THEN RETURN NULL; END IF;
+  END IF;
+  PERFORM apd.registrar(CASE TG_OP WHEN 'INSERT' THEN 'requisito_agregado' ELSE 'requisito_cambiado' END, 'requisito', NEW.clave,
+    concat_ws(' · ', NEW.nombre, cambios, 'Motivo: ' || btrim(apd.contexto('motivo'))));
+  RETURN NULL;
+END $$;
 CREATE FUNCTION apd.requisito_curso_registrar() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE r apd.requisito_curso := CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
 BEGIN
@@ -427,7 +481,7 @@ BEGIN
         CASE WHEN NEW.orden IS DISTINCT FROM OLD.orden THEN format('orden %s → %s', OLD.orden, NEW.orden) END,
         CASE WHEN NEW.obligatorio IS DISTINCT FROM OLD.obligatorio THEN format('obligatorio %s → %s', OLD.obligatorio, NEW.obligatorio) END,
         CASE WHEN NEW.nota IS DISTINCT FROM OLD.nota THEN format('nota «%s» → «%s»', OLD.nota, NEW.nota) END)
-    END);
+    END || coalesce(' · Motivo: ' || nullif(btrim(apd.contexto('motivo')), ''), ''));
   RETURN NULL;
 END $$;
 
@@ -460,12 +514,12 @@ CREATE TRIGGER carrera_normalizar BEFORE INSERT OR UPDATE OF nombre ON apd.carre
   FOR EACH ROW EXECUTE FUNCTION apd.carrera_normalizar();
 
 -- La Secretaría clasifica en la revisión documental las carreras que escriben las personas (P62, decisión 2026-10-15):
--- sólo el personal, y queda en la bitácora. Al clasificarla, las solicitudes abiertas con esa carrera recalculan su
+-- sólo quien revisa (perfiles_atienden, 29/12/2026), y queda en la bitácora. Al clasificarla, las solicitudes abiertas con esa carrera recalculan su
 -- perfil y su experiencia mínima; las aceptadas (principal, afín o disciplina afín) se sugieren desde entonces.
 CREATE FUNCTION apd.carrera_clasificar() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.grupo IS DISTINCT FROM OLD.grupo AND apd.contexto('usuario_tipo') <> 'personal' THEN
-    PERFORM apd.error('clasificacion_sin_permiso', 'Solo el personal de la Secretaría clasifica las carreras');
+  IF NEW.grupo IS DISTINCT FROM OLD.grupo AND NOT apd.perfil_en('perfiles_atienden') THEN
+    PERFORM apd.error('clasificacion_sin_permiso', 'Las carreras las clasifica atención de trámites o la administración del sistema');
   END IF;
   RETURN NEW;
 END $$;
@@ -525,6 +579,20 @@ CREATE FUNCTION apd.carrera_de(p_texto text) RETURNS apd.carrera
 CREATE FUNCTION apd.organizacion_de(p_texto text) RETURNS apd.organizacion
   LANGUAGE sql STABLE AS $$ SELECT o FROM apd.organizacion o WHERE o.id = apd.catalogo_destino('organizacion', p_texto) $$;
 
+-- Un renglón nuevo (29/12/2026): lo que escribe una persona entra sin clave ni clasificación y a la vista; con ellas, sólo la
+-- administración. Queda en la bitácora. Los disparadores se crean en 04-apd-catalogos.sql, después del catálogo inicial.
+CREATE FUNCTION apd.catalogo_alta() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE r jsonb := to_jsonb(NEW);
+BEGIN
+  PERFORM apd.comprobar_contexto();
+  IF (coalesce(r ->> 'clave', r ->> 'grupo', r ->> 'fusionada_en') IS NOT NULL OR NOT NEW.activa)
+     AND NOT (apd.contexto('usuario_tipo') = 'personal' AND apd.contexto('perfil') = 'administracion') THEN
+    PERFORM apd.error('catalogo_sin_permiso', 'Los catálogos de empresas y carreras los depura el perfil de administración');
+  END IF;
+  PERFORM apd.registrar('alta', TG_ARGV[0], NEW.id::text, NEW.nombre);
+  RETURN NULL;
+END $$;
+
 -- Corregir, juntar u ocultar: sólo la administración, con motivo. Juntar se hace una vez y no se deshace; la que queda
 -- es otra del mismo catálogo, vigente; la juntada deja de aparecer. Un nombre corregido no puede ser el de otra.
 CREATE FUNCTION apd.catalogo_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -534,7 +602,8 @@ DECLARE
   otra uuid;
   destino_ok boolean;
 BEGIN
-  IF (NEW.nombre, NEW.activa, NEW.fusionada_en) IS NOT DISTINCT FROM (OLD.nombre, OLD.activa, OLD.fusionada_en) THEN
+  IF (NEW.nombre, NEW.activa, NEW.fusionada_en, to_jsonb(NEW) ->> 'tipo')
+     IS NOT DISTINCT FROM (OLD.nombre, OLD.activa, OLD.fusionada_en, to_jsonb(OLD) ->> 'tipo') THEN
     RETURN NEW;
   END IF;
   IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('perfil') <> 'administracion' THEN
@@ -596,6 +665,9 @@ BEGIN
   IF NEW.nombre IS DISTINCT FROM OLD.nombre THEN
     PERFORM apd.registrar('corregir_nombre', cat, NEW.id::text, format('%s → %s. Motivo: %s', OLD.nombre, NEW.nombre, motivo));
   END IF;
+  IF to_jsonb(NEW) ->> 'tipo' IS DISTINCT FROM to_jsonb(OLD) ->> 'tipo' THEN
+    PERFORM apd.registrar('corregir_tipo', cat, NEW.id::text, format('%s: %s → %s. Motivo: %s', NEW.nombre, to_jsonb(OLD) ->> 'tipo', to_jsonb(NEW) ->> 'tipo', motivo));
+  END IF;
   IF NEW.fusionada_en IS NOT NULL AND OLD.fusionada_en IS NULL THEN
     UPDATE apd.catalogo_alias SET destino_id = NEW.fusionada_en WHERE catalogo = cat AND destino_id = OLD.id;
     INSERT INTO apd.catalogo_alias (catalogo, nombre_normalizado, destino_id) VALUES (cat, OLD.nombre_normalizado, NEW.fusionada_en)
@@ -613,7 +685,7 @@ BEGIN
   END IF;
   RETURN NULL;
 END $$;
-CREATE TRIGGER organizacion_cambiada AFTER UPDATE OF nombre, activa, fusionada_en ON apd.organizacion
+CREATE TRIGGER organizacion_cambiada AFTER UPDATE OF nombre, tipo, activa, fusionada_en ON apd.organizacion
   FOR EACH ROW EXECUTE FUNCTION apd.catalogo_cambiado('organizacion');
 CREATE TRIGGER carrera_cambiada AFTER UPDATE OF nombre, activa, fusionada_en ON apd.carrera
   FOR EACH ROW EXECUTE FUNCTION apd.catalogo_cambiado('carrera');
@@ -729,8 +801,8 @@ $f$;
 CREATE FUNCTION apd.nombre_de_archivo(p_tipo text, p_persona uuid, p_mime text) RETURNS text
   LANGUAGE sql STABLE AS $f$
   SELECT regexp_replace(
-           translate(upper(p_tipo || '_' || concat_ws(' ', s.nombre, s.primer_apellido, s.segundo_apellido)),
-                     'ÁÉÍÓÚÜÀÈÌÒÙáéíóúüñ', 'AEIOUUAEIOUAEIOUUÑ'),
+           replace(apd.sin_acentos(replace(upper(translate(p_tipo || '_' || concat_ws(' ', s.nombre, s.primer_apellido, s.segundo_apellido),
+                                                           'áéíóúüñ', 'ÁÉÍÓÚÜÑ')), 'Ñ', chr(1))), chr(1), 'Ñ'),
            '[\\/:*?"<>|]', '', 'g')
          || CASE p_mime WHEN 'application/pdf' THEN '.pdf' WHEN 'image/png' THEN '.png' ELSE '.jpg' END
     FROM apd.solicitante s WHERE s.id = p_persona
@@ -753,6 +825,7 @@ BEGIN
   IF apd.contexto('usuario_tipo') = 'personal' THEN
     PERFORM apd.error('correccion_sin_permiso', 'Una cuenta solo la crea la propia persona');
   END IF;
+  PERFORM apd.comprobar_contexto(true);
   NEW.nombre := apd.mayusculas(NEW.nombre);
   NEW.primer_apellido := apd.mayusculas(NEW.primer_apellido);
   NEW.segundo_apellido := apd.mayusculas(NEW.segundo_apellido);
@@ -850,7 +923,8 @@ DECLARE
   toca_la_entrada boolean := (NEW.estado, NEW.intentos_fallidos, NEW.bloqueada_hasta) IS DISTINCT FROM (OLD.estado, OLD.intentos_fallidos, OLD.bloqueada_hasta);
 BEGIN
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
-  PERFORM apd.comprobar_pertenencia(OLD.id);
+  PERFORM apd.comprobar_pertenencia(OLD.id,
+    OLD.estado = 'sin_activar' OR (NEW.correo, NEW.telefono) IS NOT DISTINCT FROM (OLD.correo, OLD.telefono));
   -- Bloqueo por intentos fallidos (D-07, auditoría 2026-10-19): al llegar a intentos_maximos, la base bloquea la entrada
   -- minutos_bloqueo minutos (parámetros); mientras dura, más intentos no lo alargan. Poner o quitar un bloqueo vigente, y
   -- cada cambio de estado de la cuenta, quedan en la bitácora (E2-04), en un solo renglón por cambio.
@@ -944,6 +1018,12 @@ BEGIN
          IS DISTINCT FROM (OLD.contrasena_hash, OLD.debe_cambiar_contrasena, OLD.telefono) THEN
     PERFORM apd.error('correccion_sin_permiso', 'La contraseña y el teléfono de una cuenta solo los cambia la propia persona');
   END IF;
+  -- Una contraseña cambiada queda en la bitácora (nunca la contraseña) y cierra las sesiones abiertas de la cuenta: si
+  -- alguien más había entrado, sale (29/12/2026). Al crear la cuenta por primera vez no hay nada que cerrar
+  IF OLD.contrasena_hash IS NOT NULL AND NEW.contrasena_hash IS DISTINCT FROM OLD.contrasena_hash THEN
+    UPDATE apd.sesion_solicitante SET cerrada_en = apd.ahora() WHERE solicitante_id = NEW.id AND cerrada_en IS NULL;
+    PERFORM apd.registrar('contrasena', 'solicitante', NEW.id::text, 'Contraseña cambiada; se cerraron sus sesiones abiertas');
+  END IF;
   -- El correo, sólo a quien ya no puede entrar a él (P242): «Corregir un dato», con la persona presente y su identificación
   -- oficial revisada (apd.identidad_revisada). Se cierran las sesiones abiertas de la cuenta; la contraseña la crea ella
   -- con el código que le llega al correo nuevo
@@ -978,7 +1058,7 @@ CREATE TRIGGER solicitante_cambio BEFORE UPDATE ON apd.solicitante
 CREATE FUNCTION apd.sesion_solicitante_escribe() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
-  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
+  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id, true);
   IF apd.contexto('usuario_tipo') = 'personal' AND (TG_OP = 'INSERT' OR NEW.cerrada_en IS NULL) THEN
     PERFORM apd.error('correccion_sin_permiso', 'La sesión de una cuenta solo la abre la propia persona');
   END IF;
@@ -1035,7 +1115,9 @@ BEGIN
     PERFORM apd.error('foto_de_personal', 'La fotografía la carga, en persona, atención de trámites o la administración del sistema');
   END IF;
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
-  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
+  -- (sin sesión, sólo la primera: la que carga al crear su cuenta)
+  PERFORM apd.comprobar_pertenencia(NEW.solicitante_id,
+    NOT EXISTS (SELECT 1 FROM apd.fotografia f WHERE f.solicitante_id = NEW.solicitante_id));
   -- Ya confirmada, la persona sólo la cambia mientras renueva, antes de su cotejo documental, donde se vuelve a confirmar
   -- (P100, decisión de Liber del 21/12/2026)
   IF NOT de_personal AND EXISTS (SELECT 1 FROM apd.fotografia f
@@ -1073,6 +1155,8 @@ CREATE TRIGGER fotografia_alta BEFORE INSERT ON apd.fotografia
 
 CREATE FUNCTION apd.fotografia_cambio() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
+  PERFORM apd.comprobar_pertenencia(OLD.solicitante_id, true);
   IF (NEW.solicitante_id, NEW.archivo_clave, NEW.nombre_archivo, NEW.tipo_mime, NEW.tamano_bytes, NEW.sha256, NEW.origen,
       NEW.cargada_en, NEW.cargada_por)
      IS DISTINCT FROM
@@ -1082,6 +1166,10 @@ BEGIN
   END IF;
   IF NEW.vigente AND NOT OLD.vigente THEN
     PERFORM apd.error('foto_inmutable', 'Una fotografía sustituida no vuelve a ser la vigente');
+  END IF;
+  -- Deja de ser la vigente sólo al cargar otra (apd.fotografia_alta): la cuenta nunca se queda sin fotografía (29/12/2026)
+  IF OLD.vigente AND NOT NEW.vigente AND pg_trigger_depth() < 2 THEN
+    PERFORM apd.error('foto_inmutable', 'Una fotografía no se quita: se carga una nueva');
   END IF;
   -- La fecha de sustitución la pone la base, al dejar de ser la vigente; después no se edita
   NEW.sustituida_en := CASE WHEN OLD.vigente AND NOT NEW.vigente THEN apd.ahora() ELSE OLD.sustituida_en END;
@@ -1291,6 +1379,8 @@ BEGIN
   END IF;
 
   IF NEW.origen = 'sistema' THEN
+    -- Nace sin cancelar: se cancela después, con su motivo y su fundamento (apd.acreditacion_cambio; 29/12/2026)
+    NEW.cancelada_en := NULL; NEW.cancelada_por := NULL; NEW.cancelacion_motivo := NULL; NEW.cancelacion_fundamento := NULL;
     -- La emite la base en cuanto la persona aprueba (art. 45 de los lineamientos; decisión de Liber del 29/12/2026). A mano,
     -- quien atiende en el Vivero (perfiles_atienden, 26/12/2026), sólo la que esperaba a que una institución de gobierno
     -- liquidara sus parcialidades (D8, 13/12/2026)
@@ -1517,6 +1607,10 @@ END $$;
 -- general (RFC genérico, una sola persona); sólo la de una institución de gobierno ampara a varias personas, a nombre de
 -- la institución; las parcialidades (método PPD), sólo gobierno. El personal carga el XML del CFDI y la base lee de él
 -- todos los datos: lo que mande el navegador en esas columnas se ignora. No se corrige ni se borra.
+-- El texto de un atributo del XML como se lee: PostgreSQL lo entrega con sus signos escritos en clave («&amp;» por «&»)
+CREATE FUNCTION apd.texto_de_xml(x xml) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT replace(replace(replace(replace(replace(coalesce(x::text, ''), '&lt;', '<'), '&gt;', '>'), '&quot;', '"'), '&apos;', ''''), '&amp;', '&')
+$$;
 CREATE FUNCTION apd.factura_alta() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   ns text[] := ARRAY[ARRAY['cfdi', 'http://www.sat.gob.mx/cfd/4'], ARRAY['tfd', 'http://www.sat.gob.mx/TimbreFiscalDigital']];
@@ -1530,8 +1624,10 @@ BEGIN
   IF TG_OP <> 'INSERT' THEN
     PERFORM apd.error('factura_inmutable', 'La factura no se corrige ni se borra: si estaba mal, cargue la correcta');
   END IF;
-  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = '' THEN
-    PERFORM apd.error('factura_de_personal', 'La factura la carga el personal de la Secretaría');
+  -- La carga facturación o, al reponer una credencial, quien atiende (perfiles_atienden; 29/12/2026)
+  IF apd.contexto('usuario_tipo') <> 'personal' OR apd.contexto('usuario') = ''
+     OR NOT (apd.contexto('perfil') IN ('facturacion', 'administracion') OR apd.perfil_en('perfiles_atienden')) THEN
+    PERFORM apd.error('factura_de_personal', 'La factura la carga facturación, atención de trámites o la administración del sistema');
   END IF;
   -- Sin declaración de tipo de documento: nada de entidades externas
   IF NEW.xml::text ~* '<!DOCTYPE' THEN
@@ -1548,15 +1644,23 @@ BEGIN
   IF NEW.folio_fiscal IS NULL THEN
     PERFORM apd.error('factura_sin_timbre', 'El XML no trae el timbre del SAT (folio fiscal): cargue la factura ya timbrada');
   END IF;
-  NEW.rfc_emisor := upper(coalesce((xpath('/cfdi:Comprobante/cfdi:Emisor/@Rfc', NEW.xml, ns))[1]::text, ''));
+  -- Las cuotas son en pesos: el total de una factura en otra moneda no se compara con ellas (29/12/2026)
+  IF (xpath('/cfdi:Comprobante/@Moneda', NEW.xml, ns))[1]::text IS DISTINCT FROM 'MXN' THEN
+    PERFORM apd.error('factura_moneda', 'La factura debe estar en pesos mexicanos (moneda MXN)');
+  END IF;
+  NEW.rfc_emisor := upper(apd.texto_de_xml((xpath('/cfdi:Comprobante/cfdi:Emisor/@Rfc', NEW.xml, ns))[1]));
   -- La factura la emite la Secretaría (decisión de Liber del 13/12/2026): su RFC es un parámetro; vacío, no se revisa
   -- (mientras Finanzas lo confirma)
   IF btrim(apd.parametro_texto('factura_rfc_emisor')) <> '' AND NEW.rfc_emisor <> upper(btrim(apd.parametro_texto('factura_rfc_emisor'))) THEN
     PERFORM apd.error('factura_emisor', format('La factura no la emitió la Secretaría: el XML trae el RFC emisor %s y se espera %s',
       NEW.rfc_emisor, upper(btrim(apd.parametro_texto('factura_rfc_emisor')))));
   END IF;
-  NEW.rfc_receptor := upper(coalesce((xpath('/cfdi:Comprobante/cfdi:Receptor/@Rfc', NEW.xml, ns))[1]::text, ''));
-  NEW.nombre_receptor := coalesce((xpath('/cfdi:Comprobante/cfdi:Receptor/@Nombre', NEW.xml, ns))[1]::text, '');
+  NEW.rfc_receptor := upper(apd.texto_de_xml((xpath('/cfdi:Comprobante/cfdi:Receptor/@Rfc', NEW.xml, ns))[1]));
+  NEW.nombre_receptor := apd.texto_de_xml((xpath('/cfdi:Comprobante/cfdi:Receptor/@Nombre', NEW.xml, ns))[1]);
+  -- El total, sólo cifras y su punto decimal, como lo escribe el SAT
+  IF (xpath('/cfdi:Comprobante/@Total', NEW.xml, ns))[1]::text !~ '^[0-9]{1,15}([.][0-9]{1,6})?$' THEN
+    PERFORM apd.error('factura_xml_invalido', 'El XML de la factura trae el total o la fecha con otra forma');
+  END IF;
   BEGIN
     NEW.total := (xpath('/cfdi:Comprobante/@Total', NEW.xml, ns))[1]::text::numeric;
     NEW.fecha_emision := (xpath('/cfdi:Comprobante/@Fecha', NEW.xml, ns))[1]::text::timestamp;
@@ -1871,6 +1975,11 @@ BEGIN
   PERFORM apd.comprobar_tabla(TG_RELID, 'apd.solicitud');
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(NEW.solicitante_id);
+  -- La solicitud la inicia la propia persona, no el personal ni una tarea a su nombre (decisión de Liber del
+  -- 29/12/2026)
+  IF apd.contexto('usuario_tipo') IN ('personal', 'sistema') THEN
+    PERFORM apd.error('solicitud_de_la_persona', 'La solicitud la inicia y la envía la propia persona, desde su cuenta');
+  END IF;
   IF NEW.estado <> 'borrador' THEN
     PERFORM apd.error('alta_fuera_de_borrador', 'Una solicitud nace como borrador');
   END IF;
@@ -1909,6 +2018,11 @@ BEGIN
   NEW.pago_monto := NULL;
   NEW.pago_cuota := NULL; NEW.reduccion_autorizada := NULL; NEW.reduccion_anio := NULL; NEW.reduccion_porcentaje := NULL;
   NEW.factura_id := NULL;
+  -- Lo que se llena después, con sus propias reglas, nace vacío (29/12/2026); el folio de Kobo, sólo la migración
+  NEW.cita_en := NULL;
+  NEW.motivo_cierre := NULL;
+  NEW.estado_antes_cierre := NULL;
+  IF apd.contexto('usuario_tipo') <> 'migracion' THEN NEW.folio_origen := NULL; END IF;
   RETURN NEW;
 END $$;
 CREATE TRIGGER solicitud_alta BEFORE INSERT ON apd.solicitud
@@ -1947,7 +2061,8 @@ BEGIN
   -- consecutivos (sesión de trabajo del 23/10/2026; apd.poda_continua_desde). La renovación de dictaminador sigue pidiendo
   -- sólo la poda vigente.
   IF s.tipo_acreditacion = 'dictaminador' AND s.modalidad = 'nueva'
-     AND apd.poda_continua_desde(s.solicitante_id, hoy) > (hoy - make_interval(years => apd.parametro_texto('anios_poda_dictaminador')::integer))::date THEN
+     -- La misma cuenta que dice el mensaje: el aniversario de quien empezó un 29 de febrero es el 28 (29/12/2026)
+     AND (apd.poda_continua_desde(s.solicitante_id, hoy) + make_interval(years => apd.parametro_texto('anios_poda_dictaminador')::integer))::date > hoy THEN
     PERFORM apd.error('poda_menos_de_dos_anios', format(
       'Para la acreditación de dictaminador necesitas tener la de poda y derribo durante al menos %s años consecutivos: tienes la tuya sin interrupción desde el %s, así que podrás solicitarla a partir del %s',
       apd.parametro_texto('anios_poda_dictaminador'),
@@ -2123,6 +2238,16 @@ BEGIN
   PERFORM apd.comprobar_pertenencia(OLD.solicitante_id);
   IF NEW.folio <> OLD.folio OR NEW.solicitante_id <> OLD.solicitante_id OR NEW.creada_en <> OLD.creada_en THEN
     PERFORM apd.error('campo_inmutable', 'El folio, la persona y la fecha de alta de una solicitud no se cambian');
+  END IF;
+  -- Mientras la solicitud está en manos de la persona (borrador o por corregir), el personal no la llena ni la envía por
+  -- ella; sí la puede cancelar (decisión de Liber del 29/12/2026)
+  IF apd.contexto('usuario_tipo') IN ('personal', 'sistema') AND pg_trigger_depth() < 2 AND OLD.estado IN ('borrador', 'con_observaciones')
+     AND (NEW.estado = 'enviada'
+          OR (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id, NEW.adscripcion, NEW.organizacion_id, NEW.factura_con_datos,
+              NEW.nivel_estudios, NEW.carrera, NEW.carrera_tecnica, NEW.estatus_estudios, NEW.anios_experiencia) IS DISTINCT FROM
+             (OLD.tipo_acreditacion, OLD.modalidad, OLD.acreditacion_anterior_id, OLD.adscripcion, OLD.organizacion_id, OLD.factura_con_datos,
+              OLD.nivel_estudios, OLD.carrera, OLD.carrera_tecnica, OLD.estatus_estudios, OLD.anios_experiencia)) THEN
+    PERFORM apd.error('solicitud_de_la_persona', 'La solicitud la inicia y la envía la propia persona, desde su cuenta');
   END IF;
   IF OLD.estado NOT IN ('borrador', 'con_observaciones')
      AND (NEW.tipo_acreditacion, NEW.modalidad, NEW.acreditacion_anterior_id) IS DISTINCT FROM
@@ -2548,6 +2673,10 @@ BEGIN
         PERFORM apd.error('resultado_no_corresponde', 'El resultado no corresponde a la calificación');
       END IF;
     WHEN 'sin_derecho_examen' THEN
+      -- Lo marca la base al cerrar el grupo (apd.grupo_cambio_aplicar), cuando ya nadie puede asistir más (29/12/2026)
+      IF pg_trigger_depth() < 2 OR (SELECT g.estado FROM apd.grupo g WHERE g.id = ins.grupo_id) IS DISTINCT FROM 'concluido' THEN
+        PERFORM apd.error('cierre_de_grupo', 'Quien no llega a la asistencia mínima queda sin derecho a examen al cerrarse su grupo: nadie lo marca antes');
+      END IF;
       SELECT count(*) INTO dias FROM apd.asistencia a WHERE a.inscripcion_id = ins.id AND a.asistio;
       IF ins.id IS NULL OR dias >= (SELECT g.dias_minimos_asistencia FROM apd.grupo g WHERE g.id = ins.grupo_id) THEN
         PERFORM apd.error('con_derecho_examen', 'La persona tiene la asistencia mínima: le corresponde examen');
@@ -2975,7 +3104,10 @@ DECLARE
   momento text;
   formatos text[];
 BEGIN
-  SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id;
+  -- Con candado (29/12/2026): si la solicitud se envía o se revisa al mismo tiempo, la carga espera y ve el estado nuevo.
+  -- Primero el documento que sustituye y después la solicitud, en el mismo orden que apd.documento_cambio
+  PERFORM 1 FROM apd.documento WHERE solicitud_id = NEW.solicitud_id AND requisito = NEW.requisito AND vigente FOR UPDATE;
+  SELECT * INTO s FROM apd.solicitud WHERE id = NEW.solicitud_id FOR UPDATE;
   -- Pertenencia (P170): la persona solicitante sólo toca lo suyo
   PERFORM apd.comprobar_pertenencia(s.solicitante_id);
   SELECT r.momento, r.formatos INTO momento, formatos FROM apd.requisito_curso rc JOIN apd.requisito r ON r.clave = rc.requisito
@@ -2990,6 +3122,10 @@ BEGIN
      AND s.factura_id IS NULL AND apd.contexto('usuario_tipo') = 'personal'
      AND EXISTS (SELECT 1 FROM apd.cita c WHERE c.solicitud_id = s.id AND c.resultado IN ('pendiente', 'en_pausa')) THEN
     momento := 'cotejo';
+  END IF;
+  -- Los documentos en línea los carga la persona, no el personal ni una tarea a su nombre (decisión de Liber del 29/12/2026)
+  IF momento = 'en_linea' AND apd.contexto('usuario_tipo') IN ('personal', 'sistema') THEN
+    PERFORM apd.error('solicitud_de_la_persona', 'Este documento lo carga la propia persona, desde su cuenta');
   END IF;
   IF momento = 'en_linea' AND s.estado NOT IN ('borrador', 'con_observaciones')
      AND NOT (s.estado = 'validada_en_linea'

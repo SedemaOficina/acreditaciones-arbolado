@@ -48,6 +48,10 @@
     if (!/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(datos.folio_fiscal)) {
       return { ok: false, datos, motivo: 'El XML no trae el timbre del SAT (folio fiscal): cargue la factura ya timbrada.' };
     }
+    // En pesos: las cuotas lo son (29/12/2026; la base: factura_moneda)
+    if (c.getAttribute('Moneda') !== 'MXN') return { ok: false, datos, motivo: 'La factura debe estar en pesos mexicanos (moneda MXN).' };
+    // El total, sólo cifras y su punto decimal, como lo escribe el SAT (la base: factura_xml_invalido)
+    if (!/^[0-9]{1,15}(\.[0-9]{1,6})?$/.test(c.getAttribute('Total') || '')) datos.total = NaN;
     if (!datos.rfc_receptor || !datos.nombre_receptor.trim() || !(datos.total > 0) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(datos.fecha) || !METODOS[datos.metodo_pago]) {
       return { ok: false, datos, motivo: 'Al XML de la factura le falta el receptor, el total, la fecha o el método de pago.' };
     }

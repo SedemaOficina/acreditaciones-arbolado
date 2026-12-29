@@ -41,6 +41,7 @@ psql -q -X -d "$base" -U apd_api -v ON_ERROR_STOP=on -f "$temporal/ficticios.sql
 
 echo "5/9 Pruebas de reglas y permisos"
 node "$raiz/herramientas/probar-reglas.mjs" "$base"
+node "$raiz/herramientas/probar-permisos.mjs" "$base"
 
 echo "6/9 Pruebas de concurrencia (dos conexiones de apd_api a la vez, sobre copias de $base)"
 bash "$raiz/herramientas/probar-concurrencia.sh" "$base"

@@ -272,7 +272,7 @@ primera, ve lo que hizo y, si ya no corresponde, recibe el error de su regla con
 | Capturar un folio fiscal en el cotejo documental o en la entrega de la credencial repuesta (`apd.folio_fiscal_repetido`; auditoría 2026-12-12, E2-01) | Un candado por folio (`pg_advisory_xact_lock`) | La misma factura en una solicitud y en una reposición (`folio_fiscal_repetido`) |
 | Iniciar una renovación (`apd.comprobar_elegibilidad`) y emitirla (`acreditacion_alta`; E2-03) | La acreditación que se renueva (`FOR SHARE`) | Una renovación viva de una acreditación cancelada al mismo tiempo (`renovacion_cancelada`, `renovacion_de_cancelada`, o la cancelación cierra la renovación) |
 
-`herramientas/probar-concurrencia.sh` lo comprueba con dos conexiones de la cuenta del servicio a la vez (30 escenarios).
+`herramientas/probar-concurrencia.sh` lo comprueba con dos conexiones de la cuenta del servicio a la vez (35 comprobaciones).
 
 Para el backend: si una transacción de revisión cambia la cita antes que los documentos y otra decide un documento al
 mismo tiempo, PostgreSQL puede encontrar un interbloqueo y abortar una de las dos (`40P01`, sin código `apd:`); la base
@@ -382,9 +382,23 @@ fuera de la lista, o ninguno, no pasa (`apd.perfil_en`). Quien no está en la li
 `mantenimiento_programado` va vacío o con la forma `AAAA-MM-DD HH:MM-HH:MM`, en un día de hoy en adelante y con la hora final
 posterior a la inicial (27/12/2026; R80). Solo avisa en las pantallas.
 
-Esos parámetros, y los del bloqueo de la cuenta (`intentos_maximos`, `minutos_bloqueo`), sólo los cambia el perfil de
-administración (`parametro_de_administracion`; auditoría 2026-12-12, E1-01). El perfil directivo consulta las
+Esos parámetros, y los del bloqueo de la cuenta (`intentos_maximos`, `minutos_bloqueo`), son de nivel C: nadie los cambia
+desde la plataforma (`parametro_no_editable`). El perfil directivo consulta las
 reposiciones pero no revisa el acta ni entrega la credencial repuesta (`reposicion_solo_consulta`, E1-02).
+
+**La calificación mínima, los requisitos y los catálogos** los cambia sólo la administración (decisión de Liber del
+29/12/2026): los datos de un curso (`curso_sin_permiso`), los requisitos y a qué cursos aplican (`requisito_sin_permiso`) y los
+catálogos, siempre con motivo (`curso_sin_motivo`, `requisito_sin_motivo`). Atención de trámites sigue clasificando carreras.
+
+**La solicitud es de la persona** (decisión de Liber del 29/12/2026): sólo ella la inicia, la llena, carga sus documentos y la
+envía; el personal y el sistema no lo hacen a su nombre (`solicitud_de_la_persona`). Sin derecho a examen por inasistencias lo
+pone el cierre del grupo, no una persona (`cierre_de_grupo`).
+
+**Quién escribe.** Un cambio que no dice quién lo hace, o lo dice con un tipo que no existe, no se guarda
+(`contexto_invalido`, 29/12/2026).
+
+**Mínimos y máximos** (decisión de Liber del 29/12/2026): cada número de «Configuración» tiene en `apd.parametro` su
+`minimo` y su `maximo`, que la base comprueba (`parametro_forma`) y la pantalla dice antes de guardar. Los tamaños se escriben en MB.
 
 **Pertenencia (P170).** Para la persona solicitante, el backend declara además el id de su cuenta en
 `apd.solicitante_id`. Todo lo que ella escribe lo toca sólo su dueña: su cuenta, su fotografía, sus solicitudes (alta y
@@ -429,9 +443,13 @@ ser de uso diario y sus cambios de estructura deben quedar registrados en el ser
 `herramientas/probar-base.sh` instala todo en una base desechable, carga los expedientes ficticios como la
 cuenta del servicio (pasando por cada regla) y corre `herramientas/probar-reglas.mjs`: casos con fechas movidas,
 cupos, permisos y bitácora, un caso por cada regla con código (salvo las anotadas en el guion, con su porqué) y el
-cruce de CURP, RFC y correo con el validador del formulario; después, `herramientas/probar-concurrencia.sh` (dos
+cruce de CURP, RFC y correo con el validador del formulario; después, `herramientas/probar-permisos.mjs` (la tabla de quién
+puede hacer cada escritura: cada una, con cada perfil), `herramientas/probar-concurrencia.sh` (dos
 conexiones a la vez) y el respaldo con su restauración de prueba (resultados de la última corrida:
 `docs/BITACORA-PROYECTO.md`).
+
+`herramientas/probar-alteradas.mjs` comprueba las pruebas mismas: cambia una regla a la vez en una copia de la base y exige que
+alguna prueba falle. Se corre al cambiar reglas o sus pruebas (poco más de un minuto), no en cada corrida.
 
 Las pantallas se prueban aparte (`herramientas/probar-sitio.mjs`, `herramientas/probar-esquemas.mjs` y
 `herramientas/probar-examen.mjs`); ver `docs/ETAPA-1-PANTALLAS.md` y `docs/ETAPA-2-PANTALLAS.md`.

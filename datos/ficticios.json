@@ -9996,6 +9996,8 @@
    "clave": "anios_poda_dictaminador",
    "nivel": "B",
    "valor": "2",
+   "maximo": 5,
+   "minimo": 1,
    "nombre": "Años de poda para la de dictaminador",
    "descripcion": "Años consecutivos con la acreditación de poda y derribo que se necesitan para solicitar por primera vez la de dictaminador; una renovación emitida dentro de dias_tolerancia_continuidad días después del vencimiento no corta la cuenta (sesión de trabajo del 23/10/2026; art. 18).",
    "actualizado_por": ""
@@ -10006,6 +10008,8 @@
    "clave": "cita_hora_desde",
    "nivel": "A",
    "valor": "09:30",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Primera hora de las citas de cotejo documental",
    "descripcion": "Primera hora de las citas de cotejo documental, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10016,6 +10020,8 @@
    "clave": "cita_hora_hasta",
    "nivel": "A",
    "valor": "14:30",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Última hora de las citas de cotejo documental",
    "descripcion": "Última hora de las citas de cotejo documental, de lunes a viernes (P69, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10026,6 +10032,8 @@
    "clave": "citas_por_horario",
    "nivel": "A",
    "valor": "2",
+   "maximo": 50,
+   "minimo": 1,
    "nombre": "Citas de cotejo documental por horario",
    "descripcion": "Citas de cotejo documental que caben en cada horario de la lista (de cita_hora_desde a cita_hora_hasta, cada 30 minutos); el horario lleno ya no se puede elegir (decisión de Liber del 19/12/2026; valor de prueba: lo confirma el área, P69).",
    "actualizado_por": ""
@@ -10036,6 +10044,8 @@
    "clave": "credencial_firmante_cargo",
    "nivel": "B",
    "valor": "[pendiente]",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Cargo de quien firma la credencial",
    "descripcion": "Cargo de quien firma las credenciales, como se imprime debajo de la firma (NADF-001-RNAT-2015, numeral 5.5, inciso f). Cambia con la persona: se actualiza junto con el nombre.",
    "actualizado_por": ""
@@ -10046,6 +10056,8 @@
    "clave": "credencial_firmante_nombre",
    "nivel": "B",
    "valor": "[pendiente]",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Nombre de quien firma la credencial",
    "descripcion": "Nombre de la persona servidora pública que firma las credenciales. La NADF-001-RNAT-2015, numeral 5.5, inciso f), pide el nombre y la firma de la persona titular de la Secretaría; si firma otra persona (Liber, 13/12/2026: la Dirección de Infraestructura Verde), el fundamento debe citar el acuerdo que le delega la facultad. Cada credencial guarda el nombre con que se emitió.",
    "actualizado_por": ""
@@ -10056,6 +10068,8 @@
    "clave": "cupo_ajuste_maximo",
    "nivel": "A",
    "valor": "4",
+   "maximo": 10,
+   "minimo": 0,
    "nombre": "Lugares extra, como máximo, al ajustar el cupo de un grupo",
    "descripcion": "Lugares que se pueden agregar, como máximo, sobre el cupo máximo del curso al ajustar el cupo de un grupo en integración, con motivo (decisión de Liber del 13/12/2026: «hasta +4, en integración»).",
    "actualizado_por": ""
@@ -10066,6 +10080,8 @@
    "clave": "curso_hora_entrada",
    "nivel": "A",
    "valor": "09:00",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Hora de entrada del curso",
    "descripcion": "Hora de entrada del curso, todos los días; la primera que se puede elegir para un grupo (P91, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10076,6 +10092,8 @@
    "clave": "curso_hora_salida",
    "nivel": "A",
    "valor": "15:00",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Hora de salida del curso",
    "descripcion": "Hora de salida del curso, todos los días; se muestra a la persona con su grupo (P91, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10086,6 +10104,8 @@
    "clave": "curso_lugar",
    "nivel": "A",
    "valor": "Aula de capacitación del Vivero Nezahualcóyotl",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Lugar del curso",
    "descripcion": "Dónde se imparte el curso, dentro de la sede; se muestra a la persona y al personal con el grupo (lineamientos, art. 8; configuración, 13/12/2026).",
    "actualizado_por": ""
@@ -10096,6 +10116,8 @@
    "clave": "dias_alerta_espera",
    "nivel": "B",
    "valor": "15",
+   "maximo": 90,
+   "minimo": 1,
    "nombre": "Días de espera para asignar grupo con prioridad",
    "descripcion": "Días de espera sin grupo a partir de los que la solicitud se marca como prioritaria: la Secretaría asigna grupo en 15 días si se completa el cupo mínimo (P143, sesión de trabajo del 23/10/2026; antes 31).",
    "actualizado_por": ""
@@ -10106,6 +10128,8 @@
    "clave": "dias_antes_renovacion",
    "nivel": "B",
    "valor": "90",
+   "maximo": 180,
+   "minimo": 1,
    "nombre": "Días antes del vencimiento para renovar",
    "descripcion": "Días naturales antes del vencimiento desde los que se puede renovar (decisión de Liber del 26/12/2026; antes 30, decisión 2026-10-14).",
    "actualizado_por": ""
@@ -10116,6 +10140,8 @@
    "clave": "dias_anticipacion_grupo",
    "nivel": "B",
    "valor": "7",
+   "maximo": 30,
+   "minimo": 1,
    "nombre": "Días de anticipación para confirmar un grupo",
    "descripcion": "Días mínimos entre confirmar un grupo y el primer día del curso, para que la persona se entere y se organice (decisión 2026-10-17, Liber).",
    "actualizado_por": ""
@@ -10126,6 +10152,8 @@
    "clave": "dias_conservar_foto_anterior",
    "nivel": "B",
    "valor": "30",
+   "maximo": 180,
+   "minimo": 1,
    "nombre": "Días que se conserva la fotografía anterior de la cuenta",
    "descripcion": "Días naturales que se conserva la fotografía anterior de la cuenta después de que la persona carga otra; se borra antes si la nueva ya está confirmada (decisión de Liber del 21/12/2026 sobre R50).",
    "actualizado_por": ""
@@ -10136,6 +10164,8 @@
    "clave": "dias_habiles_cita",
    "nivel": "B",
    "valor": "20",
+   "maximo": 60,
+   "minimo": 1,
    "nombre": "Días hábiles para dar la cita de cotejo documental",
    "descripcion": "Días hábiles (de lunes a viernes) dentro de los que se da la cita de cotejo documental: al validar la solicitud y al dar una cita nueva, del siguiente día hábil a este número de días hábiles después (P205, decisión de Liber del 26/10/2026, como dicen los lineamientos; P02). Sustituye al límite de 6 meses (meses_adelanto_cita).",
    "actualizado_por": ""
@@ -10146,6 +10176,8 @@
    "clave": "dias_habiles_correccion",
    "nivel": "B",
    "valor": "20",
+   "maximo": 60,
+   "minimo": 5,
    "nombre": "Días hábiles para corregir",
    "descripcion": "Días hábiles que tiene la persona para atender las observaciones de la revisión; «Mis trámites» le dice hasta cuándo (P02, sesión de trabajo del 23/10/2026; P199). Todavía no hay tarea que cierre sola la solicitud al vencer (P23).",
    "actualizado_por": ""
@@ -10156,6 +10188,8 @@
    "clave": "dias_habiles_reabrir",
    "nivel": "B",
    "valor": "10",
+   "maximo": 60,
+   "minimo": 1,
    "nombre": "Días hábiles para reabrir una solicitud o corregir una calificación",
    "descripcion": "Días hábiles, contados desde el cierre (o desde la captura de la calificación), en que la Dirección puede reabrir una solicitud o corregir una calificación (auditoría C8, decisión D3 de Liber del 20/12/2026; falta que los lineamientos lo prevean, P236).",
    "actualizado_por": ""
@@ -10166,6 +10200,8 @@
    "clave": "dias_habiles_revision",
    "nivel": "B",
    "valor": "10",
+   "maximo": 60,
+   "minimo": 1,
    "nombre": "Días hábiles para la revisión documental",
    "descripcion": "Días hábiles que tiene la Secretaría para la revisión documental de una solicitud enviada; se le dice a la persona con su fecha (P02, sesión de trabajo del 23/10/2026; P199).",
    "actualizado_por": ""
@@ -10176,6 +10212,8 @@
    "clave": "dias_tolerancia_continuidad",
    "nivel": "B",
    "valor": "30",
+   "maximo": 90,
+   "minimo": 0,
    "nombre": "Días naturales que no interrumpen la continuidad de poda",
    "descripcion": "Días naturales entre el vencimiento de una acreditación de poda y la emisión de la siguiente a partir de los que se interrumpe la cuenta de años consecutivos para la de dictaminador (lineamientos, art. 18, fracc. III; decisión de Liber del 13/12/2026: antes se usaba la ventana de 12 meses de renovación tardía).",
    "actualizado_por": ""
@@ -10186,6 +10224,8 @@
    "clave": "edad_minima",
    "nivel": "C",
    "valor": "18",
+   "maximo": 30,
+   "minimo": 18,
    "nombre": "Edad mínima",
    "descripcion": "Años cumplidos que necesita la persona, el día de su solicitud, para las dos acreditaciones; se calculan con la fecha de nacimiento de su CURP (P138, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10196,6 +10236,8 @@
    "clave": "entrega_lugar",
    "nivel": "A",
    "valor": "[pendiente] Si no puedes quedarte el día del examen: días y horario para recoger tu credencial en el Vivero (P10).",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Lugar de entrega de la credencial",
    "descripcion": "Cuándo se recoge la acreditación emitida (el lugar es la sede); se muestra a la persona (decisión 2026-10-14).",
    "actualizado_por": ""
@@ -10206,6 +10248,8 @@
    "clave": "examen_dictaminador_minutos",
    "nivel": "B",
    "valor": "60",
+   "maximo": 240,
+   "minimo": 10,
    "nombre": "Minutos del examen de dictaminador técnico",
    "descripcion": "Minutos para contestar el examen de dictaminador técnico. Valor de prueba: lo confirma el área técnica (decisión 5 de Liber del 13/12/2026). Un examen ya generado conserva los minutos con que se generó.",
    "actualizado_por": ""
@@ -10216,6 +10260,8 @@
    "clave": "examen_dictaminador_preguntas",
    "nivel": "B",
    "valor": "10",
+   "maximo": 100,
+   "minimo": 1,
    "nombre": "Preguntas del examen de dictaminador técnico",
    "descripcion": "Preguntas del examen de dictaminador técnico (nueva y renovación). Valor de prueba igual al banco ficticio: lo confirma el área técnica con el banco real (decisión 5 de Liber del 13/12/2026).",
    "actualizado_por": ""
@@ -10226,6 +10272,8 @@
    "clave": "examen_hora",
    "nivel": "A",
    "valor": "",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Hora del examen",
    "descripcion": "Hora a la que empieza el examen el último día del curso, como HH:MM; vacía, no se dice una hora distinta de la de entrada del grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).",
    "actualizado_por": ""
@@ -10236,6 +10284,8 @@
    "clave": "examen_lugar",
    "nivel": "A",
    "valor": "Vivero Nezahualcóyotl",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Lugar del examen",
    "descripcion": "Dónde se presenta el examen el último día del curso; se muestra a la persona y al personal con el grupo (lineamientos, arts. 8 y 38; configuración, 13/12/2026).",
    "actualizado_por": ""
@@ -10246,6 +10296,8 @@
    "clave": "examen_poda_minutos",
    "nivel": "B",
    "valor": "60",
+   "maximo": 240,
+   "minimo": 10,
    "nombre": "Minutos del examen de poda y derribo",
    "descripcion": "Minutos para contestar el examen de poda y derribo. Valor de prueba: lo confirma el área técnica (decisión 5 de Liber del 13/12/2026). Un examen ya generado conserva los minutos con que se generó.",
    "actualizado_por": ""
@@ -10256,6 +10308,8 @@
    "clave": "examen_poda_preguntas",
    "nivel": "B",
    "valor": "10",
+   "maximo": 100,
+   "minimo": 1,
    "nombre": "Preguntas del examen de poda y derribo",
    "descripcion": "Preguntas del examen de poda y derribo (nueva y renovación). Valor de prueba igual al banco ficticio: lo confirma el área técnica con el banco real (decisión 5 de Liber del 13/12/2026: nivel B, administración con aval técnico).",
    "actualizado_por": ""
@@ -10266,6 +10320,8 @@
    "clave": "factura_rfc_emisor",
    "nivel": "A",
    "valor": "",
+   "maximo": null,
+   "minimo": null,
    "nombre": "RFC de la Secretaría como emisora de las facturas",
    "descripcion": "RFC de la Secretaría como emisora de las facturas: un XML con otro RFC emisor no se registra. Vacío, no se revisa; lo confirma la Secretaría de Administración y Finanzas (decisión de Liber del 13/12/2026).",
    "actualizado_por": ""
@@ -10276,6 +10332,8 @@
    "clave": "grupos_simultaneos_maximo",
    "nivel": "B",
    "valor": "2",
+   "maximo": 20,
+   "minimo": 1,
    "nombre": "Grupos al mismo tiempo, como máximo",
    "descripcion": "Grupos que puede haber al mismo tiempo, de cualquier curso (P149, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10286,6 +10344,8 @@
    "clave": "inasistencias_cotejo_maximas",
    "nivel": "B",
    "valor": "2",
+   "maximo": 5,
+   "minimo": 1,
    "nombre": "Inasistencias a la cita de cotejo documental, como máximo",
    "descripcion": "Inasistencias a la cita de cotejo documental con las que la solicitud se cierra como concluida sin atender: a la primera se da una cita nueva, una sola vez (decisión 2026-10-17, Liber).",
    "actualizado_por": ""
@@ -10296,6 +10356,8 @@
    "clave": "informes_correo",
    "nivel": "A",
    "valor": "[pendiente P132]",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Correo de informes",
    "descripcion": "Correo de informes para aclaraciones del trámite; lo marcado [pendiente] no se muestra (P132; configuración, 13/12/2026).",
    "actualizado_por": ""
@@ -10306,6 +10368,8 @@
    "clave": "informes_horario",
    "nivel": "A",
    "valor": "de lunes a viernes, de 9:00 a 15:00",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Horario de informes",
    "descripcion": "Horario de informes de la Secretaría para aclaraciones del trámite; se muestra a la persona donde se le pide acudir o comunicarse (P132, sesión de trabajo del 23/10/2026).",
    "actualizado_por": ""
@@ -10316,6 +10380,8 @@
    "clave": "informes_telefono",
    "nivel": "A",
    "valor": "[pendiente P132]",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Teléfono de informes",
    "descripcion": "Teléfono de informes para aclaraciones del trámite; lo marcado [pendiente] no se muestra (P132; configuración, 13/12/2026).",
    "actualizado_por": ""
@@ -10326,6 +10392,8 @@
    "clave": "intentos_maximos",
    "nivel": "C",
    "valor": "5",
+   "maximo": 10,
+   "minimo": 3,
    "nombre": "Intentos para entrar antes del bloqueo",
    "descripcion": "Intentos de entrada fallidos seguidos con los que la cuenta se bloquea (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].",
    "actualizado_por": ""
@@ -10336,6 +10404,8 @@
    "clave": "mantenimiento_programado",
    "nivel": "A",
    "valor": "",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Mantenimiento programado",
    "descripcion": "Día y horas en que el sistema se apaga para actualizarlo (AAAA-MM-DD HH:MM-HH:MM); vacío, ninguno. Desde una hora antes, todas las pantallas lo avisan, y la página de mantenimiento dice a qué hora regresar (páginas de error, decisión de Liber del 27/12/2026).",
    "actualizado_por": ""
@@ -10346,6 +10416,8 @@
    "clave": "meses_despues_renovacion",
    "nivel": "B",
    "valor": "12",
+   "maximo": 24,
+   "minimo": 1,
    "nombre": "Meses después del vencimiento para renovar",
    "descripcion": "Meses después del vencimiento durante los que todavía se renueva; pasado ese plazo se tramita como nueva (decisión 2026-10-14).",
    "actualizado_por": ""
@@ -10356,6 +10428,8 @@
    "clave": "meses_tope_inicio_grupo",
    "nivel": "A",
    "valor": "12",
+   "maximo": 24,
+   "minimo": 1,
    "nombre": "Meses hacia adelante para el primer día de un grupo",
    "descripcion": "Meses hacia adelante dentro de los que puede caer el primer día de un grupo (decisión 3 del 19/10/2026, RI-04: evita fechas mal escritas; configuración, 13/12/2026: antes fijo).",
    "actualizado_por": ""
@@ -10366,6 +10440,8 @@
    "clave": "minutos_bloqueo",
    "nivel": "C",
    "valor": "15",
+   "maximo": 1440,
+   "minimo": 1,
    "nombre": "Minutos de bloqueo de la entrada",
    "descripcion": "Minutos que dura el bloqueo de la entrada al llegar a intentos_maximos; más intentos no lo alargan (D-07, auditoría 2026-10-19) [pendiente: confirmar con el esquema acceso del SIA].",
    "actualizado_por": ""
@@ -10376,6 +10452,8 @@
    "clave": "oportunidades_correccion",
    "nivel": "B",
    "valor": "2",
+   "maximo": 5,
+   "minimo": 1,
    "nombre": "Oportunidades para corregir",
    "descripcion": "Veces que la persona puede corregir las observaciones de la revisión en línea. Si en la revisión de la última corrección siguen las observaciones, la solicitud se cierra («Se agotaron las oportunidades de corrección») y la persona puede iniciar una nueva. Que el cotejo documental regrese la solicitud con observaciones no cuenta (ajustes del equipo, 25/10/2026).",
    "actualizado_por": ""
@@ -10386,6 +10464,8 @@
    "clave": "pago_banco",
    "nivel": "A",
    "valor": "HSBC México",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Banco para pagar",
    "descripcion": "Banco de la cuenta donde se paga (hoja «Datos para depositar», 21/12/2026, P18).",
    "actualizado_por": ""
@@ -10396,6 +10476,8 @@
    "clave": "pago_beneficiario",
    "nivel": "A",
    "valor": "G.D.F. Secretaría del Medio Ambiente",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Beneficiario de la cuenta para pagar",
    "descripcion": "A nombre de quién está la cuenta donde se paga, como lo registra el banco (hoja «Datos para depositar» que entregó Liber el 21/12/2026, P18).",
    "actualizado_por": ""
@@ -10406,6 +10488,8 @@
    "clave": "pago_clabe",
    "nivel": "A",
    "valor": "021180040175822632",
+   "maximo": null,
+   "minimo": null,
    "nombre": "CLABE para pagar por transferencia",
    "descripcion": "CLABE de 18 dígitos para pagar por transferencia; contiene el número de cuenta y su último dígito es el verificador (hoja «Datos para depositar», 21/12/2026, P18).",
    "actualizado_por": ""
@@ -10416,6 +10500,8 @@
    "clave": "pago_cuenta",
    "nivel": "A",
    "valor": "04017582263",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Número de cuenta para pagar en ventanilla",
    "descripcion": "Número de cuenta para pagar en ventanilla (hoja «Datos para depositar», 21/12/2026, P18).",
    "actualizado_por": ""
@@ -10426,6 +10512,8 @@
    "clave": "pago_instrucciones",
    "nivel": "A",
    "valor": "Haz un solo pago por el monto total, con el IVA incluido: en ventanilla del banco, con el número de cuenta, o por transferencia (SPEI), con la CLABE. No se aceptan cheques.",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Instrucciones de pago",
    "descripcion": "Cómo pagar los derechos; se muestra a la persona con su cita y su referencia, junto a los datos bancarios (decisión 2026-10-14). Un solo pago: el importe y el IVA ya no se depositan por separado (Liber, 21/12/2026).",
    "actualizado_por": ""
@@ -10436,6 +10524,8 @@
    "clave": "pago_rfc",
    "nivel": "A",
    "valor": "GDF9712054NA",
+   "maximo": null,
+   "minimo": null,
    "nombre": "RFC del beneficiario de la cuenta para pagar",
    "descripcion": "RFC del beneficiario de la cuenta, por si el banco de la persona lo pide al transferir (hoja «Datos para depositar», 21/12/2026, P18). No es el parámetro factura_rfc_emisor: ése lo confirma Finanzas.",
    "actualizado_por": ""
@@ -10446,6 +10536,8 @@
    "clave": "pago_sucursal_plaza",
    "nivel": "A",
    "valor": "0061 y 00001",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Sucursal y plaza de la cuenta para pagar",
    "descripcion": "Clave de la sucursal y de la plaza de la cuenta, por si el banco de la persona las pide (hoja «Datos para depositar», 21/12/2026, P18).",
    "actualizado_por": ""
@@ -10456,6 +10548,8 @@
    "clave": "perfiles_arman_grupos",
    "nivel": "C",
    "valor": "revision_cotejo,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que arman y cancelan los grupos",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que crean, cambian y cancelan los grupos, inscriben y dan de baja, separados por coma: revisión y cotejo documental, que los arma (P92), y la administración. Capacitación solo cambia lo suyo: persona instructora, semana, cupo, hora del examen y confirmación (24/12/2026).",
    "actualizado_por": ""
@@ -10466,6 +10560,8 @@
    "clave": "perfiles_asignan_instructor",
    "nivel": "C",
    "valor": "capacitacion,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que asignan instructor y confirman grupos",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que asignan o cambian la persona instructora de un grupo y lo confirman, separados por coma: el área de Instructores y Capacitación (capacitación) y la Dirección (administración), que ya podía hacerlo todo. Quien arma los grupos (revisión y cotejo documental) ya no lo hace (ajustes del equipo, 25/10/2026).",
    "actualizado_por": ""
@@ -10476,6 +10572,8 @@
    "clave": "perfiles_atienden",
    "nivel": "C",
    "valor": "revision_cotejo,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que revisan, atienden citas y emiten y entregan credenciales",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que revisan los documentos, registran lo que pasó en la cita, emiten la acreditación, cargan los documentos de la cita y de la entrega, registran la entrega de la credencial y atienden las reposiciones, separados por coma: revisión y cotejo documental, que atiende en el Vivero, y la administración (26/12/2026).",
    "actualizado_por": ""
@@ -10486,6 +10584,8 @@
    "clave": "perfiles_cancelan_acreditacion",
    "nivel": "C",
    "valor": "directivo,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que cancelan una acreditación",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que pueden cancelar una acreditación vigente, separados por coma: la Dirección (directivo) y la administración, que puede hacerlo todo; la persona instructora ya no cancela (P120 y P201; decisión de Liber del 15/12/2026).",
    "actualizado_por": ""
@@ -10496,6 +10596,8 @@
    "clave": "perfiles_cancelan_solicitud",
    "nivel": "C",
    "valor": "revision_cotejo,directivo,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que cancelan una solicitud",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que cancelan una solicitud abierta, con su causa, separados por coma: revisión y cotejo documental, la Dirección (directivo) y la administración (auditoría C8, decisión D1 de Liber del 20/12/2026).",
    "actualizado_por": ""
@@ -10506,6 +10608,8 @@
    "clave": "perfiles_corrigen_datos",
    "nivel": "C",
    "valor": "revision_cotejo,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que corrigen un dato a petición de la persona",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que corrigen un dato a petición de la persona («Corregir un dato»), separados por coma: revisión y cotejo documental, que la atiende en la cita, y la administración (decisión D1 de Liber del 20/12/2026).",
    "actualizado_por": ""
@@ -10516,6 +10620,8 @@
    "clave": "perfiles_grupos_solo_lectura",
    "nivel": "C",
    "valor": "directivo",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que solo consultan los grupos",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que consultan los grupos sin crearlos, cambiarlos, confirmarlos ni inscribir, separados por coma: el directivo (P201, respuesta de Liber del 26/10/2026).",
    "actualizado_por": ""
@@ -10526,6 +10632,8 @@
    "clave": "perfiles_material",
    "nivel": "C",
    "valor": "capacitacion,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que suben y publican el material de estudio",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que suben, reemplazan, editan, publican u ocultan el material de estudio, separados por coma: el área de Instructores y Capacitación (capacitación) y la administración. Revisión y cotejo documental ya no lo hace (decisión de Liber del 14/12/2026; cierra en esto P136).",
    "actualizado_por": ""
@@ -10536,6 +10644,8 @@
    "clave": "perfiles_reabren",
    "nivel": "C",
    "valor": "directivo,administracion",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Perfiles que reabren una solicitud o corrigen una calificación",
    "descripcion": "Perfiles del personal (acceso del SIA, P27) que reabren una solicitud cerrada por un error del personal o corrigen una calificación, separados por coma: la Dirección (directivo) y la administración (auditoría C8, decisión D3 de Liber del 20/12/2026).",
    "actualizado_por": ""
@@ -10546,6 +10656,8 @@
    "clave": "reprogramaciones_cita",
    "nivel": "B",
    "valor": "1",
+   "maximo": 5,
+   "minimo": 0,
    "nombre": "Veces que se reprograma la cita de cotejo documental antes de su día",
    "descripcion": "Veces que el personal puede cambiar la cita de cotejo documental de una solicitud antes de su día, a petición de la persona y con motivo, sin que cuente como inasistencia (auditoría C8, decisión D2 de Liber del 20/12/2026; falta que el art. 35 de los lineamientos lo prevea, P235).",
    "actualizado_por": ""
@@ -10556,6 +10668,8 @@
    "clave": "sede",
    "nivel": "A",
    "valor": "Vivero Nezahualcóyotl",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Sede",
    "descripcion": "Lugar único de la cita de cotejo documental, del curso y de la entrega de acreditaciones (decisión 2026-10-16, Liber).",
    "actualizado_por": ""
@@ -10566,6 +10680,8 @@
    "clave": "sede_direccion",
    "nivel": "A",
    "valor": "Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco [pendiente: referencias para llegar (puerta de acceso y transporte)].",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Dirección de la sede",
    "descripcion": "Dirección de la sede (confirmada por Liber el 2026-10-23) y referencias para llegar; se muestra a la persona con la cita, el grupo y la entrega. Lo marcado [pendiente] no se muestra: la pantalla dice que faltan las referencias.",
    "actualizado_por": ""
@@ -10576,6 +10692,8 @@
    "clave": "sede_mapa",
    "nivel": "A",
    "valor": "19.2893657,-99.075447",
+   "maximo": null,
+   "minimo": null,
    "nombre": "Mapa de la sede",
    "descripcion": "Ubicación de la sede en el mapa: «latitud,longitud» en grados decimales (la que confirmó Liber con su enlace de Google Maps). De aquí sale el enlace a Google Maps que lleva la dirección en «Mis trámites»; vacía, la dirección va sin enlace (decisiones 2026-10-23 y 2026-12-27, Liber).",
    "actualizado_por": ""
@@ -10586,6 +10704,8 @@
    "clave": "solicitudes_por_dia",
    "nivel": "C",
    "valor": "5",
+   "maximo": 50,
+   "minimo": 1,
    "nombre": "Solicitudes que una persona inicia en un día, como máximo",
    "descripcion": "Solicitudes que una misma persona puede iniciar en un día, como máximo, contando las canceladas (24/12/2026).",
    "actualizado_por": ""
@@ -10596,7 +10716,9 @@
    "clave": "tamano_maximo_archivo_bytes",
    "nivel": "B",
    "valor": "5242880",
-   "nombre": "Tamaño máximo de un documento de la solicitud (bytes)",
+   "maximo": 20971520,
+   "minimo": 1048576,
+   "nombre": "Tamaño máximo de un documento de la solicitud",
    "descripcion": "Tamaño máximo de cada documento cargado: 5 MB (corrección de Liber al mapa, R12, 2026-10-14).",
    "actualizado_por": ""
   },
@@ -10606,7 +10728,9 @@
    "clave": "tamano_maximo_material_bytes",
    "nivel": "A",
    "valor": "31457280",
-   "nombre": "Tamaño máximo del material de estudio (bytes)",
+   "maximo": 104857600,
+   "minimo": 5242880,
+   "nombre": "Tamaño máximo del material de estudio",
    "descripcion": "Tamaño máximo de cada PDF de material de estudio: 30 MB (el manual de poda publicado pesa 11.7 MB; decisión 2026-10-18).",
    "actualizado_por": ""
   },
@@ -10616,6 +10740,8 @@
    "clave": "tope_pausa_min",
    "nivel": "B",
    "valor": "30",
+   "maximo": 120,
+   "minimo": 0,
    "nombre": "Minutos de tiempo detenido en el examen, como máximo",
    "descripcion": "Minutos de tiempo detenido que se le reponen como máximo a una persona durante cortes de luz o de red en el examen; al pasarlos, su tiempo vuelve a correr y el instructor decide si espera o suspende (P214, decisión de Liber del 26/10/2026; antes fijo en el servidor del examen; configuración, 13/12/2026).",
    "actualizado_por": ""

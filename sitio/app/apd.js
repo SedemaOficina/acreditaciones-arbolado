@@ -233,7 +233,8 @@
   }
   /* La pantalla «Configuración» (bloque 3, decisiones de Liber del 13/12/2026), con las mismas reglas que
      apd.parametro_cambio y apd.dia_inhabil_cambio: quién cambia qué, la forma del valor y las horas en pareja.
-     puedeCambiar(p, perfil) → '' o por qué no; problemaDeValor(datos, p, valor) → '' o qué está mal. */
+     puedeCambiar(p, perfil) → '' o por qué no; problemaDeValor(datos, p, valor) → '' o qué está mal;
+     rangoDe(p) → «entre 1 y 50», o «entre 1 y 20 MB» si el valor es un tamaño (enMB). */
   function puedeCambiar(p, perfil) {
     if (!p) return 'No existe ese valor';
     if (p.nivel === 'C') return 'Este valor no se cambia desde la plataforma: lo cambia una versión nueva del sistema';
@@ -253,11 +254,17 @@
   };
   const PAREJA = { curso_hora_entrada: ['curso_hora_salida', true], curso_hora_salida: ['curso_hora_entrada', false],
     cita_hora_desde: ['cita_hora_hasta', true], cita_hora_hasta: ['cita_hora_desde', false] };
+  /* Entre qué valores va un número, como lo lee una persona; los tamaños, en MB */
+  const enMB = (p) => /_bytes$/.test(p.clave);
+  function rangoDe(p) {
+    if (p.minimo == null || p.maximo == null) return '';
+    return enMB(p) ? `entre ${p.minimo / 1048576} y ${p.maximo / 1048576} MB` : `entre ${p.minimo} y ${p.maximo}`;
+  }
   function problemaDeValor(datos, p, valor) {
     const [re, texto] = FORMAS[p.tipo] || FORMAS.texto;
     if (!re.test(String(valor))) return `${p.nombre || p.clave}: ${texto}`;
-    // Citas por horario: entre 1 y 50 (con 0 no se podría dar ninguna cita; la base: parametro_forma)
-    if (p.clave === 'citas_por_horario' && (Number(valor) < 1 || Number(valor) > 50)) return `${p.nombre || p.clave}: entre 1 y 50 citas`;
+    // Cada número, entre su mínimo y su máximo (29/12/2026; la base: parametro_forma)
+    if (p.tipo === 'entero' && rangoDe(p) && (Number(valor) < p.minimo || Number(valor) > p.maximo)) return `${p.nombre || p.clave}: ${rangoDe(p)}`;
     // El mantenimiento programado: un solo día, que no haya pasado, y termina después de empezar
     if (p.tipo === 'periodo_opcional' && valor) {
       const dia = valor.slice(0, 10);
@@ -1148,7 +1155,16 @@
     cont.innerHTML = global.FORMKIT_ICONOS;
     document.body.prepend(cont);
   }
+  /* El correo, con lo que la base también revisa (APD_PERFIL_ACADEMICO.correoPosible): se suma al formato del estándar */
+  function afinaCorreo() {
+    const formato = ((global.FORMKIT_VALIDACIONES || {}).formatos || {}).correo;
+    if (!formato || !global.APD_PERFIL_ACADEMICO) return;
+    const delEstandar = formato.valida;
+    formato.valida = (v, a, cfg) => delEstandar(v, a, cfg)
+      || (global.APD_PERFIL_ACADEMICO.correoPosible(v) ? '' : (cfg || global.FORMKIT_VALIDACIONES).mensajes.fmtCorreoUsuario);
+  }
   document.addEventListener('DOMContentLoaded', () => {
+    afinaCorreo();
     ponIconos();
     cargarAparte().then(pintaCorte).catch(() => { /* sin datos: cada pantalla lo dice en su lugar */ });
   });
@@ -1512,7 +1528,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    lugarDelGrupo, horaSalida, enLaSede, diaDePausa, sinArchivosPrevios, tuvoCita, solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
+    lugarDelGrupo, horaSalida, enLaSede, diaDePausa, sinArchivosPrevios, tuvoCita, solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, rangoDe, enMB, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, reduccionVigente, esDeLaSecretaria, montoDelCurso, montoAlValidar, sinReduccion, reglaReduccion, moneda,
     el, letrero, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

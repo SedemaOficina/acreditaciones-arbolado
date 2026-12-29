@@ -1417,7 +1417,7 @@
             const abierta = d.cita.findIndex((c) => c.solicitud_id === id && c.resultado === 'pendiente' && global.APD.diaDe(c.programada_en) > hoy);
             if (abierta < 0 || d.cita.some((c) => c.solicitud_id === id && c.resultado === 'en_pausa')) return;
             const veces = d.cita.filter((c) => c.solicitud_id === id && c.resultado === 'reprogramada').length;
-            if (veces >= (global.APD.parametro(d, 'reprogramaciones_cita') || 1)) return;
+            if (veces >= (global.APD.parametro(d, 'reprogramaciones_cita') ?? 1)) return;
             const plazo = global.APD.plazoCita(d);
             if (!global.APD.esHabil(x.fecha) || x.fecha < plazo.desde || x.fecha > plazo.hasta) return;
             const nueva = citaEn(x.fecha, x.hora);

@@ -10,17 +10,19 @@
 -- Sin la confirmación no toca nada. Va en una sola transacción: o se vacía todo o nada.
 --
 -- Borra la operación: personas, fotografías, sesiones, solicitudes, revisiones, citas, documentos, grupos,
--- inscripciones, asistencia, exámenes, acreditaciones, reposiciones y los contadores de folios (los folios vuelven a
+-- inscripciones, asistencia, exámenes, facturas, acreditaciones, reposiciones y los contadores de folios (los folios vuelven a
 -- empezar en 1); del catálogo, sólo las instituciones y carreras que escribieron las personas (sin clave o sin
 -- clasificar); de la bitácora, sólo lo que habla de lo borrado.
 -- Conserva: parámetros, cursos, cuotas, la reducción anual, requisitos, el material de estudio, las instituciones con clave, las carreras
 -- clasificadas, el registro de migraciones y la bitácora de los catálogos.
+-- Toda tabla del esquema está en una de dos listas, la que se vacía o la que se conserva: si aparece una sin clasificar, el
+-- guion se detiene sin vaciar nada (auditoría del 29/12/2026, E2-01: la tabla de facturas no estaba en ninguna).
 -- La constancia queda en apd.vaciado (no en la bitácora, que sólo guarda la operación real).
 --
 -- Sin sello de datos: hoy ningún cliente guarda operaciones para mandarlas después (operar sin internet, P218, quedó
 -- para después). Si eso cambia, este guion debe agregar el sello ordenado en el tiempo de la guía del SIA.
 --
--- Los archivos en disco (fotografías, documentos, actas) no los borra la base: su carpeta se vacía en ese mismo momento.
+-- Los archivos en disco (fotografías, documentos, facturas, actas) no los borra la base: su carpeta se vacía en ese mismo momento.
 -- Prueba: herramientas/probar-vaciado.sh (la corre herramientas/probar-base.sh).
 
 \set ON_ERROR_STOP on
@@ -39,7 +41,11 @@ DECLARE
   -- De las hijas a las madres; TRUNCATE de todas juntas resuelve las llaves que se cruzan (solicitud y acreditación)
   operacion text[] := ARRAY['correccion', 'examen', 'asistencia', 'inscripcion', 'documento', 'revision', 'cita', 'reposicion',
                             'sesion_solicitante', 'fotografia', 'grupo', 'solicitud', 'acreditacion', 'solicitante',
-                            'folio_contador', 'ampliacion_correccion', 'falla_sistema'];
+                            'folio_contador', 'ampliacion_correccion', 'falla_sistema', 'factura'];
+  -- Lo que se queda. De organizacion, carrera, catalogo_alias y bitacora se borra más abajo sólo lo que nació de la operación
+  conserva text[] := ARRAY['parametro', 'curso', 'cuota', 'reduccion_cuota', 'requisito', 'requisito_curso', 'material_estudio', 'organizacion',
+                           'carrera', 'catalogo_alias', 'dia_inhabil', 'dato_corregible', 'migraciones', 'bitacora', 'vaciado'];
+  sin_clasificar text;
   t text;
   n bigint;
   registros jsonb := '{}';
@@ -47,6 +53,12 @@ DECLARE
 BEGIN
   IF current_setting('apd.confirmar_vaciado', true) IS DISTINCT FROM 'VACIAR-APD' THEN
     RAISE EXCEPTION 'No se vació nada: la confirmación debe ser exactamente VACIAR-APD';
+  END IF;
+
+  SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO sin_clasificar FROM pg_class c
+   WHERE c.relnamespace = 'apd'::regnamespace AND c.relkind IN ('r', 'p') AND c.relname <> ALL (operacion || conserva);
+  IF sin_clasificar IS NOT NULL THEN
+    RAISE EXCEPTION 'No se vació nada: falta decir si se vacía o se conserva: %', sin_clasificar;
   END IF;
 
   FOREACH t IN ARRAY operacion LOOP
@@ -86,7 +98,7 @@ BEGIN
   ALTER TABLE apd.bitacora DISABLE TRIGGER bitacora_inmutable;
   DELETE FROM apd.bitacora b
    WHERE b.entidad IN ('solicitante', 'fotografia', 'sesion_solicitante', 'solicitud', 'revision', 'cita', 'documento',
-                       'grupo', 'inscripcion', 'asistencia', 'examen', 'acreditacion', 'reposicion', 'falla_sistema')
+                       'grupo', 'inscripcion', 'asistencia', 'examen', 'acreditacion', 'reposicion', 'falla_sistema', 'factura')
       OR (b.entidad = 'organizacion' AND NOT EXISTS (SELECT 1 FROM apd.organizacion o WHERE o.id::text = b.entidad_id))
       OR (b.entidad = 'carrera' AND NOT EXISTS (SELECT 1 FROM apd.carrera c WHERE c.id::text = b.entidad_id));
   GET DIAGNOSTICS n_bitacora = ROW_COUNT;

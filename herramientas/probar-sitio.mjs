@@ -594,7 +594,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   await captura(page, `06-tramites-renovacion-${sufijo}`);
   await sinDesborde(page, t('mis trámites'));
   // Rótulo según el caso (auditoría 2026-10-18, D10): «Vence en N días» o «Vencida hace N días», nunca «Para vencer: Venció…»
-  comprueba(await page.locator('[data-acreditaciones] .ficha').evaluateAll((fs) => fs.every((f) => /Vence en\s*[\d,]+ días?|Vence el\s*\d{2}\/\d{2}\/\d{4} \(hoy\)|Vencida hace\s*[\d,]+ días?/.test(f.textContent) && !/Para vencer/.test(f.textContent))),
+  comprueba(await page.locator('[data-acreditaciones] .ficha').evaluateAll((fs) => fs.length > 0 && fs.every((f) => /Vence en\s*[\d,]+ días?|Vence el\s*\d{2}\/\d{2}\/\d{4} \(hoy\)|Vencida hace\s*[\d,]+ días?/.test(f.textContent) && !/Para vencer/.test(f.textContent))),
     t('mis trámites: cada acreditación dice cuántos días faltan para vencer (o hace cuántos venció), con el rótulo que corresponde'));
   comprueba(await page.locator('[data-acreditaciones] a', { hasText: 'Renovar' }).count() >= 1, t('mis trámites: botón «Renovar» en la acreditación renovable'));
   await page.locator('[data-acreditaciones] a', { hasText: 'Renovar' }).first().click();
@@ -690,7 +690,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   const nObs = orden.filter((x) => x.observado).length;
   comprueba(nObs > 0 && orden.slice(0, nObs).every((x) => x.observado && x.junto) && orden.slice(nObs).every((x) => x.aceptado ? x.plegado && x.etiqueta : true),
     t('corregir: lo observado va primero, con su observación junto al campo; lo aceptado, plegado y con la etiqueta «Aceptado»'));
-  comprueba(orden.every((x) => x.archivo && x.ver), t('corregir: cada documento ya cargado muestra su archivo y «Ver»'));
+  comprueba(orden.length > 0 && orden.every((x) => x.archivo && x.ver), t('corregir: cada documento ya cargado muestra su archivo y «Ver»'));
   comprueba(await page.isVisible('[data-observaciones]'), t('corregir: observaciones arriba de los documentos'));
   const obligatorios = await page.$$eval(`${pasoVisible} [data-campo^="doc_"][data-requerido]`, (els) => els.filter((e) => e.offsetParent !== null).length);
   const observados = datos.documento.filter((d) => d.solicitud_id === conObs.id && d.vigente && d.estado === 'con_observacion').length;
@@ -1521,11 +1521,12 @@ async function personal(navegador, ancho, alto, sufijo) {
     await page.click('[data-filtrar]');
   }
   await page.selectOption('#f_tipo', 'dictaminador');
-  comprueba((await visibles()).every((f) => datos.solicitud.find((x) => x.folio === f).tipo_acreditacion === 'dictaminador'), t('filtra por acreditación'));
+  const todosCumplen = (folios, cumple) => folios.length > 0 && folios.every((f) => cumple(datos.solicitud.find((x) => x.folio === f)));
+  comprueba(todosCumplen(await visibles(), (s) => s.tipo_acreditacion === 'dictaminador'), t('filtra por acreditación'));
   if (ancho < 760) comprueba(/1 activo/.test(await page.textContent('[data-filtrar]')), t('«Filtrar» dice cuántos filtros están activos'));
   await page.selectOption('#f_tipo', '');
   await page.selectOption('#f_modalidad', 'renovacion');
-  comprueba((await visibles()).every((f) => datos.solicitud.find((x) => x.folio === f).modalidad === 'renovacion'), t('filtra renovaciones'));
+  comprueba(todosCumplen(await visibles(), (s) => s.modalidad === 'renovacion'), t('filtra renovaciones'));
   await page.selectOption('#f_modalidad', '');
   // «Segunda» y «Tercera» juntas son todas las enviadas con alguna revisión (desde los ajustes del equipo, 25/10/2026, también
   // la de su segunda corrección)
@@ -10399,7 +10400,7 @@ async function escritorioB(navegador) {
       comprueba((await page.$$('.indicador-inicio')).length === 3, t('bandeja: tres indicadores (sin «Avisos por teléfono»)'));
       // «Llegó a revisión» es la tercera columna desde que se quitó el folio (Liber, 21/12/2026)
       const orden = await page.$$eval('[data-filas] tr', (trs) => trs.map((tr) => tr.children[2].textContent.split('/').reverse().join('')));
-      comprueba(orden.every((x, i) => !i || orden[i - 1] <= x), t('bandeja: de la que más espera a la más reciente, sin excepciones'));
+      comprueba(orden.length > 1 && orden.every((x, i) => !i || orden[i - 1] <= x), t('bandeja: de la que más espera a la más reciente, sin excepciones'));
       // «Qué revisar» en cada documento (Liber, 15/12/2026): lo que debe coincidir primero, con el valor en su renglón
       const sol44 = datos.solicitud.find((x) => x.folio === 'APD-S-2026-00044');
       const per44 = datos.solicitante.find((x) => x.id === sol44.solicitante_id);
@@ -11746,6 +11747,28 @@ async function configuracionBloque2(navegador) {
 /* Configuración, bloque 3 (13/12/2026): la pantalla «Configuración». La administración cambia un valor con su motivo y
    las demás pantallas lo usan; un plazo de los lineamientos pide el fundamento; capacitación sólo cambia lo del curso y
    del examen; el nivel C sólo se consulta; el calendario de días inhábiles se llena y se desactiva; axe sin fallas. */
+/* Lo que la base ya no acepta tampoco lo aceptan las pantallas (auditoría del 29/12/2026, bloque 3): una factura en otra
+   moneda o con el total mal escrito, y un correo con un emoji antes de la arroba */
+async function limitesDeLaBase(navegador) {
+  const t = (m) => `[límites de la base] ${m}`;
+  const { c, page, errores } = await contexto26(navegador, 390, 844);
+  try {
+    await page.goto(BASE + 'factura.html');
+    await page.waitForFunction(() => window.APD_CFDI);
+    const r = await page.evaluate(() => {
+      const bueno = window.APD_CFDI.ficticio({ folio: '0A1B2C3D-0000-4000-8000-000000000001', total: 1500 });
+      const lee = (x) => { const l = window.APD_CFDI.lee(x); return l.ok ? 'pasa' : l.motivo; };
+      return { bueno: lee(bueno), dolares: lee(bueno.replace('Moneda="MXN"', 'Moneda="USD"')), sin: lee(bueno.replace(' Moneda="MXN"', '')), raro: lee(bueno.replace(/ Total="[^"]*"/, ' Total="1.5e3"')) };
+    });
+    comprueba(r.bueno === 'pasa' && /pesos mexicanos/.test(r.dolares) && /pesos mexicanos/.test(r.sin) && /total/.test(r.raro), t(`la factura va en pesos y con su total en cifras (${JSON.stringify(r)})`));
+    await page.goto(BASE + 'cuenta.html');
+    await page.waitForFunction(() => window.FORMKIT_VALIDACIONES && window.APD_PERFIL_ACADEMICO);
+    const correo = await page.evaluate(() => { const v = window.FORMKIT_VALIDACIONES.formatos.correo.valida; return ['ana\u{1F333}@ejemplo.com', 'ana.lopez+poda@ejemplo.com', 'peña@ejemplo.com'].map((x) => v(x, {}, window.FORMKIT_VALIDACIONES) || 'pasa'); });
+    comprueba(correo[0] !== 'pasa' && correo[1] === 'pasa', t(`un correo con un emoji no se acepta; los demás, sí (${correo.join(' | ')})`));
+    comprueba(!errores.length, t(`sin errores en la consola${errores.length ? `: ${errores.join(' / ')}` : ''}`));
+  } finally { await c.close(); }
+}
+
 async function configuracionBloque3(navegador) {
   const t = (m) => `[configuración 3] ${m}`;
   for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
@@ -11798,6 +11821,34 @@ async function configuracionBloque3(navegador) {
       await page.goto(BASE + `grupo.html?folio=APD-G-2026-003&perfil=capacitacion`);
       await page.waitForFunction(() => /Lugar del examen/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => null);
       comprueba(/Lugar del examen:? Aula de cómputo de prueba/.test((await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ')), t(`${ancho} px: la ficha del grupo ya usa el lugar nuevo`));
+      // Cada número, con su mínimo y su máximo; un tamaño se escribe en MB (29/12/2026)
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar="citas_por_horario"]');
+      await page.click('[data-cambiar="citas_por_horario"]');
+      const ayudaCitas = await page.textContent('[data-valor-ayuda]');
+      const intenta = async (valor) => {
+        await page.fill('#valor', valor); await page.fill('#motivo', 'Prueba de los límites');
+        if (await page.isVisible('#fundamento')) await page.fill('#fundamento', 'Acuerdo de prueba');
+        await page.click('#form-parametro [data-accion="enviar"]');
+        await page.waitForTimeout(200);
+        return (await page.evaluate(() => document.querySelector('#form-parametro').innerText)).replace(/\s+/g, ' ');
+      };
+      const cero = await intenta('0');
+      const muchas = await intenta('51');
+      comprueba(/entre 1 y 50/.test(ayudaCitas) && [cero, muchas].every((x) => /entre 1 y 50/.test(x.replace(ayudaCitas, ''))), t(`${ancho} px: un número fuera de sus límites no se guarda y se dice cuáles son (${ayudaCitas})`));
+      await page.goto(BASE + 'configuracion.html');
+      await page.waitForSelector('[data-cambiar="tamano_maximo_archivo_bytes"]');
+      await page.click('[data-cambiar="tamano_maximo_archivo_bytes"]');
+      const mb = await page.evaluate(() => [document.querySelector('#valor').value, document.querySelector('[data-valor-etiqueta]').textContent, document.querySelector('[data-valor-ayuda]').textContent, document.querySelector('[data-editor-titulo]').textContent]);
+      if (ancho === 390 || ancho === 1280) await captura(page, `configuracion-tamano-mb-${ancho}`);
+      comprueba(mb[0] === '5' && /en MB/.test(mb[1]) && /entre 1 y 20 MB/.test(mb[2]) && !/bytes/i.test(mb.join(' ')), t(`${ancho} px: el tamaño máximo se escribe en MB (${mb.join(' | ')})`));
+      const grande = await intenta('21');
+      comprueba(/entre 1 y 20 MB/.test(grande.replace(mb[2], '')), t(`${ancho} px: más de 20 MB no se guarda`));
+      await page.fill('#valor', '8');
+      await Promise.all([page.waitForNavigation(), page.click('#form-parametro [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      const guardado = await page.evaluate(() => APD.cargar().then((d) => [APD.parametroTexto(d, 'tamano_maximo_archivo_bytes'), document.querySelector('[data-valor="tamano_maximo_archivo_bytes"]').textContent]));
+      comprueba(guardado[0] === '8388608' && guardado[1] === '8 MB', t(`${ancho} px: 8 MB se guardan completos y así se leen (${guardado.join(' | ')})`));
       // Un plazo de los lineamientos: pide el fundamento (revelado progresivo) y un valor mal escrito no pasa
       await page.goto(BASE + 'configuracion.html');
       await page.waitForSelector('[data-cambiar="dias_alerta_espera"]');
@@ -14051,6 +14102,7 @@ async function sinInternet(navegador, ancho, alto) {
   const cola = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('apd.cola') || '[]'));
   // Se toca la etiqueta, como lo hace la persona: el clic espera a que el renglón deje de moverse. Forzar la casilla, que está
   // oculta, fallaba en GitHub si la pantalla se desplazaba en ese instante («Element is outside of the viewport»)
+  const tocaOpcion = (opcion) => opcion.locator('xpath=ancestor::label[1]').click();
   const noAsistio = (fila) => fila.locator('label:has(input[value="no"])').click();
   const marcaTodas = async (page, faltan = 1) => {
     await page.click('[data-todas]');
@@ -14230,9 +14282,9 @@ async function sinInternet(navegador, ancho, alto) {
     const hoja = await page.waitForSelector('[data-visor] canvas', { timeout: 8000 }).then(() => true, () => false);
     comprueba(hoja, t('sin conexión se ve el documento que cargó la persona'));
     if (ancho < 1024) await page.keyboard.press('Escape');
-    await visible('input[value="si"]').first().check({ force: true });
+    await tocaOpcion(visible('input[value="si"]').first());
     await visible('[data-accion="siguiente"]').click();
-    await visible('input[value="no"]').first().check({ force: true });
+    await tocaOpcion(visible('input[value="no"]').first());
     await visible('textarea').first().fill('El domicilio no es el mismo del original.');
     await page.waitForTimeout(900);
     const paso = await visible('.titulo-paso').first().textContent();
@@ -14266,14 +14318,14 @@ async function sinInternet(navegador, ancho, alto) {
     await axe(page, 'cita con otro documento');
     // Hasta registrar; sin conexión no se registra y lo dice
     for (let i = 0; i < 8 && !(await visible('[data-accion="enviar"]').count()); i++) {
-      for (const g of await visible('fieldset[data-campo^="coincide_"]').all()) if (await g.isVisible() && !(await g.locator('input:checked').count())) await g.locator('input[value="si"]').check({ force: true });
+      for (const g of await visible('fieldset[data-campo^="coincide_"]').all()) if (await g.isVisible() && !(await g.locator('input:checked').count())) await tocaOpcion(g.locator('input[value="si"]'));
       const hoy = visible('input[name="hoy_documento"][value="no"]');
-      if (await hoy.count() && await hoy.first().evaluate((x) => Boolean(x.closest('label').offsetParent))) await hoy.first().check({ force: true });
+      if (await hoy.count() && await hoy.first().evaluate((x) => Boolean(x.closest('label').offsetParent))) await tocaOpcion(hoy.first());
       await visible('[data-accion="siguiente"]').click();
     }
     await c.setOffline(true);
     const quedaHoy = visible('input[name="hoy_documento"][value="no"]');
-    if (await quedaHoy.count()) await quedaHoy.first().check({ force: true });
+    if (await quedaHoy.count()) await tocaOpcion(quedaHoy.first());
     await visible('[data-accion="enviar"]').click();
     await page.waitForFunction(() => /Sin conexión no se puede registrar la cita/.test(document.querySelector('[data-estado-envio]:not([hidden])')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
     comprueba(/quedó guardado en este equipo/.test(await texto26(page, '#formulario [data-estado-envio]')) && !(await page.evaluate((f) => (APD_PERSONAL.citas ? localStorage.getItem('apd.personal.cotejos') || '' : '').includes(f), conCita.folio)), t(`sin conexión la cita no se registra y dice qué hacer (${await texto26(page, '#formulario [data-estado-envio]')})`));
@@ -14469,6 +14521,7 @@ try {
   // Corrección de la auditoría del 12/12/2026, bloque 7: texto libre en la dirección y reloj atrasado
   if (toca('bloque7')) await parte('bloque 7 de la auditoría', () => bloque7(navegador));
   // Configuración, bloque 1 (13/12/2026): el grupo conserva las reglas que guardó al crearse aunque cambie el curso
+  if (toca('configuracion', 'limites')) await parte('límites de la base', () => limitesDeLaBase(navegador));
   if (toca('configuracion')) await parte('configuración, bloque 1', () => configuracionBloque1(navegador));
   if (toca('configuracion', 'configuracion2')) await parte('configuración, bloque 2', () => configuracionBloque2(navegador));
   if (toca('configuracion', 'configuracion3')) {

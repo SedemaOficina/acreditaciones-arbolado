@@ -95,10 +95,12 @@ BEGIN
 END $$;
 COMMENT ON FUNCTION apd.rfc_valido(text) IS 'Estructura y fecha real del RFC, con las mismas reglas que el Estándar de formularios del SIA.';
 
--- Correo: en minúsculas, a lo más 120 caracteres, una sola arroba y un dominio que termina en dos letras o más, como
--- el formato «correo» del estándar
+-- Correo: en minúsculas, a lo más 120 caracteres, una sola arroba; antes de ella, letras, números y los signos que un correo
+-- admite, sin puntos seguidos ni en los extremos; después, un dominio que termina en dos letras o más. Lo mismo que el
+-- formato «correo» del estándar más APD_PERFIL_ACADEMICO.correoPosible, que además rechaza emojis (29/12/2026)
 CREATE FUNCTION apd.correo_valido(c text) RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-  SELECT c IS NOT NULL AND c = lower(c) AND length(c) <= 120 AND c ~ '^[^@\s]+@[^\s@]+\.[^\s@.]{2,}$'
+  SELECT c IS NOT NULL AND c = lower(c) AND length(c) <= 120 AND c !~ '(^[.]|[.]@|[.][.])'
+     AND c ~ '^[[:alnum:]!#$%&''*+/=?^_`{|}~.-]+@[[:alnum:]]([[:alnum:]-]*[[:alnum:]])?([.][[:alnum:]]([[:alnum:]-]*[[:alnum:]])?)*[.]([[:alpha:]]{2,}|xn--[a-z0-9-]+)$'
 $$;
 COMMENT ON FUNCTION apd.correo_valido(text) IS 'Largo, arroba y terminación del dominio del correo, con las mismas reglas que el Estándar de formularios del SIA.';
 

@@ -343,6 +343,24 @@ verifica "7e · A cancela la anterior; B envía el examen que la renueva (29/12/
 nueva; presenta; par "$F5" "$EXAMEN" "$(CANCELA_DE "(SELECT acreditacion_anterior_id FROM apd.solicitud WHERE id = $EXAMINADA)")"
 verifica "7f · A envía el examen y se emite la renovación; B cancela la anterior (29/12/2026)" ok "$REGLA_EMITE" "$MIRA_EMITE"
 
+# ─────────────── 8 · Cargar un documento mientras la solicitud se envía (auditoría del 29/12/2026, E2-03) ───────────────
+# La persona reenvía APD-S-2026-00061, ya corregida, y otra pestaña suya carga otro archivo: la carga espera y se rechaza,
+# porque la solicitud ya está en revisión; o entra antes y se envía con ella. Nunca llega un documento después del envío
+CORRIGE61="(SELECT id FROM apd.solicitud WHERE folio = 'APD-S-2026-00061')"
+PERSONA61="SELECT set_config('apd.usuario_tipo', 'solicitante', true), set_config('apd.solicitante_id', (SELECT solicitante_id::text FROM apd.solicitud WHERE id = $CORRIGE61), true);"
+CARGA61() { echo "$PERSONA61 INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
+  SELECT solicitud_id, requisito, 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', 1000, repeat('$1', 64) FROM apd.documento
+   WHERE solicitud_id = $CORRIGE61 AND vigente AND (estado = 'con_observacion' OR sha256 = repeat('a', 64));"; }
+ENVIA61="$PERSONA61 UPDATE apd.solicitud SET estado = 'enviada' WHERE id = $CORRIGE61;"
+REGLA_CARGA="SELECT s.estado = 'enviada' AND NOT EXISTS (SELECT 1 FROM apd.documento d WHERE d.solicitud_id = s.id AND d.vigente AND d.estado = 'con_observacion')
+   AND (SELECT count(*) FROM apd.documento d WHERE d.solicitud_id = s.id AND d.sha256 = repeat('b', 64)) = NNN FROM apd.solicitud s WHERE s.folio = 'APD-S-2026-00061'"
+MIRA_CARGA="SELECT s.estado || ' cargas=' || (SELECT string_agg(left(d.sha256, 1) || ':' || d.vigente, ' ') FROM apd.documento d WHERE d.solicitud_id = s.id) FROM apd.solicitud s WHERE s.folio = 'APD-S-2026-00061'"
+echo "== 8 · Cargar un documento mientras la solicitud se envía"
+nueva; prepara "$F1" "$(CARGA61 a)"; par "$F1" "$ENVIA61" "$(CARGA61 b)"
+verifica "8a · A, la persona, reenvía; B, otra pestaña suya, carga otro archivo (29/12/2026)" carga_fuera_de_turno "${REGLA_CARGA/NNN/0}" "$MIRA_CARGA"
+nueva; prepara "$F1" "$(CARGA61 a)"; par "$F1" "$(CARGA61 b)" "$ENVIA61"
+verifica "8b · A carga otro archivo; B reenvía con él (29/12/2026)" ok "${REGLA_CARGA/NNN/1}" "$MIRA_CARGA"
+
 echo
 echo "$((total - fallas)) de $total escenarios de concurrencia correctos."
 [ "$fallas" -eq 0 ]
