@@ -23,6 +23,7 @@
   const { el, estado, plural } = APD;
   const API = APD_EXAMEN_API;
   const G = APD_EXAMEN_GRUPO;
+  const COLA = APD_COLA;
   const $ = (s, c = document) => c.querySelector(s);
 
   /* Perfil ficticio de quien aplica el examen (no es una persona real): el mismo de «Asistencia» (app/personal.js) */
@@ -42,7 +43,9 @@
   const pedido = new URLSearchParams(location.search).get('folio');
   if (!pedido) { location.replace('mis-grupos.html'); return; }
 
-  APD.cargar().then((datos) => {
+  // Lo que haya quedado sin enviar por un corte se envía antes de leer los datos (P218)
+  COLA.muestra($('[data-cola]'));
+  APD.cargar().then(() => COLA.envia()).then(() => APD.cargar()).then((datos) => {
     pintaSesion($('[data-sesion-personal]'));
     /* Un enlace a un grupo que no está en curso o no existe no abre otro: se dice (auditoría 2026-10-18, B4). El instructor
        sólo abre y opera sus propios grupos (decisión 12 de la auditoría del 2026-10-19, Liber; E1-01). En el SIA, la API lo
@@ -122,11 +125,13 @@
       if (f.examen && !r) return 'registrada';
       if (!f.puede) return 'sin_derecho';
       if (!l) return 'por_lista';
+      if (l.enEspera) return l.presente ? 'presente_sin_codigo' : 'no_llego';
       if (!l.presente) return 'no_llego';
       return r ? r.situacion : 'presente_sin_codigo';
     }
     const boton = (accion, x, texto, etiqueta, clase = 'btn-enlace') => el('button', { type: 'button', class: clase, 'data-accion': accion, 'data-ins': x.id, 'aria-label': etiqueta, texto });
     const nota = (texto, alerta) => el('span', { class: `examen-nota${alerta ? ' examen-nota-alerta' : ''}`, texto });
+    const porEnviar = (x) => (lista[x.id] && lista[x.id].enEspera ? estado(lista[x.id].presente ? 'Por enviar: su código sale al volver la conexión' : 'Por enviar', 'pend') : null);
     const calificacion = (n) => el('span', { class: 'examen-nota-final', texto: decimal(n) });
     const aprueba = (n) => Number(n) >= Number(c.calificacion_minima);
 
@@ -154,12 +159,12 @@
             boton('ausente', x, 'No llegó', `${nombre}: no llegó`, 'btn btn-secundario btn-chico')] };
         }
         if (sit === 'no_llego') {
-          return { medio: [estado('No llegó al examen', 'error')], hecha: true, acciones: [!prueba && paso ? null : boton('presente', x, 'Llegó: marcar presente', `Llegó: marcar presente a ${nombre}`),
+          return { medio: [estado('No llegó al examen', 'error'), porEnviar(x)], hecha: true, acciones: [!prueba && paso ? null : boton('presente', x, 'Llegó: marcar presente', `Llegó: marcar presente a ${nombre}`),
             boton('deshacer', x, 'Deshacer', `Deshacer «No llegó» de ${nombre}`)] };
         }
         // Un código recién repuesto se señala en su renglón durante un minuto, para que se vea el cambio (hallazgo P117)
         const repuesto = recientes[x.id] && Date.now() - recientes[x.id] < 60000;
-        return { medio: [r && ['sin_empezar', 'contestando'].includes(sit) ? el('span', { class: `mono examen-codigo${repuesto ? ' recien-cambiado' : ''}`, texto: r.codigo }) : null, estado('Presente', 'ok'),
+        return { medio: [r && ['sin_empezar', 'contestando'].includes(sit) ? el('span', { class: `mono examen-codigo${repuesto ? ' recien-cambiado' : ''}`, texto: r.codigo }) : null, estado('Presente', 'ok'), porEnviar(x),
           repuesto ? estado('Código nuevo: el anterior ya no sirve', 'ok') : null, sit === 'contestando' ? nota('Ya empezó su examen') : sit === 'terminado' ? nota('Ya terminó su examen') : null],
         // Se deshace mientras no empiece; después, se suspende en «Examen»
         acciones: [['sin_empezar', 'presente_sin_codigo'].includes(sit) ? boton('deshacer', x, 'Deshacer', `Deshacer «Presente» de ${nombre}`) : null] };
@@ -209,28 +214,30 @@
 
     function pinta(forzar) {
       codigos = API.delGrupo(g.id);
-      lista = API.lista();
+      // Lo marcado sin conexión cuenta en la lista desde ahora; su código sale al enviarse (P218)
+      lista = Object.assign({}, API.lista());
+      for (const i of COLA.mios('espera')) if (i.tipo === 'pase') lista[i.evento.inscripcion_id] = { presente: i.evento.presente, en: i.en, por: i.por, enEspera: true };
       const vigente = (f) => codigoDe(f.inscripcion.id);
-      const nueva = JSON.stringify(filas.map((f) => { const r = vigente(f); const l = lista[f.inscripcion.id]; return [l ? l.presente : null, r ? [r.codigo, r.situacion, r.contestadas, Math.ceil(r.restante_ms / 60000), r.salidas, r.otro_equipo, r.calificacion, r.voz,
+      const nueva = JSON.stringify(filas.map((f) => { const r = vigente(f); const l = lista[f.inscripcion.id]; return [l ? l.presente : null, Boolean(l && l.enEspera), r ? [r.codigo, r.situacion, r.contestadas, Math.ceil(r.restante_ms / 60000), r.salidas, r.otro_equipo, r.calificacion, r.voz,
         r.pausa && r.pausa.abierta ? [r.pausa.abierta.desde, Math.floor(r.pausa.abierta.ms / 60000), r.pausa.tope] : null, r.pausa && r.pausa.pausas] : null]; }));
       if (nueva === firma && !forzar) return;
       firma = nueva;
 
       const todas = filas.map((f) => { const r = vigente(f) || null; return { f, r, id: f.inscripcion.id, nombre: APD.nombreCompleto(f.persona), sit: situacionDe(f, r) }; });
       const cuantas = (...sits) => todas.filter((x) => sits.includes(x.sit)).length;
-      const n = { porLista: cuantas('por_lista'), noLlego: cuantas('no_llego'), sinEmpezar: cuantas('sin_empezar', 'presente_sin_codigo'), contestando: cuantas('contestando'),
+      const n = { porLista: cuantas('por_lista'), noLlego: cuantas('no_llego'), sinEmpezar: cuantas('sin_empezar'), sinCodigo: cuantas('presente_sin_codigo'), contestando: cuantas('contestando'),
         terminaron: cuantas('terminado'), suspendidas: cuantas('suspendido'), registradas: cuantas('registrada') };
-      n.presentes = n.sinEmpezar + n.contestando + n.terminaron + n.suspendidas;
+      n.presentes = n.sinCodigo + n.sinEmpezar + n.contestando + n.terminaron + n.suspendidas;
       n.sinConexion = todas.filter((x) => x.sit === 'contestando' && x.r.pausa && x.r.pausa.abierta).length;
       n.aprobadas = todas.filter((x) => x.sit === 'terminado' && x.r.aprobado).length;
       const conResultado = n.terminaron + n.suspendidas + n.registradas;
-      const abiertos = n.sinEmpezar + n.contestando;
+      const abiertos = n.sinCodigo + n.sinEmpezar + n.contestando;
       // Piden atención: sin conexión y, cuando otras personas ya empezaron, quienes no han empezado
       const empezaron = n.contestando + n.terminaron > 0;
       for (const x of todas) x.atencion = (x.sit === 'contestando' && Boolean(x.r.pausa && x.r.pausa.abierta)) || (x.sit === 'sin_empezar' && empezaron);
 
       /* Los momentos (revelado progresivo): «Examen» se abre con la primera persona presente; «Resultados», con el primero */
-      const hay = { lista: true, examen: n.presentes > 0, resultados: conResultado > 0 || (!n.porLista && !abiertos) };
+      const hay = { lista: true, examen: n.presentes > n.sinCodigo, resultados: conResultado > 0 || (!n.porLista && !abiertos) };
       const listaHecha = !n.porLista;
       const todoListo = listaHecha && !abiertos;
       if (!momento || !hay[momento]) momento = !listaHecha || sinLista ? 'lista' : abiertos ? 'examen' : 'resultados';
@@ -304,6 +311,7 @@
       if (n.terminaron) partes.push(`${n.terminaron} ${n.terminaron === 1 ? 'terminó' : 'terminaron'} (${n.aprobadas} ${n.aprobadas === 1 ? 'aprobada' : 'aprobadas'})`);
       if (n.contestando) partes.push(`${n.contestando} contestando${n.sinConexion ? ` (${n.sinConexion} sin conexión)` : ''}`);
       if (n.sinEmpezar) partes.push(`${n.sinEmpezar} con código sin empezar`);
+      if (n.sinCodigo) partes.push(`${n.sinCodigo} ${n.sinCodigo === 1 ? 'presente' : 'presentes'} sin código todavía`);
       if (n.registradas) partes.push(`${n.registradas} ya ${n.registradas === 1 ? 'lo presentó' : 'lo presentaron'}, con la calificación registrada`);
       if (n.suspendidas) partes.push(`${n.suspendidas} ${n.suspendidas === 1 ? 'suspendida' : 'suspendidas'}`);
       // Quien ya presentó también tenía derecho: se cuenta ahí (auditoría «intentar romperlo», F3 B8)
@@ -327,9 +335,9 @@
 
       /* La barra de abajo: un solo botón principal, lo que sigue */
       const imprime = $('[data-imprimir]');
-      imprime.hidden = sinLista || momento === 'resultados' || !abiertos;
+      imprime.hidden = sinLista || momento === 'resultados' || abiertos === n.sinCodigo;
       const sigue = $('[data-sigue-momento]');
-      const [ir, texto] = momento === 'lista' && n.presentes ? ['examen', 'Seguir con el examen'] : (momento === 'lista' && listaHecha && todoListo) || (momento === 'examen' && conResultado) ? ['resultados', 'Ver los resultados'] : [null, ''];
+      const [ir, texto] = momento === 'lista' && n.presentes > n.sinCodigo ? ['examen', 'Seguir con el examen'] : (momento === 'lista' && listaHecha && todoListo) || (momento === 'examen' && conResultado) ? ['resultados', 'Ver los resultados'] : [null, ''];
       sigue.hidden = !ir || sinLista;
       sigue.dataset.ir = ir || '';
       sigue.textContent = texto;
@@ -402,6 +410,13 @@
       pinta(true);
       avisaAccion('error', `No se registró a ${nombre}`, (err && err.mensaje) || 'No se pudo registrar. Intente de nuevo.', nombre);
     };
+    /* Sin conexión sólo se pasa lista; lo demás necesita al sistema y se dice */
+    const sinRed = (nombre) => { if (COLA.hayRed()) return false; avisaAccion('error', `Sin conexión no se puede cambiar el examen de ${nombre}`, 'Inténtelo cuando vuelva. Mientras tanto puede seguir pasando lista.', nombre); return true; };
+    const clavePase = (f) => `pase:${f.inscripcion.id}`;
+    const pasaLista = (f, presente) => COLA.guarda({ tipo: 'pase', clave: clavePase(f), titulo: `Pase de lista, grupo ${g.folio}`, quien: f.solicitud.folio,
+      evento: { grupo_id: g.id, inscripcion_id: f.inscripcion.id, presente } });
+    const porque = (e) => (e && e.noProcede ? { mensaje: `${e.motivo.charAt(0).toUpperCase()}${e.motivo.slice(1)}.` } : e);
+    document.addEventListener('apd:cola', () => pinta(true));
     let suspenderA = null;
     $('[data-filas]').addEventListener('click', (e) => {
       const fb = e.target.closest('[data-ampliar]');
@@ -420,7 +435,16 @@
       if (b.dataset.accion === 'resultado') {
         cambia('resultados', f.inscripcion.id);
       } else if (b.dataset.accion === 'deshacer') {
-        const estaba = API.lista()[f.inscripcion.id];
+        const estaba = lista[f.inscripcion.id];
+        // Lo que no se ha enviado se deshace aquí mismo
+        if (estaba && estaba.enEspera) {
+          COLA.quitaClave(clavePase(f));
+          pinta(true);
+          quitaHecho(nombre);
+          avisaAccion('info', `Se quitó «${estaba.presente ? 'Presente' : 'No llegó'}» de ${nombre}`, 'No se había enviado.');
+          return;
+        }
+        if (sinRed(nombre)) return;
         G.deshacerLista(f, INSTRUCTOR.usuario).then((r) => {
           pinta(true);
           quitaHecho(nombre);
@@ -428,10 +452,11 @@
             r.codigo ? `Se quitó «Presente» y su código ${r.codigo} ya no sirve.` : `Se quitó «${estaba && estaba.presente ? 'Presente' : 'No llegó'}».`);
         }, noSeHizo(nombre));
       } else if (b.dataset.accion === 'presente') {
-        G.pasarLista(datos, g, f, true, INSTRUCTOR.usuario).then((r) => { quitaHecho(nombre); pinta(true); FormKit.anuncia(`${nombre}, presente. Su código: ${r.codigo.split('').join(' ')}.`); }, noSeHizo(nombre));
+        pasaLista(f, true).then(({ espera, hecho }) => { quitaHecho(nombre); pinta(true); FormKit.anuncia(espera ? `${nombre}, presente. Su código sale al volver la conexión.` : `${nombre}, presente. Su código: ${hecho.codigo.split('').join(' ')}.`); }, (e) => noSeHizo(nombre)(porque(e)));
       } else if (b.dataset.accion === 'ausente') {
-        G.pasarLista(datos, g, f, false, INSTRUCTOR.usuario).then(() => { quitaHecho(nombre); pinta(true); FormKit.anuncia(`${nombre}: no llegó. Si llega después, márquela presente.`); }, noSeHizo(nombre));
+        pasaLista(f, false).then(() => { quitaHecho(nombre); pinta(true); FormKit.anuncia(`${nombre}: no llegó. Si llega después, márquela presente.`); }, (e) => noSeHizo(nombre)(porque(e)));
       } else if (b.dataset.accion === 'reponer') {
+        if (sinRed(nombre)) return;
         const r = codigoDe(f.inscripcion.id);
         const quedaba = r.iniciado_en ? minutos(r.restante_ms).replace(/^quedan? /i, '') : '';
         FormKit.confirma(b, { titulo: `¿Dar un código nuevo a ${nombre}?`,
@@ -441,6 +466,7 @@
           si: 'Sí, dar un código nuevo' })
           .then((si) => { if (si) API.reponer(r.codigo, INSTRUCTOR.usuario).then((nuevo) => { recientes[f.inscripcion.id] = Date.now(); quitaHecho(nombre); pinta(true); FormKit.anuncia(`Código nuevo de ${nombre}: ${nuevo.codigo.split('').join(' ')}.`); }, noSeHizo(nombre)); });
       } else if (b.dataset.accion === 'suspender') {
+        if (sinRed(nombre)) return;
         suspenderA = { codigo: codigoDe(f.inscripcion.id).codigo, nombre, boton: b };
         $('[data-suspender-titulo]').textContent = `¿Suspender el examen de ${nombre}?`;
         $('[data-suspender-de]').replaceChildren(...['Deja de contestar y su tiempo se detiene. Lo contestado se guarda, sin calificar.', 'La persona lee el motivo en su pantalla.', 'Si va a seguir, dele un código nuevo.'].map((t) => el('li', { texto: t })));
@@ -453,7 +479,7 @@
     const formSusp = $('#suspender');
     const dialogo = $('#dlg-suspender');
     const instSusp = FormKit.iniciar(formSusp, {
-      enviar(payload) { return API.suspender(suspenderA.codigo, payload.datos.motivo, INSTRUCTOR.usuario); },
+      enviar(payload) { return !COLA.hayRed() ? Promise.reject({ mensaje: 'No hay conexión: el examen no se suspendió. Inténtelo cuando vuelva.' }) : API.suspender(suspenderA.codigo, payload.datos.motivo, INSTRUCTOR.usuario); },
       alEnviar() {
         const { nombre } = suspenderA;
         // El foco va al aviso, no de vuelta al botón que abrió el diálogo (FRM-40)
@@ -489,7 +515,7 @@
     pinta(true);
 
     /* ----- Menú de pruebas: «En esta pantalla» (app/pruebas.js) ----- */
-    window.APD_PRUEBAS_AQUI = () => [
+    window.APD_PRUEBAS_AQUI = () => [...COLA.accionesDePrueba(),
       ['Pasar lista: todas presentes', async () => {
         for (const f of filas.filter((x) => x.puede && !x.examen && !API.lista()[x.inscripcion.id])) await G.pasarLista(datos, g, f, true, INSTRUCTOR.usuario);
         pinta(true);

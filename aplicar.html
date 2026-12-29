@@ -46,6 +46,8 @@
 
   <!-- El día del examen en tres momentos (decisión de Liber del 22/12/2026): pasar lista, examen y resultados, uno a la vez.
        Es la misma lista de personas; app/aplicar.js cambia lo que dice y lo que se puede hacer en cada uno. -->
+  <!-- Lo marcado sin conexión: qué espera, qué se envió y qué no se aceptó (app/cola-envio.js; P218) -->
+  <div class="cola-envio" data-cola hidden></div>
   <section class="tarjeta" aria-labelledby="t-aplicar" data-con-grupo hidden>
     <h2 class="titulo-paso" id="t-aplicar">Aplicación de examen</h2>
     <div class="grupo-examen" data-grupo></div>
@@ -143,6 +145,7 @@
 <script src="datos/examen-ficticio.js?v=0.181" defer></script>
 <script src="app/examen-servidor.js?v=0.181" defer></script>
 <script src="app/examen-grupo.js?v=0.181" defer></script>
+<script src="app/cola-envio.js?v=0.181" defer></script>
 <script src="app/aplicar.js?v=0.181" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.181" defer></script>

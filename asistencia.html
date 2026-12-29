@@ -45,6 +45,8 @@
   <!-- Lo que se acaba de hacer: aviso con título e icono (APD.pintaAviso) -->
   <div data-hecho hidden></div>
 
+  <!-- Lo marcado sin conexión: qué espera, qué se envió y qué no se aceptó (app/cola-envio.js; P218) -->
+  <div class="cola-envio" data-cola hidden></div>
   <section class="tarjeta" aria-labelledby="t-asistencia" data-con-grupo hidden>
     <!-- Propuesta A (decisión de Liber, 2026-10-18): una sola lista, la del día; la historia de cada persona en una tira
          de marcas y una etiqueta sólo cuando hay riesgo. Sin botones por día ni concentrado: corregir otro día es la
@@ -69,6 +71,8 @@
 
     <!-- Desde 1024 px, una persona por renglón, compacto (cambio de Liber del 25/10/2026: lista, no rejilla), y la barra de
          abajo fija con los totales y los dos botones (acomodo de escritorio, 25/10/2026) -->
+    <!-- Marcas de este equipo que no se llegaron a guardar (se fue la luz, se recargó) -->
+    <div data-marcas-equipo hidden></div>
     <div class="personas-renglon" data-personas aria-labelledby="t-asistencia"></div>
     <div class="asis-pie barra-acciones-fija" data-acciones>
       <!-- Se ve siempre; se anuncia desde app/asistencia.js sólo cuando se marca a alguien (auditoría 2026-10-20, B4-03) -->
@@ -119,7 +123,10 @@
 <script src="acceso/sesion.js?v=0.181" defer></script>
 <script src="app/conecta-avisos.js?v=0.181" defer></script>
 <script src="formkit/modulos/estado/estado.js?v=1.10.1" defer></script>
+<script src="datos/examen-ficticio.js?v=0.181" defer></script>
+<script src="app/examen-servidor.js?v=0.181" defer></script>
 <script src="app/examen-grupo.js?v=0.181" defer></script>
+<script src="app/cola-envio.js?v=0.181" defer></script>
 <script src="app/asistencia.js?v=0.181" defer></script>
 <!-- Menú de pruebas: sólo en la versión de prueba; se quita al pasar al SIA. -->
 <script src="app/casos-prueba.js?v=0.181" defer></script>

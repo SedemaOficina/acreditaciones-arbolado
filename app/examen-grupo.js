@@ -62,9 +62,9 @@
   /* Pasa lista a una persona (asistencia del último día) y, si está presente, genera su código; si ya tenía uno
      vigente, lo devuelve. En la etapa 3 la API registra la asistencia en apd.asistencia y el código en una sola
      transacción. */
-  function pasarLista(datos, g, fila, presente, por) {
+  function pasarLista(datos, g, fila, presente, por, en) {
     if (fila.examen) return Promise.reject(new Error('Ya tiene su calificación: no presenta otro examen.'));
-    return APD_EXAMEN_API.pasarLista(fila.inscripcion.id, presente, por).then(() => (presente ? generarPara(datos, g, fila, por) : null));
+    return APD_EXAMEN_API.pasarLista(fila.inscripcion.id, presente, por, en).then(() => (presente ? generarPara(datos, g, fila, por) : null));
   }
 
   /* Deshace el pase de lista de una persona mientras no haya empezado su examen (decisión de Liber del 22/12/2026): en la
