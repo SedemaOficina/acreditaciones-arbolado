@@ -376,10 +376,10 @@
         : 'No hace falta ver el pago todavía: un documento no es igual. El pago se ve cuando todos lo sean.';
       // El botón de cada paso dice a dónde lleva
       const sigPersona = $('[data-paso-persona] [data-accion="siguiente"]', form);
-      if (sigPersona) sigPersona.textContent = sinAtender ? 'Ver el resultado' : 'Cotejar los documentos';
+      APD.letrero(sigPersona, sinAtender ? 'Ver el resultado' : 'Cotejar los documentos');
       const pasosDocs = $$('[data-paso-doc]', form);
       const sigDocs = pasosDocs.length ? $('[data-accion="siguiente"]', pasosDocs[pasosDocs.length - 1]) : null;
-      if (sigDocs) sigDocs.textContent = noCoinciden ? 'Ver el resultado' : 'Ver el pago';
+      APD.letrero(sigDocs, noCoinciden ? 'Ver el resultado' : 'Ver el pago');
       // Sin nada que cotejar (no se presentó o no es la persona), el visor no sigue mostrando un documento (D32)
       if ((presente === 'no' || ident === 'no_es') && hayVisor()) {
         const visor = $('[data-visor]');
@@ -391,7 +391,7 @@
         : 'Asígnele una cita nueva, una sola vez. Conserva el monto que se le indicó.';
       const r = RESULTADOS[resultado];
       const boton = $('[data-accion="enviar"]', form);
-      if (boton.getAttribute('aria-busy') !== 'true') boton.textContent = r.boton;
+      if (boton.getAttribute('aria-busy') !== 'true') APD.letrero(boton, r.boton);
       boton.classList.toggle('btn-primario', r.clase === 'btn-primario');
       boton.classList.toggle('btn-peligro-contorno', r.clase === 'btn-peligro-contorno');
     }
@@ -460,7 +460,7 @@
         $('[data-con-formulario]').hidden = false;
         // El foco va al título del primer paso, como al cambiar de paso
         const h = $('[data-paso]:not([hidden]) .titulo-paso', form);
-        if (h) { h.tabIndex = -1; h.focus(); }
+        if (h) { h.tabIndex = -1; FormKit.enfoca(h); }
       });
       $('[data-futura]').hidden = false;
     }

@@ -223,7 +223,7 @@
       "bloquea": "etapa 1",
       "desde": "2026-10-14",
       "titulo": "Probar en Firefox y Safari, alto contraste e impresión del acuse",
-      "recomendacion": "En la misma sesión, con una computadora."
+      "recomendacion": "En la misma sesión, con una computadora. Avance del 29/12/2026: la 0.181 se probó en los motores de Firefox y Safari y se corrigieron las cinco fallas altas y medias. Falta en aparatos reales, el alto contraste y la impresión."
     },
     {
       "id": "P36",
@@ -1014,6 +1014,14 @@
       "desde": "2026-12-28",
       "titulo": "Que la Dirección pueda ver juntos los cambios de correo que hizo el personal",
       "recomendacion": "Quien perdió su correo no lee el aviso que sale al anterior: si alguien del personal cambiara un correo sin la persona presente, sólo quedaría el registro. Propuesta (revisión de P242): una lista para la Dirección con cada cambio, quién lo hizo, cuándo, dónde y con qué motivo. Hoy eso se ve en la ficha de cada persona, en «Datos corregidos», y en la bitácora."
+    },
+    {
+      "id": "P284",
+      "grupo": "verificacion",
+      "bloquea": "no",
+      "desde": "2026-12-29",
+      "titulo": "Detalles menores de Firefox y Safari",
+      "recomendacion": "Quedaron de las pruebas del 29/12/2026: el visor de documentos del personal no abre en Safari anterior a 17.4 (lo dice y da el enlace; se resuelve con la compilación compatible de pdf.js); «Dar de baja», en la ficha de un grupo en teléfono, queda en Firefox una fracción de punto más cerca del borde que el mínimo; y Safari escribe «ResizeObserver loop» en la consola en Revisión, Citas y Grupos, sin efecto a la vista. Atenderlos cuando se toque esa parte."
     }
   ],
   "resueltos": [

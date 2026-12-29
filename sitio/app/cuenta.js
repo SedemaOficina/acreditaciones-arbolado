@@ -44,7 +44,7 @@
       conSesion.hidden = true;
       const h = form.querySelector('[data-paso]:not([hidden]) .titulo-paso');
       h.tabIndex = -1;
-      h.focus();
+      FormKit.enfoca(h);
     });
   }
 
@@ -84,7 +84,7 @@
   /* Foco al recuperar o descartar: el núcleo lo lleva a su aviso, pero aquí ese aviso se oculta (arriba); va a la nota que lo
      sustituye, que dice qué falta poner otra vez (FRM-40, 1.9.6: el aviso que responde a una acción recibe el foco). Se pide
      cuando la nota ya está a la vista: escondida no puede recibirlo. */
-  function aLaNota() { notaBorrador.tabIndex = -1; notaBorrador.focus(); }
+  function aLaNota() { notaBorrador.tabIndex = -1; FormKit.enfoca(notaBorrador); }
   const franja = document.querySelector('[data-franja-borrador]');
   if (franja) {
     franja.addEventListener('click', (e) => {

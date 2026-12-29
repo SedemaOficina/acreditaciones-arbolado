@@ -183,7 +183,7 @@
       if (car) car.hidden = estado !== 'cargando';
       if (err) { err.hidden = estado !== 'error'; if (texto) $('.aviso-texto', err).textContent = texto; }
       if (t) t.toggleAttribute('aria-busy', estado === 'cargando');
-      if (estado === 'error' && err) err.focus();
+      if (estado === 'error') FormKit.enfoca(err);
     },
     /* Para tablas que la página agrega después de cargar. */
     inicia: iniciaTablas

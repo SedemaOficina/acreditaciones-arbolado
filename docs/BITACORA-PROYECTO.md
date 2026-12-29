@@ -4288,3 +4288,21 @@ Pedido de Liber del 29/12/2026: que un corte de internet o de luz no detenga el 
 - Menú de pruebas: «Quitar la conexión» en Asistencia, Aplicación de examen y Atender una cita.
 - Contrato de la API: apartado «Lo que llega tarde». Decisión SIA 8, cambiada. Correos, base y lineamientos, sin cambios.
 - Pruebas: `SOLO=sin-internet`, con la red del navegador apagada, en teléfono y en computadora.
+
+## 2026-12-29 · Bloque por asignar · Cinco fallas de Firefox y Safari, y formularios 1.10.3
+
+Salieron al probar la 0.181 en los motores de Firefox y Safari. Liber aprobó corregir las 2 altas y las 3 medias el 29/12/2026. En Chrome no se
+veían, y por eso las pruebas no las encontraban.
+
+- **Safari: la pantalla no iba al paso nuevo, a los errores ni a la confirmación.** Se corrige en el estándar (`FormKit.enfoca`, 1.10.3). Las
+  pantallas del proyecto que muestran algo y lo enfocan en el mismo momento usan ahora esa función.
+- **Safari sin actualizar: el sistema no funcionaba y no avisaba.** `apd.js` usaba `(?<!…)`, que Safari anterior a 16.4 no entiende. Se
+  escribió de otra manera, así que funciona en lugar de solo avisar. `solicitud.js` ya no usa `checkVisibility()`, que no existe antes de
+  Safari 17.4. ESLint rechaza las dos formas.
+- **Safari, cotejo documental: se perdía el primer clic en «Ver el resultado».** El letrero del botón se volvía a escribir al salir del campo.
+  `APD.letrero` solo lo escribe si cambió; también en «Revisar».
+- **Firefox y Safari: etiquetas de situación fuera de su borde en las tablas del personal.** Estándar 1.10.3. Donde la tabla pasa a tarjetas la
+  etiqueta sigue partiéndose.
+- **Firefox: las declaraciones seguían marcadas al recargar la solicitud** (P148). Estándar 1.10.3.
+- Formularios de 1.10.1 a 1.10.3. La 1.10.2 limita el ancho de las listas desplegables en Safari.
+- Quedan P284 (detalles menores) y P33 (iPhone y Android reales). Correos, base y lineamientos, sin cambios.

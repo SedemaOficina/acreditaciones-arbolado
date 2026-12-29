@@ -113,7 +113,7 @@
     lugar.replaceChildren(...partes, ...acciones);
     for (const el of [].concat(oculta || [])) if (el) el.hidden = true;
     lugar.hidden = false;
-    h.focus();
+    FormKit.enfoca(h);
     FormKit.anuncia(`${titulo}. ${meta.textContent}.`);
     return lugar;
   }

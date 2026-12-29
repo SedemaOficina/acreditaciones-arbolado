@@ -528,7 +528,7 @@
     t.replaceChildren(el('strong', { texto: `${e.titulo}. ` }), document.createTextNode(e.texto),
       ...(e.enlace ? [document.createTextNode(' '), el('a', { href: e.enlace.href, texto: e.enlace.texto })] : []));
     a.hidden = false;
-    a.focus();
+    global.FormKit.enfoca(a);
     return true;
   }
 
@@ -862,7 +862,7 @@
     ['No presentó', 'No presentaste'], ['no presentó', 'no presentaste'],
     ['que cargó', 'que cargaste'], ['que llevó', 'que llevaste'], ['que subió', 'que subiste'],
     ['lo trae hoy mismo', 'lo traes hoy mismo'], ['la trae hoy mismo', 'la traes hoy mismo']
-  ].map(([de, a]) => [new RegExp(`(?<!\\p{L})${de}(?!\\p{L})`, 'gu'), a]);
+  ].map(([de, a]) => [new RegExp(`(^|[^\\p{L}])${de}(?!\\p{L})`, 'gu'), `$1${a}`]); // sin (?<!…): Safari anterior a 16.4 no lo entiende y se cae todo el sistema
   function paraTi(texto) { return A_TI.reduce((t, [de, a]) => t.replace(de, a), limpia(texto)); }
   /* «Documento: observación» sin repetir el documento y con minúscula después de los dos puntos (D11): «Constancia de
      situación fiscal: La constancia de situación fiscal no está actualizada» → «Constancia de situación fiscal: no está
@@ -1064,6 +1064,10 @@
     const franja = document.querySelector('[data-corte]');
     if (franja) franja.textContent = fechaCorta(datos.fecha_corte);
   }
+
+  /* El letrero de un botón que cambia con lo capturado: sólo se escribe si es otro. Al salir de un campo para oprimir el
+     botón, volver a escribir el mismo texto hacía que Safari descartara el clic y no pasaba nada (29/12/2026). */
+  function letrero(boton, texto) { if (boton && boton.textContent !== texto) boton.textContent = texto; }
 
   /* Iconos del estándar en las pantallas sin formulario: el mismo sprite y la misma marca que usa el
      núcleo, de modo que nunca se inyecta dos veces. */
@@ -1434,7 +1438,7 @@
     solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
-    el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
+    el, letrero, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublicado, examenesPorPreparar, CON_MATERIAL, tamano,
     telefonoTexto, reglaFactura, reglaFacturaReposicion, esGobierno
   };
