@@ -28,7 +28,8 @@
   }
   const lista = (hijos) => el('ul', { class: 'mis-grupos' }, hijos);
 
-  APD.cargar().then((datos) => {
+  APD_COLA.muestra(document.querySelector('[data-cola]'));
+  APD.cargar().then(() => APD_COLA.envia()).then(() => APD.cargar()).then((datos) => {
     P.pintaSesion(document.querySelector('[data-sesion-personal]'), 'mis-grupos', 'instructor');
     const mios = P.misGrupos(datos, P.INSTRUCTORA.usuario);
     for (const l of Object.values(mios)) for (const x of l) x.datos = datos;

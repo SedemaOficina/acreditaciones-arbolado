@@ -95,6 +95,13 @@
       cuenta = p.curp;
     }
     abrio = true;
+    /* Sin conexión, en las pantallas que resisten un corte (app/cola-envio.js), la sesión no se da por terminada: no habría a
+       dónde ir ni cómo volver a entrar, y se perdería la pantalla. Al volver la conexión se pregunta (P218). En la etapa 3 se
+       conserva esta respuesta: también cuando la petición sale y nadie contesta */
+    if (global.APD_COLA && !global.APD_COLA.hayRed()) {
+      if (metodo === 'POST' && APD.quedaSesion(de).ms > 0) APD.anotaUso(de);
+      return { cuenta, quedaSegundos: 3600, maximo: false };
+    }
     if (APD.quedaSesion(de).ms <= 0) throw sinSesion();
     if (metodo === 'POST') APD.anotaUso(de);
     const { ms, maximo } = APD.quedaSesion(de);
