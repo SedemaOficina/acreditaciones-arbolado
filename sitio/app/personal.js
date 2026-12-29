@@ -33,9 +33,13 @@
      perfil es fijo y no cambia en otra pestaña, así que no hay sesión que comprobar al guardar. En la etapa 3 cada
      guardado del personal lleva el usuario del SIA con que se abrió la pantalla y la API lo compara con la sesión (409). */
 
-  /* Plazos de la bandeja: días de espera desde que la solicitud llegó a revisión.
-     Pendiente (P02): los fija la Dirección; mientras, estos valores de prueba. */
-  const UMBRAL = { ambar: 3, rojo: 10 };
+  /* El plazo de la revisión documental, en días hábiles (P199, 29/12/2026): dias_habiles_revision, el mismo que se le dice a
+     la persona. En ámbar desde AVISO días hábiles antes de que venza; atrasada, al pasar el plazo. */
+  const AVISO = 3;
+  function plazoRevision(datos) {
+    const plazo = APD.parametro(datos, 'dias_habiles_revision') || 10;
+    return { plazo, ambar: Math.max(1, plazo - AVISO) };
+  }
 
   /* Cada folio guarda su lista de revisiones (una solicitud puede revisarse varias veces: reenvíos, regreso del cotejo).
      Lo guardado antes de 0.27 era una sola revisión por folio: se lee como lista de una. */
@@ -83,14 +87,18 @@
       : new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }));
     return Math.round((d(local(hasta)) - d(local(desde))) / 86400000);
   }
-  /* Días de espera, nunca negativos: en la prueba, lo enviado en este navegador lleva la fecha real, que puede ser
-     posterior a la fecha simulada (se veía «-1 días») */
-  function espera(desde, corte) {
-    const n = Math.max(0, dias(desde, corte));
-    /* Desde UMBRAL.rojo días, atrasada (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): la etiqueta de «te toca
-       actuar» en rojo con «N días · atrasada», no la de «cerrado sin éxito» (APD.estado y [data-plazo] en app/apd.css) */
-    const atrasada = n >= UMBRAL.rojo;
-    return { n, atrasada, texto: n === 0 ? 'Hoy' : n === 1 ? '1 día' : `${n} días${atrasada ? ' · atrasada' : ''}`, tono: n >= UMBRAL.ambar ? 'pend' : '' };
+  /* Días hábiles que lleva una solicitud en revisión, contados como el plazo que ve la persona (APD.limiteRevision): el día en
+     que llegó no cuenta y el último día del plazo todavía no está atrasada. Nunca negativos: en la prueba, lo enviado en este
+     navegador lleva la fecha real, que puede ser posterior a la simulada.
+     Atrasada: la etiqueta de «te toca actuar» en rojo con «N días · atrasada», no la de «cerrado sin éxito» (decisión 3 a de
+     Liber, auditoría 2026-10-20, C6-04; APD.estado y [data-plazo] del estándar) */
+  function espera(datos, s) {
+    const llego = APD.diaDe(s.estado_desde);
+    const hoy = APD.hoy(datos);
+    const { plazo, ambar } = plazoRevision(datos);
+    const n = APD.habilesEntre(llego, hoy);
+    const atrasada = n > plazo;
+    return { n, atrasada, texto: llego >= hoy ? 'Hoy' : `${APD.plural(n, 'día', 'días')}${atrasada ? ' · atrasada' : ''}`, tono: n >= ambar ? 'pend' : '' };
   }
   /* Un solo término para la vuelta (Liber, 21/12/2026): «Primera», «Segunda», «Tercera» revisión, en la bandeja, su filtro y
      Revisar; la última oportunidad se dice aparte («· última»). Antes «1.ª» y «3.ª (reenviada)». */
@@ -837,7 +845,7 @@
   function pendientesMenu(datos, perfil) {
     const hoy = APD.hoy(datos);
     const enviadas = porRevisar(datos);
-    const atrasadas = enviadas.filter((s) => espera(s.estado_desde, `${datos.fecha_corte}T20:00:00-06:00`).atrasada).length;
+    const atrasadas = enviadas.filter((s) => espera(datos, s).atrasada).length;
     const porAtender = citas(datos).filter((c) => diaDe(c.en) === hoy && c.pendiente).length;
     return {
       revision: [enviadas.length, `por revisar${atrasadas ? `, ${APD.plural(atrasadas, 'atrasada', 'atrasadas')}` : ''}`, atrasadas > 0,
@@ -1358,6 +1366,6 @@
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
     iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, perfilDePantalla, perfilDeDireccion, abrePantalla, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
-    organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, UMBRAL, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
+    organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, plazoRevision, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };
 }(window));

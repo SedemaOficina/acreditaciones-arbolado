@@ -6840,7 +6840,7 @@ async function formatosFecha(navegador) {
    C6-02 con P164 (decisión 2): un solo botón principal (relleno guinda) por pantalla en «Grupos», «Programar», «Mis grupos
    de hoy» y «Mis trámites» con la poda por vencer, y ningún principal entre los destinos con «Ninguna elegida» (C2-01).
    C6-01: con colores forzados, lo elegido se distingue. C6-03: lo elegido con el tratamiento del estándar. C6-04
-   (decisión 3 a): la espera de 10 días o más, «te toca actuar» en rojo con «N días · atrasada». C6-09 (decisión 4 a):
+   (decisión 3 a): la espera que pasó el plazo de revisión, «te toca actuar» en rojo con «N días · atrasada». C6-09 (decisión 4 a):
    «Asistencia» con la opción corta Sí/No del estándar. Decisión 5 b: el motivo de una opción deshabilitada va fuera de
    ella, a contraste normal. A6-02: los días del calendario delimitados a 3:1 o más. */
 async function sistemaVisual(navegador) {
@@ -6927,26 +6927,38 @@ async function sistemaVisual(navegador) {
     }
   }
 
-  // 4. Bandeja: una solicitud que espera 15 días lleva la etiqueta de «te toca actuar» en rojo, «15 días · atrasada»
+  // 4. Bandeja, en días hábiles (P199, 29/12/2026): el último día del plazo (dias_habiles_revision) sigue en ámbar y al
+  // siguiente está atrasada, en rojo; el ámbar empieza tres días hábiles antes. Un día inhábil y un plazo distinto cuentan
   {
-    const propios = JSON.parse(JSON.stringify(datos));
-    const s = propios.solicitud.find((x) => x.estado === 'enviada');
-    const hace = new Date(`${propios.fecha_corte}T12:00:00-06:00`);
-    hace.setDate(hace.getDate() - 15);
-    s.estado_desde = `${hace.toISOString().slice(0, 10)}T10:00:00-06:00`;
-    const { c, page, errores } = await nuevo(1440, 900, { datosPropios: propios });
-    await page.goto(BASE + 'revision.html');
-    await page.waitForSelector(`[data-filas] tr[data-folio="${s.folio}"]`, { state: 'attached' });
-    const e = await page.$eval(`[data-filas] tr[data-folio="${s.folio}"] .estado`, (x) => ({ texto: x.textContent.trim(), clase: x.className, icono: (x.querySelector('use') || { getAttribute: () => '' }).getAttribute('href'), fondo: getComputedStyle(x).backgroundColor, borde: getComputedStyle(x).borderTopColor }));
-    const otras = await page.$$eval('[data-filas] .estado-rechazo', (l) => l.length);
-    // Las que llevan 10 días o más en la bandeja: ésta y las de los ficticios que ya esperaban tanto (desde los ajustes del
-    // equipo, 25/10/2026, la reenviada con su segunda corrección espera desde el 17/09)
-    const diaMx = (iso) => new Date(`${new Date(iso.length === 10 ? `${iso}T12:00:00-06:00` : iso).toLocaleDateString('en-CA', { timeZone: ZONA })}T12:00:00Z`);
-    const atrasadas = propios.solicitud.filter((x) => x.estado === 'enviada' && Math.round((diaMx(propios.fecha_corte) - diaMx(x.estado_desde)) / 864e5) >= 10).length;
-    comprueba(e.texto === '15 días · atrasada' && /estado-atencion/.test(e.clase) && /alerta/.test(e.icono) && e.fondo === 'rgb(253, 243, 242)' && e.borde === 'rgb(179, 38, 30)' && !otras
-      && new RegExp(`${atrasadas} con 10 días o más`).test(await page.textContent('[data-cuenta]')) && !errores.length,
-      t(`C6-04: la espera de 15 días dice «${e.texto}», con la etiqueta de «te toca actuar» (${e.icono}) en rojo; ninguna con la de «cerrado sin éxito»`));
-    await c.close();
+    const corre = async (cambia, dice, frase) => {
+      const propios = JSON.parse(JSON.stringify(datos));
+      const env = propios.solicitud.filter((x) => x.estado === 'enviada');
+      // Corte: miércoles 09/12. Llegadas: con 11, 10, 7 y 6 días hábiles, un sábado (05/12) y hoy; las demás, hoy
+      const LLEGO = ['2026-11-24', '2026-11-25', '2026-11-30', '2026-12-01', '2026-12-05', '2026-12-09'];
+      env.forEach((x, k) => { x.estado_desde = `${LLEGO[k] || '2026-12-09'}T18:30:00-06:00`; });
+      cambia(propios);
+      const { c, page, errores } = await nuevo(1440, 900, { datosPropios: propios });
+      await page.goto(BASE + 'revision.html');
+      await page.waitForSelector('[data-filas] tr', { state: 'attached' });
+      const lee4 = (folio) => page.$eval(`[data-filas] tr[data-folio="${folio}"] .estado`, (x) => ({ texto: x.textContent.trim(), atencion: x.classList.contains('estado-atencion'), icono: (x.querySelector('use') || { getAttribute: () => '' }).getAttribute('href'), fondo: getComputedStyle(x).backgroundColor, borde: getComputedStyle(x).borderTopColor }));
+      const l = [];
+      for (const x of env.slice(0, 6)) l.push(await lee4(x.folio));
+      const vio = l.map((e) => `${e.texto}${/atrasada/.test(e.texto) ? '' : e.atencion ? ' (ámbar)' : ''}`);
+      const rojas = l.filter((e) => /atrasada/.test(e.texto));
+      const cuenta = await page.textContent('[data-cuenta]');
+      const menu = ((await page.textContent('.menu-enlace[data-seccion="revision"]').catch(() => '')) || '').replace(/\s+/g, ' ');
+      comprueba(JSON.stringify(vio) === JSON.stringify(dice) && cuenta.includes(frase)
+        && rojas.every((e) => e.atencion && /alerta/.test(e.icono) && e.fondo === 'rgb(253, 243, 242)' && e.borde === 'rgb(179, 38, 30)')
+        && (rojas.length ? menu.includes(`${rojas.length} atrasada`) : !/atrasada/.test(menu))
+        && !(await page.$('[data-filas] .estado-rechazo')) && !errores.length,
+      t(`P199 y C6-04: la bandeja cuenta días hábiles (${vio.join(' | ')}; «${cuenta}»)`));
+      await c.close();
+    };
+    await corre(() => {}, ['11 días · atrasada', '10 días (ámbar)', '7 días (ámbar)', '6 días', '3 días', 'Hoy'], '1 con más de 10 días hábiles y 2 de 7 a 10 días hábiles');
+    await corre((d) => { d.dia_inhabil = [{ fecha: '2026-12-02', motivo: 'Día de prueba', fundamento: null, activo: true }]; },
+      ['10 días (ámbar)', '9 días (ámbar)', '6 días', '5 días', '3 días', 'Hoy'], ': 2 de 7 a 10 días hábiles');
+    await corre((d) => { d.parametro.find((p) => p.clave === 'dias_habiles_revision').valor = '6'; },
+      ['11 días · atrasada', '10 días · atrasada', '7 días · atrasada', '6 días (ámbar)', '3 días (ámbar)', 'Hoy'], '3 con más de 6 días hábiles y 2 de 3 a 6 días hábiles');
   }
 
   // 5. «Asistencia»: «¿Asistió?» con la opción corta Sí/No del estándar; «No» elegido no se parece al botón de peligro
@@ -10443,7 +10455,7 @@ async function cifrasGrupos(navegador) {
     await pg.goto(BASE + 'grupos.html');
     await pg.waitForFunction(() => window.APD_PERSONAL && window.APD);
     const r = await pg.evaluate(() => ['2026-11-25', '2026-11-24', '2026-11-23', '2026-12-09', '2026-11-25T07:00:00Z', '2026-11-25T23:30:00-06:00']
-      .map((d) => APD_PERSONAL.espera(d, '2026-12-09').n));
+      .map((d) => APD_PERSONAL.dias(d, '2026-12-09')));
     comprueba(JSON.stringify(r) === JSON.stringify([14, 15, 16, 0, 14, 14]),
       t(`${zona}: 14, 15 y 16 días exactos al 09/12 (fecha sin hora) y la fecha con hora en la de la Ciudad (${r.join(', ')})`));
     comprueba(errores.length === 0, t(`${zona}: sin errores en la consola${errores.length ? ': ' + errores.join(' | ') : ''}`));
@@ -12412,6 +12424,94 @@ async function catalogosPantalla(navegador) {
   } finally { await c.close(); }
 }
 
+/* ── «Catálogos»: avisa antes de perder un cambio sin guardar, como «Configuración» (28/12/2026; SOLO=catalogos2) ──
+   Con algo capturado, abrir otro cambio (de otro renglón, de la otra lista o del mismo) pregunta; salir de la página pregunta
+   con el navegador. Sin cambios, tras «Cancelar» o después de guardar, no se pregunta. */
+async function catalogosSinGuardar(navegador) {
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const t = (m) => `[catálogos sin guardar ${ancho}] ${m}`;
+    const { c, page, errores } = await contexto26(navegador, ancho, alto);
+    let salidas = 0;
+    let deja = true;
+    page.on('dialog', (d) => { if (d.type() === 'beforeunload') salidas++; return deja ? d.accept() : d.dismiss(); });
+    const pregunta = () => page.evaluate(() => { const d = document.querySelector('dialog.dialogo-confirma[open]'); return d ? d.innerText.replace(/\s+/g, ' ') : ''; });
+    const responde = (r) => page.click(`dialog.dialogo-confirma[open] [data-r="${r}"]`);
+    const abierto = () => page.evaluate(() => (document.querySelector('[data-editor]').hidden ? '' : document.querySelector('[data-editor-titulo]').textContent));
+    const pulsa = (accion, nombre) => page.click(`[data-accion-catalogo="${accion}"][aria-label$=": ${nombre}"]`);
+    const lista = () => page.waitForSelector('[data-catalogo="carrera"] li[data-id]');
+    const recarga = async () => { const antes = salidas; await page.reload().catch(() => null); await lista(); return salidas - antes; };
+    const empresa = datos.organizacion.find((o) => o.tipo === 'privada' && o.activa && !o.fusionada_en).nombre;
+    try {
+      await page.goto(BASE + 'catalogos.html');
+      await lista();
+      // Sin escribir nada, aunque se pase por los campos, no se pregunta
+      await pulsa('corregir', 'Agronomía');
+      await page.focus('#nombre'); await page.keyboard.press('Tab');
+      await pulsa('juntar', 'Biología');
+      await page.focus('#destino'); await page.keyboard.press('Tab');
+      await pulsa('ocultar', empresa);
+      comprueba(!(await pregunta()) && await abierto() === `Ocultar de la lista: «${empresa}»`, t(`sin nada escrito, abre otro cambio sin preguntar (${await abierto()})`));
+      comprueba((await recarga()) === 0, t('sin nada escrito, sale de la página sin preguntar'));
+      // Cada cambio, con algo capturado, contra otro
+      const CASOS = [
+        ['corregir', 'Agronomía', '#nombre', 'Ingeniería en Agronomía', ['ocultar', empresa]],
+        ['juntar', 'Agronomía', '#destino', datos.carrera.find((x) => x.nombre === 'Biología').id, ['corregir', 'Biología']],
+        ['ocultar', empresa, '#motivo', 'Ya no existe', ['corregir', empresa]]
+      ];
+      for (const [accion, nombre, campo, valor, otro] of CASOS) {
+        await pulsa(accion, nombre);
+        const titulo = await abierto();
+        if (campo === '#destino') { await page.focus(campo); await page.selectOption(campo, valor); } else await page.fill(campo, valor);
+        await pulsa(...otro);
+        const dice = await pregunta();
+        if (accion === 'corregir') {
+          if (CAPTURAS) await page.screenshot({ path: join(CAPTURAS, `catalogos-descartar-${ancho}.png`) });
+          if (process.env.AXE) {
+            await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+            const v = await page.evaluate(async () => (await window.axe.run('dialog[open]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => x.id));
+            comprueba(!v.length, t(`la pregunta: axe sin fallas${v.length ? `: ${v.join(', ')}` : ''}`));
+          }
+        }
+        await responde('no');
+        const sigue = await page.evaluate((s) => { const x = document.querySelector(s); const r = x.getBoundingClientRect(); return [x.value, document.activeElement === x, r.top >= 0 && r.bottom <= innerHeight]; }, campo);
+        if (accion === 'corregir' && CAPTURAS) await page.screenshot({ path: join(CAPTURAS, `catalogos-seguir-editando-${ancho}.png`) });
+        comprueba(/¿Descartar el cambio\?/.test(dice) && dice.includes(`No ha guardado el cambio de «${nombre}».`) && sigue[0] === valor && sigue[1] && sigue[2] && await abierto() === titulo,
+          t(`${accion}: pregunta y «Seguir editando» conserva lo capturado, con el foco en su campo (${dice} · ${JSON.stringify(sigue)})`));
+        deja = false;
+        const antes = salidas;
+        await page.evaluate(() => { setTimeout(() => { location.href = 'grupos.html'; }, 0); });
+        await page.waitForTimeout(400);
+        deja = true;
+        comprueba(salidas === antes + 1 && /catalogos\.html/.test(page.url()) && await page.inputValue(campo) === valor, t(`${accion}: al salir de la página pregunta el navegador; si se queda, lo capturado sigue`));
+        await pulsa(...otro);
+        await responde('si');
+        comprueba(await abierto() !== titulo && await page.evaluate(() => document.activeElement.id) === 't-cambio' && await page.inputValue('#motivo') === '', t(`${accion}: «Descartar cambio» abre el otro, sin lo anterior (${await abierto()})`));
+        comprueba((await recarga()) === 0, t(`${accion}: ya descartado, sale sin preguntar`));
+      }
+      // Dejar el nombre como estaba no cuenta; «Cancelar» es la salida explícita
+      await pulsa('corregir', 'Agronomía');
+      await page.fill('#nombre', 'Otra'); await page.fill('#nombre', 'Agronomía');
+      await pulsa('corregir', 'Biología');
+      comprueba(!(await pregunta()) && /Biología/.test(await abierto()), t('dejar el nombre como estaba no cuenta como cambio'));
+      await page.fill('#motivo', 'Algo');
+      await page.click('[data-cancelar]');
+      comprueba(!(await pregunta()) && await abierto() === '' && (await recarga()) === 0, t('«Cancelar» descarta sin preguntar y después se sale sin preguntar'));
+      // Guardar no dispara la pregunta del navegador, en ninguno de los cuatro cambios
+      const antes = salidas;
+      for (const [accion, nombre, campos] of [['corregir', 'Agronomía', { '#nombre': 'Ingeniería en Agronomía' }], ['ocultar', 'Ingeniería en Agronomía', {}],
+        ['mostrar', 'Ingeniería en Agronomía', {}], ['juntar', 'Ingeniería en Agronomía', { '#destino': 'Biología' }]]) {
+        await pulsa(accion, nombre);
+        for (const [k, v] of Object.entries(campos)) await (k === '#destino' ? page.selectOption(k, { label: v }) : page.fill(k, v));
+        await page.fill('#motivo', 'Prueba de guardar.');
+        await Promise.all([page.waitForNavigation(), page.click('[data-editor-boton]')]);
+        await page.waitForSelector('[data-resultado]:not([hidden])');
+      }
+      comprueba(salidas === antes, t(`corregir, ocultar, volver a mostrar y juntar se guardan sin la pregunta del navegador (${salidas - antes})`));
+      comprueba(errores.length === 0, t(`sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 /* «Grupos terminados» (decisión de Liber del 22/12/2026; SOLO=terminados o SOLO=grupos): los concluidos y los cancelados en
    su propia página, del más reciente al más antiguo, con búsqueda y dos filtros; la ficha de uno de ellos regresa ahí. */
 async function gruposTerminados(navegador, ancho, alto) {
@@ -13984,6 +14084,7 @@ try {
   if (toca('configuracion', 'falla')) await parte('falla del sistema', () => fallaSistema(navegador));
   // Catálogos de empresas y carreras (15/12/2026)
   if (toca('catalogos')) await parte('catálogos de empresas y carreras', () => catalogosPantalla(navegador));
+  if (toca('catalogos', 'catalogos2')) await parte('catálogos, sin guardar', () => catalogosSinGuardar(navegador));
   // Documentos del trámite (13/12/2026): la credencial y quién la firma
   if (toca('documentos')) await parte('documentos del trámite', () => documentosTramite(navegador));
   // Entregar la credencial (P203, 13/12/2026): lista, emisión, fotografía, comprobante y entrega

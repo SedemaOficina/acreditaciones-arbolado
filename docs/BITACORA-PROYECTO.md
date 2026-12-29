@@ -4249,6 +4249,28 @@ Pedido de Liber del 27/12/2026: que las páginas de error y la de entrada sean u
 - Correos: el botón de C4 («Crear otra contraseña») lleva a `entrar.html#olvide`; los textos no cambian.
 - Base, reglas del trámite y lineamientos, sin cambios.
 
+## 2026-12-29 · Bloque 239 · «Catálogos» avisa antes de perder un cambio sin guardar
+
+El mismo aviso del bloque 236, ahora en «Catálogos». Pedido de Liber del 29/12/2026.
+
+- Con algo sin guardar, abrir otro cambio (corregir, juntar, ocultar o volver a mostrar) pregunta «¿Descartar el cambio?»; «Seguir
+  editando» regresa al campo. Al salir de la página pregunta el navegador. «Cancelar» descarta sin preguntar.
+- Usa el módulo «cambios» del estándar de formularios.
+- Pruebas: `SOLO=catalogos2`. Decisiones, pendientes, correos y lineamientos, sin cambios.
+
+## 2026-12-29 · Bloque 240 · La bandeja de revisión marca los atrasos en días hábiles
+
+Cierra P199. Liber lo aprobó el 29/12/2026.
+
+- `APD.habilesEntre` cuenta como `apd.dias_habiles_entre`, con el calendario de días inhábiles. La usan la bandeja, el aviso
+  «N atrasadas» del menú y el indicador «Por revisar».
+- El plazo sale de `dias_habiles_revision`; se quitaron los valores de prueba (3 y 10 días naturales) y la nota «Pendiente … (P02)»,
+  que ya estaba resuelto. En ámbar desde 3 días hábiles antes de que venza; atrasada, al pasarlo.
+- Textos: columna «Espera (días hábiles)», la cuenta y la nota al pie de la tabla.
+- La bandeja abierta en otra pestaña se vuelve a pintar si cambia el plazo o un día inhábil.
+- Pruebas: `SOLO=visual` revisa el último día del plazo, el siguiente, un sábado, un día inhábil y otro plazo; `probar-volumen`, al día.
+- Correos, base y lineamientos, sin cambios (el art. 29 ya dice diez días).
+
 ## 2026-12-29 · Bloque por asignar · Operar en el Vivero sin internet
 
 Pedido de Liber del 29/12/2026: que un corte de internet o de luz no detenga el trabajo ni pierda lo marcado (P218).

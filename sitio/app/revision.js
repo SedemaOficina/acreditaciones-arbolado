@@ -58,20 +58,21 @@
 
   let filas = [];
   let huella = null;
+  let umbral = null;
   let primera = true;
   /* La bandeja se vuelve a leer cuando otra pestaña guarda una revisión o al volver a esta (APD.alCambiar, como «Citas»):
      lo revisado en otra pestaña sale de la lista y de la cuenta (auditoría 2026-10-20, C4-05). Se conservan los filtros y
      la búsqueda; si nada cambió, no se vuelve a pintar (el foco se queda donde estaba). */
   function carga() {
     return APD.cargar().then((datos) => {
-      if (primera) {
-        P.pintaSesion($('[data-sesion-personal]'), 'revision');
-        $('[data-umbral-ambar]').textContent = P.UMBRAL.ambar;
-        $('[data-umbral-rojo]').textContent = P.UMBRAL.rojo;
-      }
-      const ahora = JSON.stringify([P.porRevisar(datos).map((s) => [s.folio, s.estado, s.estado_desde]), Object.keys(P.revisiones(datos))]);
+      if (primera) P.pintaSesion($('[data-sesion-personal]'), 'revision');
+      // Con el plazo y la espera: también cambian desde «Configuración» (el plazo o un día inhábil)
+      umbral = P.plazoRevision(datos);
+      const ahora = JSON.stringify([umbral, P.porRevisar(datos).map((s) => [s.folio, s.estado, s.estado_desde, P.espera(datos, s).n]), Object.keys(P.revisiones(datos))]);
       if (ahora === huella) return;
       huella = ahora;
+      $('[data-umbral-ambar]').textContent = umbral.ambar;
+      document.querySelectorAll('[data-umbral-plazo]').forEach((x) => { x.textContent = umbral.plazo; });
       const enfocado = document.activeElement && document.activeElement.closest('[data-filas] tr') ? document.activeElement.closest('tr').dataset.folio : null;
       pintaBandeja(datos);
       if (enfocado) { const a = $(`[data-filas] tr[data-folio="${enfocado}"] a`); if (a) a.focus(); }
@@ -94,8 +95,8 @@
     // Lo enviado en este navegador durante la prueba va primero, para encontrarlo (decisión 2026-10-17); lo demás, de la
     // que más espera a la más reciente
     const enviadas = P.porRevisar(datos);
-    /* La espera en la bandeja: «en marcha» hasta UMBRAL.ambar, «te toca actuar» después y, desde UMBRAL.rojo, la misma
-       etiqueta en rojo con «N días · atrasada» (decisión 3 a de Liber; auditoría 2026-10-20, C6-04) */
+    /* La espera en la bandeja, en días hábiles: «en marcha»; «te toca actuar» cuando el plazo está por vencer y, al pasarlo,
+       la misma etiqueta en rojo con «N días · atrasada» (decisión 3 a de Liber; auditoría 2026-10-20, C6-04) */
     const plazo = (e) => {
       const etq = estado(e.texto, e.tono || 'marcha');
       if (e.atrasada) etq.setAttribute('data-plazo', 'atrasada');
@@ -104,7 +105,7 @@
     filas = enviadas.map((s) => {
       const p = persona[s.solicitante_id];
       const v = P.vuelta(datos, s);
-      const e = P.espera(s.estado_desde, `${datos.fecha_corte}T20:00:00-06:00`);
+      const e = P.espera(datos, s);
       const sen = P.senales(datos, s);
       const enlace = el('a', { class: 'btn btn-secundario btn-chico', href: `revisar.html?folio=${encodeURIComponent(s.folio)}`, 'aria-label': `Revisar la solicitud ${s.folio}`, texto: 'Revisar' });
       const tr = el('tr', { 'data-folio': s.folio }, [
@@ -159,7 +160,7 @@
     nav.hidden = n <= POR_PAGINA;
     if (FormKit.paginacion) FormKit.paginacion(nav, { total: n, pagina });
     // Cuántas llevan más tiempo, sin recorrer la lista (auditoría de tareas, M8)
-    const espera = [rojas ? `${rojas} con ${P.UMBRAL.rojo} días o más` : '', ambar ? `${ambar} de ${P.UMBRAL.ambar} a ${P.UMBRAL.rojo - 1} días` : ''].filter(Boolean);
+    const espera = [rojas ? `${rojas} con más de ${umbral.plazo} días hábiles` : '', ambar ? `${ambar} de ${umbral.ambar} a ${umbral.plazo} días hábiles` : ''].filter(Boolean);
     const detalle = espera.length ? `: ${espera.join(' y ')}` : '';
     $('[data-tabla-vacia]').hidden = n > 0 || !filas.length;
     // La cuenta filtrada dice con qué (auditoría 2026-10-20, C4-02): en teléfono los filtros quedan plegados

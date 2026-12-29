@@ -10,7 +10,7 @@ reglas (R) están en [`PROCESO-Y-REGLAS.md`](PROCESO-Y-REGLAS.md) y los pendient
 - **Parcial:** una parte está en prueba; se dice qué falta.
 - **Falta:** no está construido o depende de una decisión.
 
-Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 13 en prueba, 11 parciales y 6 por hacer.
+Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 14 en prueba, 10 parciales y 6 por hacer.
 
 ## Persona solicitante
 
@@ -32,7 +32,7 @@ Ninguno está todavía en «Cumple», porque no hay servidor. Hoy: 13 en prueba,
 | # | Dado… | Cuando… | Entonces… | Regla | Prueba | Estado |
 |---|---|---|---|---|---|---|
 | CA-11 | una solicitud enviada | el personal la revisa | no puede validarla sin aceptar todos los documentos y dar la cita, dentro de 20 días hábiles | R14, R17 | Base: «Validar sin cita de cotejo se rechaza» | En prueba |
-| CA-12 | una solicitud que pasó de 10 días hábiles sin revisar | el personal abre su bandeja | la ve marcada como atrasada | R17 | — | Parcial: la bandeja cuenta días naturales (P199) |
+| CA-12 | una solicitud que pasó de 10 días hábiles sin revisar | el personal abre su bandeja | la ve marcada como atrasada | R17 | Sitio: «la bandeja cuenta días hábiles» | En prueba |
 | CA-13 | la cita de cotejo documental | quien llega no es la persona, o un original no coincide | el cotejo no concluye y el sistema indica qué sigue | R19, R79 | Base: «No era la persona: no se atiende y la cuenta queda bloqueada» | En prueba |
 | CA-14 | un pago verificado | Facturación carga el XML | los datos se leen solos, un folio fiscal no se repite y la persona pasa a la espera de grupo | R20 | Base: «Un folio fiscal no se repite en dos facturas» | Parcial: falta el RFC emisor y los montos vigentes (P16, P17, P19) |
 | CA-15 | personas en espera | se arma un grupo | lleva de 5 a 25 personas y su semana, aunque dos personas del personal inscriban a la vez | R23, R25 | Base: «Un grupo no se confirma por debajo del mínimo (4 de 5)» y concurrencia | En prueba |
