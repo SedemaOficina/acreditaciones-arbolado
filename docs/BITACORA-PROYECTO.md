@@ -4333,3 +4333,27 @@ Decisiones de Liber del 29/12/2026.
 - `SOLO=sin-internet` toca la etiqueta «No» en vez de forzar la casilla oculta: en la 0.185 fallaba en GitHub si la pantalla se
   desplazaba en ese instante. Las pantallas no cambian.
 - Correo G4: el texto no cambia. Lineamientos: se anota la excepción en el art. 45.
+
+## 2026-12-29 · Bloque por asignar · Documentos, avisos y correos que decían algo incorrecto
+
+Bloque 2 de la revisión del 29/12/2026, aprobado por Liber ese día.
+
+- **Lugar del curso.** La persona leía «Vivero Nezahualcóyotl» y el personal, el aula. Sale de un solo sitio (`APD.lugarDelGrupo`) en
+  «Mis trámites», el aviso del curso, la lista de asistencia, la ficha del grupo, «Mis grupos» y el correo G1. Al cambiarlo en
+  «Configuración» vale para los grupos sin terminar y se avisa por correo (G2). Fuera de la sede no lleva la dirección del Vivero.
+- **Cita en pausa.** Dura el día en que se puso, como en la base, y no el de la cita: la que se atendía un día después nacía vencida.
+  En una segunda cita, la pausa ya no queda tapada por la cita nueva.
+- **Cierre por oportunidades agotadas (S7).** A quien ya tuvo cita se le dice a dónde acudir si pagó; antes leía que no pagó nada.
+  Qué procede con ese pago sigue abierto (P233).
+- **T2.** «Con observaciones» dice hasta cuándo se puede corregir; la pausa, que termina ese día.
+- **«Mis trámites».** Revisión fuera de plazo: dice que va con retraso, sin prometer una fecha que ya pasó. Examen suspendido: lo dice, con el
+  motivo y qué hacer; también la ficha del grupo y el concentrado. Dictaminador con la poda vencida: manda al trámite que sí se puede.
+- **Documentos.** Los de un grupo usan las reglas con que se creó; el aviso del curso lleva la hora del examen. La cita y la lista de
+  diez personas se imprimen en una hoja (antes, dos). Un documento que no existe ya no ofrece «Imprimir».
+- **«Pasos y requisitos».** Solo lo que trae la persona; la constancia de situación fiscal, solo si quiere la factura con sus datos.
+- **Personal.** «Revisar» dice qué documentos trae cada renovación; «Factura» no dice «pago verificado» antes de tiempo; el número de
+  expediente se actualiza al terminar el cotejo; la ayuda ya no manda a cambiar costos.
+- Observaciones: ya no se recortan a media frase.
+- Contrato de la API: `inscripcion.examen_suspendido`, correos `G2.lugar` y `S7.con_cita`. Base y lineamientos, sin cambios.
+- Sin cambio, a propósito: «Pendientes de revisión documental» y «En espera de grupo» son decisión de Liber del 21/12/2026.
+- Pruebas: `SOLO=documentos2`, una comprobación por texto; con el sitio anterior falla.

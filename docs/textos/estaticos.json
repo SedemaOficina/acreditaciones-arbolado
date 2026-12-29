@@ -27,6 +27,33 @@
   "pantalla": "Inicio",
   "archivo": "index.html",
   "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Título",
   "texto": "Acreditación de poda y derribo, y de dictaminador técnico",
   "cuando": "Siempre",
   "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
@@ -36,7 +63,7 @@
   "pantalla": "Inicio",
   "archivo": "index.html",
   "tipo": "Introducción",
-  "texto": "Para trabajar en el arbolado urbano de la Ciudad de México necesitas una acreditación vigente de la Secretaría. Aquí la solicitas por primera vez o la renuevas, y das seguimiento a tu trámite.",
+  "texto": "Para trabajar en el arbolado urbano de la Ciudad de México.",
   "cuando": "Siempre",
   "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
   "origen": ""
@@ -44,51 +71,132 @@
  {
   "pantalla": "Inicio",
   "archivo": "index.html",
-  "tipo": "Texto",
-  "texto": "Crea tu cuenta La primera vez. Necesitas tu CURP y un correo.",
+  "tipo": "Título",
+  "texto": "Tramita tu acreditación",
   "cuando": "Siempre",
-  "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
+  "seccion": "Tramita tu acreditación",
   "origen": ""
  },
  {
   "pantalla": "Inicio",
   "archivo": "index.html",
   "tipo": "Texto",
-  "texto": "Entra a tu cuenta Inicia o renueva tu acreditación y consulta en qué va tu trámite.",
+  "texto": "Solicítala, renuévala o consulta en qué va tu trámite.",
   "cuando": "Siempre",
-  "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
+  "seccion": "Tramita tu acreditación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Botón o enlace",
+  "texto": "Entrar a mi cuenta",
+  "cuando": "Siempre",
+  "seccion": "Tramita tu acreditación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Botón o enlace",
+  "texto": "Crear cuenta",
+  "cuando": "Siempre",
+  "seccion": "Tramita tu acreditación",
   "origen": ""
  },
  {
   "pantalla": "Inicio",
   "archivo": "index.html",
   "tipo": "Texto",
-  "texto": "Verifica una acreditación Consulta si una acreditación está vigente. No necesitas cuenta.",
+  "texto": "Conoce los pasos y requisitos",
   "cuando": "Siempre",
-  "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
+  "seccion": "Tramita tu acreditación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Título",
+  "texto": "Verifica una acreditación",
+  "cuando": "Siempre",
+  "seccion": "Verifica una acreditación",
   "origen": ""
  },
  {
   "pantalla": "Inicio",
   "archivo": "index.html",
   "tipo": "Texto",
-  "texto": "Material de estudio Los documentos para preparar el examen. No necesitas cuenta.",
+  "texto": "¿Vas a contratar a alguien para podar o derribar un árbol? Confirma que su acreditación esté vigente. No necesitas cuenta.",
   "cuando": "Siempre",
-  "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
+  "seccion": "Verifica una acreditación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Inicio",
+  "archivo": "index.html",
+  "tipo": "Botón o enlace",
+  "texto": "Verificar",
+  "cuando": "Siempre",
+  "seccion": "Verifica una acreditación",
   "origen": ""
  },
  {
   "pantalla": "Inicio",
   "archivo": "index.html",
   "tipo": "Aviso",
-  "texto": "¿Necesitas ayuda? Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.",
+  "texto": "¿Necesitas ayuda? Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00. También puedes buscar tu duda en la página de ayuda.",
   "cuando": "Siempre",
-  "seccion": "Acreditación de poda y derribo, y de dictaminador técnico",
+  "seccion": "Verifica una acreditación",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
+  "tipo": "Botón o enlace",
+  "texto": "Inicio",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
+  "tipo": "Título",
+  "texto": "Pasos y requisitos",
+  "cuando": "Siempre",
+  "seccion": "Pasos y requisitos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Título",
   "texto": "Cómo es el trámite",
   "cuando": "Siempre",
@@ -96,71 +204,71 @@
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Creas tu cuenta con tu CURP y una fotografía de frente. Cada persona hace su propio trámite y necesita tener 18 años cumplidos el día de su solicitud.",
+  "texto": "Crea tu cuenta con tu CURP y una fotografía de frente. Necesitas 18 años cumplidos.",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Llenas tu solicitud y cargas tus documentos en PDF.",
+  "texto": "Llena tu solicitud y carga tus documentos en PDF.",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "La Secretaría revisa tus documentos. Si algo falta, te lo indica y lo corriges en línea.",
+  "texto": "La Secretaría los revisa. Si algo falta, lo corriges en línea.",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Acudes a tu cita de cotejo con los mismos documentos, impresos, y con tu comprobante de pago. Ahí la Secretaría confirma tu fotografía, emite tu factura y, si es tu primer trámite, abre tu expediente físico.",
+  "texto": "Acude a tu cita de cotejo documental con los originales de tus documentos y tu comprobante de pago.",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Cuando se reúne un grupo, la Secretaría te asigna a un curso: de 5 días la primera vez y de 1 día la renovación, de lunes a viernes, de 9:00 a 15:00. En el curso de primera vez, el quinto día es de repaso de conocimientos y examen final.",
+  "texto": "Toma el curso de 5 días la primera vez y de 1 día la renovación, de lunes a viernes, de 9:00 a 15:00. En el de primera vez, el quinto día es de repaso de conocimientos y examen final.",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Al terminar el curso presentas el examen en computadora, a libro cerrado: prepáralo con el material de estudio. Conoces tu calificación al momento. Si lo apruebas, ese mismo día recoges tu credencial: ahí te toman la fotografía que lleva y firmas el comprobante de recepción.",
+  "texto": "Presenta el examen a libro cerrado. El material de estudio está en tu cuenta, en «Mis trámites», desde que termina tu cotejo documental. Si apruebas, ese día recoges tu credencial.",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Tu credencial dice que la acreditación puede ser cancelada conforme a los lineamientos. Si la pierdes o te la roban, pide su reposición en «Mis trámites» con el acta que levantaste: la nueva lleva el mismo número y la misma vigencia.",
+  "texto": "La acreditación puede ser cancelada conforme a los lineamientos. Si pierdes tu credencial, te la roban o se daña, pide su reposición en «Mis trámites».",
   "cuando": "Siempre",
   "seccion": "Cómo es el trámite",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Título",
   "texto": "Cuándo renovar",
   "cuando": "Siempre",
@@ -168,17 +276,17 @@
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Puedes renovar desde 30 días antes de que venza tu acreditación y hasta 12 meses después. Pasado ese plazo, haces una solicitud nueva.",
+  "texto": "Puedes renovar desde 90 días antes de que venza tu acreditación y hasta 12 meses después. Pasado ese plazo, haces una solicitud nueva. Si recibes la nueva acreditación antes de que venza la anterior, no pierdes días: empieza cuando termina la otra.",
   "cuando": "Siempre",
   "seccion": "Cuándo renovar",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Aviso",
   "texto": "Mientras tu acreditación no esté vigente no puedes trabajar en el arbolado, aunque tu renovación esté en trámite.",
   "cuando": "Siempre",
@@ -186,17 +294,17 @@
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Para la acreditación de dictaminador técnico necesitas la de poda y derribo durante al menos 2 años consecutivos, y vigente al momento del trámite. Si renovaste tu acreditación de poda dentro del plazo para renovarla (hasta 12 meses después de que venció), no se interrumpe la cuenta; si la tramitaste como nueva, la cuenta empieza otra vez.",
+  "texto": "Para la de dictaminador técnico necesitas la de poda y derribo vigente y durante al menos 2 años consecutivos. Si renuevas la de poda a más tardar 30 días naturales después de que venza, la cuenta no se interrumpe.",
   "cuando": "Siempre",
   "seccion": "Cuándo renovar",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Título",
   "texto": "Requisitos",
   "cuando": "Siempre",
@@ -204,21 +312,84 @@
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
-  "texto": "Los documentos se cargan sólo en PDF, de hasta 5 MB cada uno. Al crear tu cuenta, además, cargas o tomas con tu teléfono una fotografía de frente (JPG o PNG).",
+  "texto": "Documentos en PDF, de hasta 5 MB cada uno.",
   "cuando": "Siempre",
   "seccion": "Requisitos",
   "origen": ""
  },
  {
-  "pantalla": "Inicio",
-  "archivo": "index.html",
+  "pantalla": "Pasos y requisitos",
+  "archivo": "pasos-y-requisitos.html",
   "tipo": "Texto",
   "texto": "Cargando requisitos…",
   "cuando": "Siempre",
   "seccion": "Requisitos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Acceso para personal",
+  "archivo": "acceso-personal.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Acceso para personal",
+  "archivo": "acceso-personal.html",
+  "tipo": "Texto",
+  "texto": "Actívelo en su navegador y vuelva a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Acceso para personal",
+  "archivo": "acceso-personal.html",
+  "tipo": "Aviso",
+  "texto": "¿Sigue el problema?Escriba a soporte.sedema.cdmx@gmail.com.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Acceso para personal",
+  "archivo": "acceso-personal.html",
+  "tipo": "Texto",
+  "texto": "La página no terminó de cargar. Recárguela o use otro navegador.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu cuenta",
+  "archivo": "cuenta.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu cuenta",
+  "archivo": "cuenta.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu cuenta",
+  "archivo": "cuenta.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -227,7 +398,7 @@
   "tipo": "Botón o enlace",
   "texto": "Inicio",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -236,7 +407,7 @@
   "tipo": "Aviso",
   "texto": "Ya entraste a tu cuenta Entraste como . Tu solicitud y su avance están en «Mis trámites». Ir a mis trámites ¿Vas a crear la cuenta de otra persona? Sal de esta cuenta y llena el formulario.",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -245,7 +416,7 @@
   "tipo": "Texto",
   "texto": "Tienes una cuenta sin crear guardada en este dispositivo, con lo que habías escrito. La contraseña y la fotografía no se guardan: tendrás que ponerlas otra vez.",
   "cuando": "Si hay un borrador guardado en el navegador",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -254,7 +425,7 @@
   "tipo": "Botón o enlace",
   "texto": "Recuperar lo que escribiste",
   "cuando": "Si hay un borrador guardado en el navegador",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -263,7 +434,7 @@
   "tipo": "Botón o enlace",
   "texto": "Empezar de nuevo",
   "cuando": "Si hay un borrador guardado en el navegador",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -272,7 +443,7 @@
   "tipo": "Aviso",
   "texto": "¿Descartar lo que escribiste? Se borra de este dispositivo y no se puede deshacer. ConservarDescartar",
   "cuando": "Si hay un borrador guardado en el navegador",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -288,7 +459,7 @@
   "pantalla": "Crea tu cuenta",
   "archivo": "cuenta.html",
   "tipo": "Introducción",
-  "texto": "Una cuenta por persona, ligada a tu CURP. Escribe tus datos como vienen en tu CURP. Si ya tuviste una acreditación de la Secretaría, la verás en tu historial.",
+  "texto": "Escribe tus datos como vienen en tu CURP.",
   "cuando": "Siempre",
   "seccion": "Quién eres · ¿Quién eres?",
   "origen": ""
@@ -297,16 +468,7 @@
   "pantalla": "Crea tu cuenta",
   "archivo": "cuenta.html",
   "tipo": "Aviso",
-  "texto": "Versión de prueba: usa datos inventados No escribas tu CURP ni cargues tu fotografía real: el «Menú de pruebas» llena la cuenta con datos de ejemplo. Lo que cargues se guarda sólo en este navegador y se borra solo cuando pasan 7 días sin usar la prueba.",
-  "cuando": "Siempre",
-  "seccion": "Quién eres · ¿Quién eres?",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
+  "texto": "¿Necesitas ayuda para crear tu cuenta? Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00. También puedes buscar tu duda en la página de ayuda.",
   "cuando": "Siempre",
   "seccion": "Quién eres · ¿Quién eres?",
   "origen": ""
@@ -360,7 +522,16 @@
   "pantalla": "Crea tu cuenta",
   "archivo": "cuenta.html",
   "tipo": "Ayuda",
-  "texto": "18 caracteres. Si no la tienes a la mano, consúltala en gob.mx.",
+  "texto": "18 caracteres. Consúltala en gob.mx.",
+  "cuando": "Siempre",
+  "seccion": "Quién eres · ¿Quién eres?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu cuenta",
+  "archivo": "cuenta.html",
+  "tipo": "Ayuda",
+  "texto": "Tu fecha de nacimiento y tu sexo se toman de tu CURP.",
   "cuando": "Siempre",
   "seccion": "Quién eres · ¿Quién eres?",
   "origen": ""
@@ -370,15 +541,6 @@
   "archivo": "cuenta.html",
   "tipo": "Pregunta",
   "texto": "Fecha de nacimiento",
-  "cuando": "Siempre",
-  "seccion": "Quién eres · ¿Quién eres?",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Ayuda",
-  "texto": "Se toma de tu CURP.",
   "cuando": "Siempre",
   "seccion": "Quién eres · ¿Quién eres?",
   "origen": ""
@@ -397,15 +559,6 @@
   "archivo": "cuenta.html",
   "tipo": "Botón o enlace",
   "texto": "Siguiente",
-  "cuando": "Siempre",
-  "seccion": "Quién eres · ¿Quién eres?",
-  "origen": ""
- },
- {
-  "pantalla": "Crea tu cuenta",
-  "archivo": "cuenta.html",
-  "tipo": "Aviso",
-  "texto": "¿Necesitas ayuda para crear tu cuenta? Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.",
   "cuando": "Siempre",
   "seccion": "Quién eres · ¿Quién eres?",
   "origen": ""
@@ -504,7 +657,7 @@
   "pantalla": "Crea tu cuenta",
   "archivo": "cuenta.html",
   "tipo": "Ayuda",
-  "texto": "De frente, con el rostro descubierto (sin lentes oscuros, gorra ni cubrebocas), fondo claro y buena luz. Con ella te reconocen en la cita, en el curso y el día del examen. No es la de tu credencial: esa te la toman cuando la recoges.",
+  "texto": "De frente, sin lentes oscuros, gorra ni cubrebocas, con fondo claro y buena luz. Con ella te reconoceremos en la cita, el curso y el examen.",
   "cuando": "Siempre",
   "seccion": "Tu fotografía",
   "origen": ""
@@ -576,7 +729,7 @@
   "pantalla": "Crea tu cuenta",
   "archivo": "cuenta.html",
   "tipo": "Ayuda",
-  "texto": "Al menos 12 caracteres. Una frase que recuerdes es más segura que una palabra con símbolos.",
+  "texto": "Al menos 12 caracteres. Puedes usar letras, números, espacios y signos.",
   "cuando": "Siempre",
   "seccion": "Tu contraseña",
   "origen": ""
@@ -773,91 +926,136 @@
  {
   "pantalla": "Entrar",
   "archivo": "entrar.html",
-  "tipo": "Botón o enlace",
-  "texto": "Inicio",
-  "cuando": "Siempre",
-  "seccion": "",
-  "origen": ""
- },
- {
-  "pantalla": "Entrar",
-  "archivo": "entrar.html",
   "tipo": "Título",
-  "texto": "Entra a tu cuenta",
+  "texto": "El sistema necesita JavaScript",
   "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
-  "origen": ""
- },
- {
-  "pantalla": "Entrar",
-  "archivo": "entrar.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
-  "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
-  "origen": ""
- },
- {
-  "pantalla": "Entrar",
-  "archivo": "entrar.html",
-  "tipo": "Pregunta",
-  "texto": "CURP",
-  "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
-  "origen": ""
- },
- {
-  "pantalla": "Entrar",
-  "archivo": "entrar.html",
-  "tipo": "Pregunta",
-  "texto": "Contraseña",
-  "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
-  "origen": ""
- },
- {
-  "pantalla": "Entrar",
-  "archivo": "entrar.html",
-  "tipo": "Botón o enlace",
-  "texto": "Entrar",
-  "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
   "pantalla": "Entrar",
   "archivo": "entrar.html",
   "tipo": "Texto",
-  "texto": "¿No tienes cuenta? Créala aquí.",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
   "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
-  "origen": ""
- },
- {
-  "pantalla": "Entrar",
-  "archivo": "entrar.html",
-  "tipo": "Texto",
-  "texto": "¿Olvidaste tu contraseña? En el sistema definitivo recibirás en tu correo un enlace de un solo uso para crear otra. En esta versión de prueba no se envían correos.",
-  "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
   "pantalla": "Entrar",
   "archivo": "entrar.html",
   "tipo": "Aviso",
-  "texto": "¿Necesitas ayuda para entrar? Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
   "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
   "pantalla": "Entrar",
   "archivo": "entrar.html",
   "tipo": "Texto",
-  "texto": "Versión de prueba: todas las personas de ejemplo tienen la contraseña . Para escoger una, abre el «Menú de pruebas».",
+  "texto": "La página no terminó de cargar. Recárgala o usa otro navegador.",
   "cuando": "Siempre",
-  "seccion": "Entra a tu cuenta",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Contraseña olvidada",
+  "archivo": "entrar.html#olvide",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Contraseña olvidada",
+  "archivo": "entrar.html#olvide",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Contraseña olvidada",
+  "archivo": "entrar.html#olvide",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Contraseña olvidada",
+  "archivo": "entrar.html#olvide",
+  "tipo": "Texto",
+  "texto": "La página no terminó de cargar. Recárgala o usa otro navegador.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu contraseña con el código",
+  "archivo": "entrar.html#codigo",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu contraseña con el código",
+  "archivo": "entrar.html#codigo",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu contraseña con el código",
+  "archivo": "entrar.html#codigo",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Crea tu contraseña con el código",
+  "archivo": "entrar.html#codigo",
+  "tipo": "Texto",
+  "texto": "La página no terminó de cargar. Recárgala o usa otro navegador.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -866,7 +1064,7 @@
   "tipo": "Botón o enlace",
   "texto": "Mis trámites",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -883,6 +1081,15 @@
   "archivo": "datos.html",
   "tipo": "Texto",
   "texto": "Cargando tus datos…",
+  "cuando": "Siempre",
+  "seccion": "Mi perfil",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Ayuda",
+  "texto": "Como estás renovando, puedes cambiarla si ya no se parece a ti. La confirmaremos en tu cita de cotejo documental.",
   "cuando": "Siempre",
   "seccion": "Mi perfil",
   "origen": ""
@@ -909,7 +1116,7 @@
   "pantalla": "Mi perfil",
   "archivo": "datos.html",
   "tipo": "Ayuda",
-  "texto": "De frente y con el rostro descubierto (sin lentes oscuros, gorra ni cubrebocas), fondo claro y buena luz. Tiene que verse clara: el día del examen, quien lo aplica la usa para confirmar que eres tú y tomarte asistencia.",
+  "texto": "De frente, sin lentes oscuros, gorra ni cubrebocas, con fondo claro y buena luz. Con ella te reconoceremos el día del examen.",
   "cuando": "Siempre",
   "seccion": "Mi perfil",
   "origen": ""
@@ -962,8 +1169,35 @@
  {
   "pantalla": "Mi perfil",
   "archivo": "datos.html",
-  "tipo": "Ayuda",
-  "texto": "Van ligados a tu CURP. Si alguno está mal, dilo en tu cita de cotejo: ahí la Secretaría revisa tu identificación oficial y puede corregirlo. Informes en la Secretaría: de lunes a viernes, de 9:00 a 15:00. Pendiente (P132): teléfono y correo para aclaraciones antes de la cita.",
+  "tipo": "Texto",
+  "texto": "¿Algún dato está mal? No lo puedes cambiar tú: lo corrige la Secretaría con tu identificación oficial.",
+  "cuando": "Siempre",
+  "seccion": "Datos de identidad",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Texto",
+  "texto": "En tu cita de cotejo documental: díselo a quien te atienda; lo corrige ahí mismo.",
+  "cuando": "Siempre",
+  "seccion": "Datos de identidad",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Texto",
+  "texto": "Antes de tu cita: acude al Vivero Nezahualcóyotl, de lunes a viernes, de 9:00 a 15:00. Pendiente (P132): teléfono y correo para aclaraciones antes de la cita.",
+  "cuando": "Siempre",
+  "seccion": "Datos de identidad",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mi perfil",
+  "archivo": "datos.html",
+  "tipo": "Texto",
+  "texto": "Te avisaremos por correo cuando quede corregido.",
   "cuando": "Siempre",
   "seccion": "Datos de identidad",
   "origen": ""
@@ -982,15 +1216,6 @@
   "archivo": "datos.html",
   "tipo": "Botón o enlace",
   "texto": "Editar",
-  "cuando": "Siempre",
-  "seccion": "Contacto",
-  "origen": ""
- },
- {
-  "pantalla": "Mi perfil",
-  "archivo": "datos.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
   "cuando": "Siempre",
   "seccion": "Contacto",
   "origen": ""
@@ -1052,10 +1277,37 @@
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
   "tipo": "Botón o enlace",
   "texto": "Mis trámites",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -1133,24 +1385,6 @@
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
-  "tipo": "Introducción",
-  "texto": "Elige la acreditación. Si es tu primera vez o una renovación lo sabe el sistema por tu historial; te lo indica al elegir.",
-  "cuando": "Siempre",
-  "seccion": "Trámite · ¿Qué acreditación solicitas?",
-  "origen": ""
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
-  "cuando": "Siempre",
-  "seccion": "Trámite · ¿Qué acreditación solicitas?",
-  "origen": ""
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "Acreditación que solicitas",
   "cuando": "Siempre",
@@ -1178,19 +1412,19 @@
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
-  "tipo": "Pregunta",
-  "texto": "Acreditación que renuevas",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
+  "tipo": "Botón o enlace",
+  "texto": "Continuar",
+  "cuando": "Siempre",
   "seccion": "Trámite · ¿Qué acreditación solicitas?",
   "origen": ""
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
-  "tipo": "Ayuda",
-  "texto": "Es la más reciente de este tipo. Si no es la tuya, avisa a la Secretaría.",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Trámite · ¿Qué acreditación solicitas?",
+  "tipo": "Título",
+  "texto": "Tu trabajo y tus estudios",
+  "cuando": "Siempre",
+  "seccion": "Tu perfil · Tu trabajo y tus estudios",
   "origen": ""
  },
  {
@@ -1198,8 +1432,8 @@
   "archivo": "solicitud.html",
   "tipo": "Subtítulo",
   "texto": "Tu trabajo",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1207,8 +1441,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿Trabajas para alguna empresa, institución o dependencia?",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1216,8 +1450,8 @@
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
   "texto": "Responde según tu trabajo de hoy. Cuenta también si trabajas para un particular. Si trabajas por tu cuenta, sin depender de nadie, elige «No, soy independiente».",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1225,8 +1459,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Sí",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1234,8 +1468,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "No, soy independiente",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1243,8 +1477,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿De qué tipo es?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1252,8 +1486,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Empresa, consultoría o particular — Persona moral o física: empresas, consultoras o trabajo para un particular.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1261,8 +1495,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dependencia del Gobierno de la Ciudad de México",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1270,8 +1504,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Alcaldía",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1279,8 +1513,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dependencia del Gobierno Federal — Por ejemplo, la CFE.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1288,8 +1522,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Institución educativa — Por ejemplo, la UNAM o Chapingo.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1297,8 +1531,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "Nombre de la empresa, consultoría o persona física",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1306,8 +1540,8 @@
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
   "texto": "El nombre o la razón social, tal como aparece en su constancia de situación fiscal. Escribe las primeras letras: si ya está registrada, elígela de la lista; si no, escríbela completa.",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Empresa, consultoría o particular»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1315,8 +1549,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿A qué dependencia del Gobierno de la Ciudad de México perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1324,8 +1558,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Secretaría de Obras y Servicios (SOBSE)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1333,8 +1567,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Secretaría del Medio Ambiente (SEDEMA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1342,8 +1576,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Procuraduría Ambiental y del Ordenamiento Territorial (PAOT)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1351,8 +1585,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Otra",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México» | Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal» | Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1360,8 +1594,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "Nombre de la dependencia",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Otra» | Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»; Si «¿A qué dependencia del Gobierno Federal perteneces?» es «Otra»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Otra» | Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»; Si «¿A qué dependencia del Gobierno Federal perteneces?» es «Otra»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1369,8 +1603,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿A qué Dirección General de la SEDEMA perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1378,8 +1612,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dirección General del Sistema de Áreas Naturales Protegidas y Áreas de Valor Ambiental (DGSANPAVA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1387,8 +1621,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dirección General de la Comisión de Recursos Naturales y Desarrollo Rural (DGCORENADR)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1396,8 +1630,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dirección General de Evaluación de Impacto y Regulación Ambiental (DGEIRA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1405,8 +1639,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dirección General de Vigilancia Ambiental (DGIVA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1414,17 +1648,17 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Dirección General de Coordinación de Políticas y Cultura Ambiental (DGCPCA)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Opción",
-  "texto": "Dirección General de Zoológicos y Conservación de la Fauna Silvestre (DGZCFS)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
-  "seccion": "Trámite · Tu trabajo",
+  "texto": "Dirección General de los Centros de Conservación de Vida Silvestre",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno de la Ciudad de México»; Si «¿A qué dependencia del Gobierno de la Ciudad de México perteneces?» es «Secretaría del Medio Ambiente (SEDEMA)»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1432,8 +1666,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿En qué alcaldía trabajas?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1441,16 +1675,16 @@
   "archivo": "solicitud.html",
   "tipo": "Indicación de lista",
   "texto": "Elige la alcaldía",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo"
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Álvaro Obregón",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1458,8 +1692,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Azcapotzalco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1467,8 +1701,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Benito Juárez",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1476,8 +1710,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Coyoacán",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1485,8 +1719,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Cuajimalpa de Morelos",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1494,8 +1728,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Cuauhtémoc",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1503,8 +1737,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Gustavo A. Madero",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1512,8 +1746,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Iztacalco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1521,8 +1755,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Iztapalapa",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1530,8 +1764,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "La Magdalena Contreras",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1539,8 +1773,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Miguel Hidalgo",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1548,8 +1782,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Milpa Alta",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1557,8 +1791,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Tláhuac",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1566,8 +1800,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Tlalpan",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1575,8 +1809,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Venustiano Carranza",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1584,8 +1818,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Xochimilco",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Alcaldía»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1593,8 +1827,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿A qué dependencia del Gobierno Federal perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1602,8 +1836,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Comisión Federal de Electricidad (CFE)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Dependencia del Gobierno Federal»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1611,8 +1845,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿A qué institución educativa perteneces?",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1620,8 +1854,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Universidad Nacional Autónoma de México (UNAM)",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1629,8 +1863,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Universidad Autónoma Chapingo",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1638,8 +1872,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "Nombre de la institución",
-  "cuando": "Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»; Si «¿A qué institución educativa perteneces?» es «Otra»",
-  "seccion": "Trámite · Tu trabajo",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Trabajas para alguna empresa, institución o dependencia?» es «Sí»; Si «¿De qué tipo es?» es «Institución educativa»; Si «¿A qué institución educativa perteneces?» es «Otra»",
+  "seccion": "Tu perfil · Tu trabajo",
   "origen": ""
  },
  {
@@ -1647,8 +1881,8 @@
   "archivo": "solicitud.html",
   "tipo": "Subtítulo",
   "texto": "Tus estudios",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1656,8 +1890,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿Cuál es tu último nivel o grado de estudios?",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1665,8 +1899,8 @@
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
   "texto": "El más alto que cursas o cursaste.",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1674,16 +1908,16 @@
   "archivo": "solicitud.html",
   "tipo": "Indicación de lista",
   "texto": "Elige tu nivel de estudios",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios"
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Ninguno",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1691,8 +1925,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Preescolar",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1700,8 +1934,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Primaria",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1709,8 +1943,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Secundaria",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1718,8 +1952,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Preparatoria o bachillerato",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1727,8 +1961,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Carrera técnica",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1736,8 +1970,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Licenciatura o ingeniería",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1745,8 +1979,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Maestría",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1754,8 +1988,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción de lista",
   "texto": "Doctorado",
-  "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1763,8 +1997,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿Qué carrera técnica estudiaste?",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Carrera técnica»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Carrera técnica»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1772,17 +2006,17 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿Qué carrera estudiaste?",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "Al escribir aparecen las ya registradas. Si la tuya no aparece, escríbela completa, como viene en tu título o cédula: la Secretaría la revisa. Escribe la de tu posgrado (por ejemplo, Ciencias Forestales): cuenta aunque tu licenciatura sea de otra área.",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»",
-  "seccion": "Trámite · Tus estudios",
+  "texto": "Elígela de la lista o, si no aparece, escríbela como viene en tu título o cédula: la Secretaría la revisa. Escribe la de tu posgrado (por ejemplo, Ciencias Forestales): cuenta aunque tu licenciatura sea de otra área.",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1790,8 +2024,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "¿En qué situación está tu licenciatura?",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1799,8 +2033,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "En curso — Todavía la estudias.",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1808,8 +2042,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Trunca — La dejaste sin terminar.",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1817,8 +2051,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Concluida — Terminaste los créditos; tienes carta de pasante o constancia del 100 %.",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1826,8 +2060,8 @@
   "archivo": "solicitud.html",
   "tipo": "Opción",
   "texto": "Titulada — Tienes título o cédula profesional.",
-  "cuando": "Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
-  "seccion": "Trámite · Tus estudios",
+  "cuando": "Si «Acreditación que solicitas» es «Poda y derribo» o «Dictaminador técnico»; Si «¿Cuál es tu último nivel o grado de estudios?» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»; Si «pedir_situacion» es «si»",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1836,7 +2070,7 @@
   "tipo": "Aviso",
   "texto": "Con estos estudios podrías no cumplir el perfil que piden los lineamientos para dictaminar: licenciatura titulada o carta de pasante en Biología, Ingeniería Forestal, Ingeniería Agrónoma o una carrera afín, posgrado en un área afín, o carrera técnica. Puedes enviar tu solicitud: la Secretaría la revisará con tus documentos.",
   "cuando": "Si «Acreditación que solicitas» es «Dictaminador técnico»; Si «Trámite» es «dictaminador técnico, solicitud nueva»; Dictaminador cuyo perfil podría no cumplir los lineamientos",
-  "seccion": "Trámite · Tus estudios",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1845,7 +2079,7 @@
   "tipo": "Pregunta",
   "texto": "Experiencia en manejo de arbolado",
   "cuando": "Si «Acreditación que solicitas» es «Dictaminador técnico»; Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Trámite · Tus estudios",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1854,7 +2088,16 @@
   "tipo": "Ayuda",
   "texto": "Experiencia laboral comprobable: dos años con licenciatura en Biología, Ingeniería Forestal, Ingeniería Agrónoma o una carrera afín; cinco con carta de pasante, carrera técnica o disciplina afín. Puedes usar medios años; por ejemplo, 2.5. Los comprobantes que cargues en el siguiente paso deben respaldarlos.",
   "cuando": "Si «Acreditación que solicitas» es «Dictaminador técnico»; Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Trámite · Tus estudios",
+  "seccion": "Tu perfil · Tus estudios",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Botón o enlace",
+  "texto": "Atrás",
+  "cuando": "Siempre",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1863,7 +2106,7 @@
   "tipo": "Botón o enlace",
   "texto": "Continuar",
   "cuando": "Siempre",
-  "seccion": "Trámite · Tus estudios",
+  "seccion": "Tu perfil · Tus estudios",
   "origen": ""
  },
  {
@@ -1879,7 +2122,7 @@
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Introducción",
-  "texto": "Un archivo por documento, sólo en PDF, de hasta 5 MB. Si tienes una foto del documento, conviértela a PDF; por ejemplo, con la función de escanear de tu teléfono. Que se lea completo: la Secretaría lo revisa antes de darte cita. En la cita llevas los mismos documentos, impresos.",
+  "texto": "Solo se aceptan archivos PDF de hasta 5 MB, un archivo por documento.",
   "cuando": "Siempre",
   "seccion": "Documentos · Carga tus documentos",
   "origen": ""
@@ -1888,16 +2131,7 @@
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Aviso",
-  "texto": "Versión de prueba: usa datos inventados No cargues tus documentos reales: usa archivos de ejemplo. Nada se envía; los archivos sirven para verlos en la revisión del personal. Lo que cargues se guarda sólo en este navegador y se borra solo cuando pasan 7 días sin usar la prueba.",
-  "cuando": "Siempre",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": ""
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Aviso",
-  "texto": "Esta vez carga todos tus documentos Tu acreditación viene del registro anterior de la Secretaría, que no guardó tus documentos. En esta primera renovación cárgalos todos, como en una solicitud nueva; en las siguientes sólo cargas los que cambien.",
+  "texto": "Esta vez carga todos tus documentos Tu acreditación viene del registro anterior de la Secretaría, que no guardó tus documentos. En esta primera renovación cárgalos todos, como en una solicitud nueva; en las siguientes solo cargas los que cambien.",
   "cuando": "Siempre",
   "seccion": "Documentos · Carga tus documentos",
   "origen": ""
@@ -1914,28 +2148,64 @@
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
+  "tipo": "Subtítulo",
+  "texto": "Facturación",
   "cuando": "Siempre",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Facturación",
   "origen": ""
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
-  "texto": "Identificación oficial",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "texto": "¿A nombre de quién sale tu factura?",
+  "cuando": "Siempre",
+  "seccion": "Documentos · Facturación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "A mi nombre — Carga tu constancia de situación fiscal.",
+  "cuando": "Siempre",
+  "seccion": "Documentos · Facturación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Opción",
+  "texto": "A público en general — No necesitas constancia.",
+  "cuando": "Siempre",
+  "seccion": "Documentos · Facturación",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Subtítulo",
+  "texto": "Tus documentos",
+  "cuando": "Siempre",
+  "seccion": "Documentos · Tus documentos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Pregunta",
+  "texto": "Identificación oficial (si aplica)",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional.",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "texto": "Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. La primera vez se pide; después, solo si cambió o ya no está vigente.",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -1943,44 +2213,26 @@
   "archivo": "solicitud.html",
   "tipo": "Botón o enlace",
   "texto": "Elegir archivo",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «poda y derribo, renovación» o «poda y derribo, renovación» o «poda y derribo, renovación» o «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «poda y derribo, solicitud nueva»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «poda y derribo, renovación» o «poda y derribo, renovación» o «poda y derribo, renovación»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación» o «dictaminador técnico, renovación»",
+  "seccion": "Documentos · Tus documentos",
   "origen": ""
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
-  "texto": "Clave Única de Registro de Población (CURP)",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "texto": "Comprobante de domicilio (si aplica)",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "En formato actualizado. Consulta y descarga tu CURP en gob.mx.",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": "Catálogo de requisitos (base)"
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Pregunta",
-  "texto": "Comprobante de domicilio",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": "Catálogo de requisitos (base)"
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Ayuda",
-  "texto": "De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses.",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "texto": "De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. La primera vez se pide; después, solo si cambiaste de domicilio.",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -1988,8 +2240,8 @@
   "archivo": "solicitud.html",
   "tipo": "Pregunta",
   "texto": "Constancia de situación fiscal",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «poda y derribo, renovación»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, solicitud nueva»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, renovación»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -1997,62 +2249,26 @@
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
   "texto": "Tuya, como persona solicitante, emitida en el mes en curso. De ella se toman tu nombre, tu régimen y tu domicilio fiscal para la factura del pago. Cómo generar tu constancia de situación fiscal en el SAT.",
-  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva» o «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": "Catálogo de requisitos (base)"
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Pregunta",
-  "texto": "Identificación oficial (si aplica)",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "cuando": "Si «Trámite» es «poda y derribo, solicitud nueva»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «poda y derribo, renovación»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, solicitud nueva»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre» o «dictaminador técnico, renovación»; Si «¿A nombre de quién sale tu factura?» es «A mi nombre»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. Sólo si cambió o ya no está vigente.",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": "Catálogo de requisitos (base)"
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Pregunta",
-  "texto": "Clave Única de Registro de Población (CURP) (si aplica)",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "texto": "Vigente y con fotografía: credencial para votar, pasaporte, cartilla militar o cédula profesional. Solo si cambió o ya no está vigente.",
+  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "En formato actualizado. Sólo si cambió o ya no está vigente. Consulta y descarga tu CURP en gob.mx.",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": "Catálogo de requisitos (base)"
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Pregunta",
-  "texto": "Comprobante de domicilio (si aplica)",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
-  "origen": "Catálogo de requisitos (base)"
- },
- {
-  "pantalla": "Solicitud",
-  "archivo": "solicitud.html",
-  "tipo": "Ayuda",
-  "texto": "De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Sólo si cambió o ya no está vigente.",
-  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "texto": "De luz, agua, telefonía o internet, con antigüedad no mayor a tres meses. Solo si cambiaste de domicilio.",
+  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, solicitud nueva» o «dictaminador técnico, renovación»",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2061,7 +2277,7 @@
   "tipo": "Pregunta",
   "texto": "Comprobante de estudios",
   "cuando": "Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2070,7 +2286,7 @@
   "tipo": "Ayuda",
   "texto": "Según la situación de tus estudios: título o cédula profesional (titulado); carta de pasante o constancia de 100 % de créditos (concluido); certificado o título de carrera técnica. Si son varios documentos, escanéalos todos en un solo PDF.",
   "cuando": "Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2079,7 +2295,7 @@
   "tipo": "Pregunta",
   "texto": "Currículum vitae",
   "cuando": "Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2088,7 +2304,7 @@
   "tipo": "Ayuda",
   "texto": "Actualizado, que demuestre la experiencia en manejo de arbolado de acuerdo con el perfil académico.",
   "cuando": "Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2097,7 +2313,7 @@
   "tipo": "Pregunta",
   "texto": "Comprobantes de experiencia",
   "cuando": "Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2106,7 +2322,7 @@
   "tipo": "Ayuda",
   "texto": "Constancias laborales, contratos, informes técnicos, actas, registros o constancias de capacitación que acrediten la experiencia en manejo de arbolado urbano. Escanea todos tus comprobantes en un solo PDF. Dos años con licenciatura titulada en Biología, Ingeniería Forestal, Ingeniería Agrónoma o carrera afín; cinco con carta de pasante, carrera técnica o disciplina afín.",
   "cuando": "Si «Trámite» es «dictaminador técnico, solicitud nueva»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2115,16 +2331,16 @@
   "tipo": "Pregunta",
   "texto": "Comprobante de estudios (si aplica)",
   "cuando": "Si «Trámite» es «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "Según la situación de tus estudios: título o cédula profesional (titulado); carta de pasante o constancia de 100 % de créditos (concluido); certificado o título de carrera técnica. Si son varios documentos, escanéalos todos en un solo PDF. Sólo si actualizaste tus estudios.",
+  "texto": "Según la situación de tus estudios: título o cédula profesional (titulado); carta de pasante o constancia de 100 % de créditos (concluido); certificado o título de carrera técnica. Si son varios documentos, escanéalos todos en un solo PDF. Solo si actualizaste tus estudios.",
   "cuando": "Si «Trámite» es «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2133,16 +2349,16 @@
   "tipo": "Pregunta",
   "texto": "Currículum vitae (si aplica)",
   "cuando": "Si «Trámite» es «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "Actualizado, que demuestre la experiencia en manejo de arbolado de acuerdo con el perfil académico. Sólo si actualizaste tu experiencia.",
+  "texto": "Actualizado, que demuestre la experiencia en manejo de arbolado de acuerdo con el perfil académico. Solo si actualizaste tu experiencia.",
   "cuando": "Si «Trámite» es «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2151,16 +2367,16 @@
   "tipo": "Pregunta",
   "texto": "Comprobantes de experiencia (si aplica)",
   "cuando": "Si «Trámite» es «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Ayuda",
-  "texto": "Constancias laborales, contratos, informes técnicos, actas, registros o constancias de capacitación que acrediten la experiencia en manejo de arbolado urbano. Escanea todos tus comprobantes en un solo PDF. Sólo si actualizaste tu experiencia.",
+  "texto": "Constancias laborales, contratos, informes técnicos, actas, registros o constancias de capacitación que acrediten la experiencia en manejo de arbolado urbano. Escanea todos tus comprobantes en un solo PDF. Solo si actualizaste tu experiencia.",
   "cuando": "Si «Trámite» es «dictaminador técnico, renovación»",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": "Catálogo de requisitos (base)"
  },
  {
@@ -2169,7 +2385,7 @@
   "tipo": "Botón o enlace",
   "texto": "Atrás",
   "cuando": "Siempre",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": ""
  },
  {
@@ -2178,16 +2394,16 @@
   "tipo": "Botón o enlace",
   "texto": "Continuar",
   "cuando": "Siempre",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": ""
  },
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Aviso",
-  "texto": "¿Necesitas ayuda con tus documentos? Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.",
+  "texto": "¿Necesitas ayuda con tus documentos? Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00. También puedes buscar tu duda en la página de ayuda.",
   "cuando": "Siempre",
-  "seccion": "Documentos · Carga tus documentos",
+  "seccion": "Documentos · Tus documentos",
   "origen": ""
  },
  {
@@ -2203,7 +2419,7 @@
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Introducción",
-  "texto": "Abre cada bloque para ver lo que capturaste. «Editar» te lleva al campo. Después de enviar ya no puedes cambiar tus documentos, salvo que la Secretaría te pida corregir alguno.",
+  "texto": "Después de enviar ya no podrás cambiar tus documentos. Si alguno tiene un error, la Secretaría te avisará para que lo corrijas.",
   "cuando": "Siempre",
   "seccion": "Revisión · Revisa antes de enviar",
   "origen": ""
@@ -2211,8 +2427,17 @@
  {
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
+  "tipo": "Ayuda",
+  "texto": "¿Tu fotografía ya no se parece a ti? Puedes cambiarla en Mi perfil hasta tu cita de cotejo documental, donde la confirmaremos.",
+  "cuando": "Si «Trámite» es «poda y derribo, renovación» o «dictaminador técnico, renovación»",
+  "seccion": "Revisión · Revisa antes de enviar",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
   "tipo": "Texto",
-  "texto": "La Secretaría usa tus datos y documentos sólo para tu trámite de acreditación y para el padrón de personas acreditadas.",
+  "texto": "La Secretaría usa tus datos y documentos solo para tu trámite de acreditación y para el padrón de personas acreditadas.",
   "cuando": "Siempre",
   "seccion": "Revisión · Revisa antes de enviar",
   "origen": ""
@@ -2329,7 +2554,7 @@
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Texto",
-  "texto": "La Secretaría revisa tus documentos. Pendiente (P02): plazo de la revisión.",
+  "texto": "La Secretaría revisa tus documentos en un plazo de hasta 10 días hábiles.",
   "cuando": "Al enviar con éxito (acuse)",
   "seccion": "Recibimos tu solicitud",
   "origen": ""
@@ -2347,7 +2572,7 @@
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Texto",
-  "texto": "Si todo está completo, te asigna una cita de cotejo: llevas tus documentos impresos y tu comprobante de pago.",
+  "texto": "Si todo está completo, te asigna una cita de cotejo documental y te da los datos para pagar. A la cita llevas tu identificación oficial, los originales de tus documentos, sin copias, y tu comprobante de pago.",
   "cuando": "Al enviar con éxito (acuse)",
   "seccion": "Recibimos tu solicitud",
   "origen": ""
@@ -2357,6 +2582,15 @@
   "archivo": "solicitud.html",
   "tipo": "Texto",
   "texto": "Después de la cita, la Secretaría te asigna un grupo del curso y te avisa las fechas.",
+  "cuando": "Al enviar con éxito (acuse)",
+  "seccion": "Recibimos tu solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Solicitud",
+  "archivo": "solicitud.html",
+  "tipo": "Botón o enlace",
+  "texto": "Descargar el acuse",
   "cuando": "Al enviar con éxito (acuse)",
   "seccion": "Recibimos tu solicitud",
   "origen": ""
@@ -2392,7 +2626,7 @@
   "pantalla": "Solicitud",
   "archivo": "solicitud.html",
   "tipo": "Texto",
-  "texto": "La verificación pública de acreditaciones muestra sólo tu nombre, el tipo y número de acreditación y su vigencia.",
+  "texto": "La verificación pública de acreditaciones muestra solo tu nombre, el tipo y número de acreditación y su vigencia.",
   "cuando": "Al abrir la ventana «Aviso de privacidad simplificado»",
   "seccion": "Aviso de privacidad simplificado",
   "origen": ""
@@ -2419,7 +2653,43 @@
   "pantalla": "Mis trámites",
   "archivo": "tramites.html",
   "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Título",
   "texto": "Mis trámites",
+  "cuando": "Siempre",
+  "seccion": "Mis trámites",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda con tu trámite? Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00. También puedes buscar tu duda en la página de ayuda.",
   "cuando": "Siempre",
   "seccion": "Mis trámites",
   "origen": ""
@@ -2455,15 +2725,6 @@
   "pantalla": "Mis trámites",
   "archivo": "tramites.html",
   "tipo": "Subtítulo",
-  "texto": "Dónde es",
-  "cuando": "Siempre",
-  "seccion": "Dónde es",
-  "origen": ""
- },
- {
-  "pantalla": "Mis trámites",
-  "archivo": "tramites.html",
-  "tipo": "Subtítulo",
   "texto": "Mis acreditaciones",
   "cuando": "Siempre",
   "seccion": "Mis acreditaciones",
@@ -2481,10 +2742,136 @@
  {
   "pantalla": "Mis trámites",
   "archivo": "tramites.html",
-  "tipo": "Aviso",
-  "texto": "¿Necesitas ayuda con tu trámite? Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.",
+  "tipo": "Título",
+  "texto": "¿Cancelar tu solicitud?",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Texto",
+  "texto": "Qué pasará:",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Texto",
+  "texto": "No se puede deshacer.",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Pregunta",
+  "texto": "¿Por qué la cancelas?",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Opción",
+  "texto": "Ya no la necesito",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Opción",
+  "texto": "Me equivoqué de curso — Después puedes iniciar la del curso correcto.",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Opción",
+  "texto": "Otro motivo",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Pregunta",
+  "texto": "Cuéntanos el motivo",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»; Si «¿Por qué la cancelas?» es «Otro motivo»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Pregunta",
+  "texto": "Para confirmar, escribe CANCELAR",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Ayuda",
+  "texto": "El botón se activa cuando la palabra coincide.",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Botón o enlace",
+  "texto": "No, conservarla",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Mis trámites",
+  "archivo": "tramites.html",
+  "tipo": "Botón o enlace",
+  "texto": "Sí, cancelar mi solicitud",
+  "cuando": "Al abrir la ventana «¿Cancelar tu solicitud?»",
+  "seccion": "¿Cancelar tu solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Verificar una acreditación",
+  "archivo": "verificar.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
   "cuando": "Siempre",
-  "seccion": "Solicitudes anteriores",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Verificar una acreditación",
+  "archivo": "verificar.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Verificar una acreditación",
+  "archivo": "verificar.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2493,7 +2880,7 @@
   "tipo": "Botón o enlace",
   "texto": "Inicio",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2509,7 +2896,7 @@
   "pantalla": "Verificar una acreditación",
   "archivo": "verificar.html",
   "tipo": "Introducción",
-  "texto": "Antes de contratar a alguien para podar, derribar o dictaminar árboles, confirma que su acreditación esté vigente.",
+  "texto": "Confirma que la acreditación de quien vas a contratar esté vigente.",
   "cuando": "Siempre",
   "seccion": "Verifica una acreditación",
   "origen": ""
@@ -2527,7 +2914,7 @@
   "pantalla": "Verificar una acreditación",
   "archivo": "verificar.html",
   "tipo": "Ayuda",
-  "texto": "Viene impreso en la acreditación. Por ejemplo: PD-2026-0001. Puedes escribirlo con o sin guiones.",
+  "texto": "Viene en la credencial. Ejemplo: PD-2026-0001, con o sin guiones.",
   "cuando": "Siempre",
   "seccion": "Verifica una acreditación",
   "origen": ""
@@ -2544,10 +2931,37 @@
  {
   "pantalla": "Cargar el documento correcto",
   "archivo": "corregir.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Cargar el documento correcto",
+  "archivo": "corregir.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Cargar el documento correcto",
+  "archivo": "corregir.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Cargar el documento correcto",
+  "archivo": "corregir.html",
   "tipo": "Botón o enlace",
   "texto": "Mis trámites",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2556,7 +2970,7 @@
   "tipo": "Introducción",
   "texto": "Cargando tu cita…",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2571,17 +2985,8 @@
  {
   "pantalla": "Cargar el documento correcto",
   "archivo": "corregir.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
-  "cuando": "Siempre",
-  "seccion": "Carga el documento correcto",
-  "origen": ""
- },
- {
-  "pantalla": "Cargar el documento correcto",
-  "archivo": "corregir.html",
   "tipo": "Ayuda",
-  "texto": "Sólo PDF, de hasta 5 MB. Debe ser el mismo documento que llevas a tu cita.",
+  "texto": "Solo PDF, de hasta 5 MB. Debe ser el mismo documento que llevas a tu cita.",
   "cuando": "Siempre",
   "seccion": "Carga el documento correcto",
   "origen": ""
@@ -2600,18 +3005,9 @@
   "archivo": "corregir.html",
   "tipo": "Botón o enlace",
   "texto": "Elegir archivo",
-  "cuando": "Si «cargar_identificacion_oficial» es «si» | Si «cargar_curp» es «si» | Si «cargar_comprobante_domicilio» es «si» | Si «cargar_constancia_situacion_fiscal» es «si» | Si «cargar_comprobante_estudios» es «si» | Si «cargar_curriculum_vitae» es «si» | Si «cargar_comprobantes_experiencia» es «si»",
+  "cuando": "Si «cargar_identificacion_oficial» es «si» | Si «cargar_comprobante_domicilio» es «si» | Si «cargar_constancia_situacion_fiscal» es «si» | Si «cargar_comprobante_estudios» es «si» | Si «cargar_curriculum_vitae» es «si» | Si «cargar_comprobantes_experiencia» es «si»",
   "seccion": "Carga el documento correcto",
   "origen": ""
- },
- {
-  "pantalla": "Cargar el documento correcto",
-  "archivo": "corregir.html",
-  "tipo": "Pregunta",
-  "texto": "Clave Única de Registro de Población (CURP)",
-  "cuando": "Si «cargar_curp» es «si»",
-  "seccion": "Carga el documento correcto",
-  "origen": "Catálogo de requisitos (base)"
  },
  {
   "pantalla": "Cargar el documento correcto",
@@ -2671,16 +3067,7 @@
   "pantalla": "Cargar el documento correcto",
   "archivo": "corregir.html",
   "tipo": "Aviso",
-  "texto": "¿Necesitas ayuda para corregir tu documento? Puedes pedirle a un familiar, a un amigo o al personal de la Secretaría que te ayude. También puedes ir al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00, y ahí te ayudamos.",
-  "cuando": "Siempre",
-  "seccion": "Carga el documento correcto",
-  "origen": ""
- },
- {
-  "pantalla": "Cargar el documento correcto",
-  "archivo": "corregir.html",
-  "tipo": "Texto",
-  "texto": "Versión de prueba: el archivo se guarda sólo en este navegador.",
+  "texto": "¿Necesitas ayuda para corregir tu documento? Pídele ayuda a un familiar o a un amigo, o al personal de la Secretaría en el Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco), de lunes a viernes, de 9:00 a 15:00. También puedes buscar tu duda en la página de ayuda.",
   "cuando": "Siempre",
   "seccion": "Carga el documento correcto",
   "origen": ""
@@ -2697,10 +3084,37 @@
  {
   "pantalla": "Material de estudio",
   "archivo": "material.html",
-  "tipo": "Botón o enlace",
-  "texto": "Inicio",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Botón o enlace",
+  "texto": "Mis trámites",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2716,34 +3130,7 @@
   "pantalla": "Material de estudio",
   "archivo": "material.html",
   "tipo": "Introducción",
-  "texto": "Los documentos de la Secretaría para preparar el examen de acreditación. No necesitas cuenta.",
-  "cuando": "Siempre",
-  "seccion": "Material de estudio",
-  "origen": ""
- },
- {
-  "pantalla": "Material de estudio",
-  "archivo": "material.html",
-  "tipo": "Aviso",
-  "texto": "El examen es a libro cerrado Estudia estos documentos antes del examen: durante el examen no se pueden consultar.",
-  "cuando": "Siempre",
-  "seccion": "Material de estudio",
-  "origen": ""
- },
- {
-  "pantalla": "Material de estudio",
-  "archivo": "material.html",
-  "tipo": "Opción",
-  "texto": "Poda y derribo",
-  "cuando": "Siempre",
-  "seccion": "Material de estudio",
-  "origen": ""
- },
- {
-  "pantalla": "Material de estudio",
-  "archivo": "material.html",
-  "tipo": "Opción",
-  "texto": "Dictaminador técnico",
+  "texto": "Cargando el material…",
   "cuando": "Siempre",
   "seccion": "Material de estudio",
   "origen": ""
@@ -2752,8 +3139,53 @@
   "pantalla": "Material de estudio",
   "archivo": "material.html",
   "tipo": "Texto",
+  "texto": "No tienes un examen por preparar. El material se abre cuando termina tu cotejo documental.",
+  "cuando": "Sin un trámite en espera de curso o con grupo",
+  "seccion": "Material de estudio",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Botón o enlace",
+  "texto": "Ir a «Mis trámites»",
+  "cuando": "Sin un trámite en espera de curso o con grupo",
+  "seccion": "Material de estudio",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Aviso",
+  "texto": "El examen es a libro cerrado Estudia antes de presentarlo.",
+  "cuando": "Con un trámite en espera de curso o con grupo",
+  "seccion": "Material de estudio",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Opción",
+  "texto": "Poda y derribo",
+  "cuando": "Con un trámite en espera de curso o con grupo",
+  "seccion": "Material de estudio",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Opción",
+  "texto": "Dictaminador técnico",
+  "cuando": "Con un trámite en espera de curso o con grupo",
+  "seccion": "Material de estudio",
+  "origen": ""
+ },
+ {
+  "pantalla": "Material de estudio",
+  "archivo": "material.html",
+  "tipo": "Texto",
   "texto": "Pendiente (P136): el temario del examen por tema. Los apartados de cada documento son una propuesta tomada de su índice.",
-  "cuando": "Siempre",
+  "cuando": "Con un trámite en espera de curso o con grupo",
   "seccion": "Material de estudio",
   "origen": ""
  },
@@ -2762,8 +3194,89 @@
   "archivo": "material.html",
   "tipo": "Ayuda",
   "texto": "Todavía no hay material publicado. Vuelve a consultar más adelante.",
-  "cuando": "Siempre",
+  "cuando": "Con un trámite en espera de curso o con grupo",
   "seccion": "Material de estudio",
+  "origen": ""
+ },
+ {
+  "pantalla": "Ayuda",
+  "archivo": "ayuda-tramite.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Ayuda",
+  "archivo": "ayuda-tramite.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Ayuda",
+  "archivo": "ayuda-tramite.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Ayuda",
+  "archivo": "ayuda-tramite.html",
+  "tipo": "Botón o enlace",
+  "texto": "Inicio",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Ayuda",
+  "archivo": "ayuda-tramite.html",
+  "tipo": "Título",
+  "texto": "Ayuda",
+  "cuando": "Siempre",
+  "seccion": "Ayuda",
+  "origen": ""
+ },
+ {
+  "pantalla": "Ayuda",
+  "archivo": "ayuda-tramite.html",
+  "tipo": "Texto",
+  "texto": "No se pudo cargar la ayuda. Actualiza la página e intenta de nuevo.",
+  "cuando": "Siempre",
+  "seccion": "Ayuda",
+  "origen": ""
+ },
+ {
+  "pantalla": "Reposición de tu credencial",
+  "archivo": "reposicion.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Reposición de tu credencial",
+  "archivo": "reposicion.html",
+  "tipo": "Texto",
+  "texto": "Actívalo en tu navegador y vuelve a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Reposición de tu credencial",
+  "archivo": "reposicion.html",
+  "tipo": "Aviso",
+  "texto": "¿Necesitas ayuda?Ve al Vivero Nezahualcóyotl (Canal de Chalco s/n, colonia Ciénega Grande, Alcaldía Xochimilco). De lunes a viernes, de 9:00 a 15:00.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2772,7 +3285,7 @@
   "tipo": "Botón o enlace",
   "texto": "Mis trámites",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2781,7 +3294,7 @@
   "tipo": "Introducción",
   "texto": "Cargando tu acreditación…",
   "cuando": "Siempre",
-  "seccion": "",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2797,16 +3310,7 @@
   "pantalla": "Reposición de tu credencial",
   "archivo": "reposicion.html",
   "tipo": "Introducción",
-  "texto": "Si perdiste tu credencial o te la robaron, carga el acta que levantaste. La Secretaría la revisa y te dice cuánto pagar y dónde recoger tu credencial nueva.",
-  "cuando": "Siempre",
-  "seccion": "Pide la reposición de tu credencial",
-  "origen": ""
- },
- {
-  "pantalla": "Reposición de tu credencial",
-  "archivo": "reposicion.html",
-  "tipo": "Nota",
-  "texto": "Las preguntas con * son obligatorias.",
+  "texto": "Dinos qué pasó. La Secretaría te indica cuánto pagar y dónde recoger la nueva.",
   "cuando": "Siempre",
   "seccion": "Pide la reposición de tu credencial",
   "origen": ""
@@ -2841,8 +3345,8 @@
  {
   "pantalla": "Reposición de tu credencial",
   "archivo": "reposicion.html",
-  "tipo": "Pregunta",
-  "texto": "Acta que levantaste por la pérdida o el robo",
+  "tipo": "Opción",
+  "texto": "Está deteriorada — Rota, borrosa o ya no se lee.",
   "cuando": "Siempre",
   "seccion": "Pide la reposición de tu credencial",
   "origen": ""
@@ -2850,9 +3354,27 @@
  {
   "pantalla": "Reposición de tu credencial",
   "archivo": "reposicion.html",
+  "tipo": "Aviso",
+  "texto": "No necesitas acta. Pagas la cuota y, al recoger la nueva en el Vivero, entregas la deteriorada.",
+  "cuando": "Si «¿Qué pasó con tu credencial?» es «Está deteriorada»",
+  "seccion": "Pide la reposición de tu credencial",
+  "origen": ""
+ },
+ {
+  "pantalla": "Reposición de tu credencial",
+  "archivo": "reposicion.html",
+  "tipo": "Pregunta",
+  "texto": "Acta que levantaste por la pérdida o el robo",
+  "cuando": "Si «¿Qué pasó con tu credencial?» es «La perdí» o «Me la robaron»",
+  "seccion": "Pide la reposición de tu credencial",
+  "origen": ""
+ },
+ {
+  "pantalla": "Reposición de tu credencial",
+  "archivo": "reposicion.html",
   "tipo": "Ayuda",
-  "texto": "En PDF o en foto (JPG o PNG), de hasta 5 MB. Que se lean completos tu nombre, la fecha y los datos de quien la levantó.",
-  "cuando": "Siempre",
+  "texto": "PDF, JPG o PNG, hasta 5 MB. Que se lean tu nombre, la fecha y quién la levantó.",
+  "cuando": "Si «¿Qué pasó con tu credencial?» es «La perdí» o «Me la robaron»",
   "seccion": "Pide la reposición de tu credencial",
   "origen": ""
  },
@@ -2861,7 +3383,7 @@
   "archivo": "reposicion.html",
   "tipo": "Botón o enlace",
   "texto": "Elegir archivo",
-  "cuando": "Siempre",
+  "cuando": "Si «¿Qué pasó con tu credencial?» es «La perdí» o «Me la robaron»",
   "seccion": "Pide la reposición de tu credencial",
   "origen": ""
  },
@@ -2877,19 +3399,37 @@
  {
   "pantalla": "Reposición de tu credencial",
   "archivo": "reposicion.html",
-  "tipo": "Texto",
-  "texto": "Versión de prueba: el acta se guarda sólo en este navegador.",
+  "tipo": "Botón o enlace",
+  "texto": "Ir a Mis trámites",
   "cuando": "Siempre",
   "seccion": "Pide la reposición de tu credencial",
   "origen": ""
  },
  {
-  "pantalla": "Reposición de tu credencial",
-  "archivo": "reposicion.html",
-  "tipo": "Botón o enlace",
-  "texto": "Ir a Mis trámites",
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
   "cuando": "Siempre",
-  "seccion": "Pide la reposición de tu credencial",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Texto",
+  "texto": "Actívelo en su navegador y vuelva a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Aviso",
+  "texto": "¿Sigue el problema?Escriba a soporte.sedema.cdmx@gmail.com.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
@@ -2914,7 +3454,7 @@
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Botón o enlace",
-  "texto": "Ver los grupos programados",
+  "texto": "Volver a Grupos",
   "cuando": "Siempre",
   "seccion": "Grupos",
   "origen": ""
@@ -2922,8 +3462,8 @@
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Armar un grupo",
+  "tipo": "Pregunta",
+  "texto": "Curso",
   "cuando": "Siempre",
   "seccion": "Grupos",
   "origen": ""
@@ -2931,8 +3471,8 @@
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Grupos programados",
+  "tipo": "Opción",
+  "texto": "Poda y derribo · nueva",
   "cuando": "Siempre",
   "seccion": "Grupos",
   "origen": ""
@@ -2940,8 +3480,26 @@
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Ya terminaron",
+  "tipo": "Opción",
+  "texto": "Poda y derribo · renovación",
+  "cuando": "Siempre",
+  "seccion": "Grupos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Opción",
+  "texto": "Dictaminador técnico · nueva",
+  "cuando": "Siempre",
+  "seccion": "Grupos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Opción",
+  "texto": "Dictaminador técnico · renovación",
   "cuando": "Siempre",
   "seccion": "Grupos",
   "origen": ""
@@ -2950,99 +3508,9 @@
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Subtítulo",
-  "texto": "Armar un grupo",
+  "texto": "Semana",
   "cuando": "Siempre",
-  "seccion": "Armar un grupo",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Subtítulo",
-  "texto": "¿Para qué curso?",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Introducción",
-  "texto": "Cada curso arma sus grupos por separado: nunca se mezclan.",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Opción",
-  "texto": "Poda y derribo · nueva — ",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Opción",
-  "texto": "Poda y derribo · renovación — ",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Opción",
-  "texto": "Dictaminador técnico · nueva — ",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Opción",
-  "texto": "Dictaminador técnico · renovación — ",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Siguiente",
-  "cuando": "Siempre",
-  "seccion": "El curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Subtítulo",
-  "texto": "¿Qué semana?",
-  "cuando": "Siempre",
-  "seccion": "La semana",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Texto",
-  "texto": "Semana elegida",
-  "cuando": "Siempre",
-  "seccion": "La semana",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Texto",
-  "texto": "Ninguna todavía",
-  "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3051,16 +3519,25 @@
   "tipo": "Pregunta",
   "texto": "Primer día del curso",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Ayuda",
-  "texto": "Se llena al elegir la semana en el calendario.",
+  "texto": "Elíjala en el calendario.",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Título desplegable",
+  "texto": "Ver otra semana en el calendario",
+  "cuando": "Siempre",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3069,7 +3546,7 @@
   "tipo": "Texto",
   "texto": "Semana libre: toque «Libre» para elegirla",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3078,7 +3555,7 @@
   "tipo": "Texto",
   "texto": "El grupo nuevo",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3087,7 +3564,7 @@
   "tipo": "Texto",
   "texto": "Grupo por confirmar",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3096,7 +3573,7 @@
   "tipo": "Texto",
   "texto": "Grupo confirmado",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3105,7 +3582,7 @@
   "tipo": "Texto",
   "texto": "Grupo en curso",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3114,7 +3591,7 @@
   "tipo": "Texto",
   "texto": "Grupo que ya terminó",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3123,7 +3600,7 @@
   "tipo": "Texto",
   "texto": "Grupo de otro curso: también cuenta para el máximo",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3132,7 +3609,7 @@
   "tipo": "Texto",
   "texto": "No disponible: ya pasó, faltan menos de 7 días o ya hay 2 grupos",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3141,7 +3618,7 @@
   "tipo": "Texto",
   "texto": "Sábado y domingo: no hay curso",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
@@ -3150,43 +3627,34 @@
   "tipo": "Texto",
   "texto": "Día inhábil [por confirmar con el calendario oficial de la Secretaría]",
   "cuando": "Siempre",
-  "seccion": "La semana",
+  "seccion": "Semana",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Atrás",
+  "tipo": "Pregunta",
+  "texto": "Motivo del cambio",
   "cuando": "Siempre",
-  "seccion": "La semana",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Siguiente",
-  "cuando": "Siempre",
-  "seccion": "La semana",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Subtítulo",
-  "texto": "¿Quiénes van?",
-  "cuando": "Siempre",
-  "seccion": "Quiénes van",
+  "seccion": "Semana",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Ayuda",
-  "texto": "Si hay más de 25, entran las que más esperan y las de una misma institución de gobierno van juntas; el resto sigue en espera para otra semana.",
+  "texto": "En una frase. Ejemplo: El lugar del examen está ocupado ese viernes.",
   "cuando": "Siempre",
-  "seccion": "Quiénes van",
+  "seccion": "Semana",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Subtítulo",
+  "texto": "Personas",
+  "cuando": "Siempre",
+  "seccion": "Personas",
   "origen": ""
  },
  {
@@ -3195,7 +3663,7 @@
   "tipo": "Pregunta",
   "texto": "¿De quiénes es el grupo?",
   "cuando": "Siempre",
-  "seccion": "Quiénes van",
+  "seccion": "Personas",
   "origen": ""
  },
  {
@@ -3204,340 +3672,1535 @@
   "tipo": "Opción",
   "texto": "Combinado — Recibe personas de cualquier organización e independientes.",
   "cuando": "Siempre",
-  "seccion": "Quiénes van",
+  "seccion": "Personas",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Opción",
-  "texto": "Sólo de una institución de gobierno — Recibe únicamente a la gente de esa institución: todas las elegidas tienen que ser de ella.",
+  "texto": "Solo de una institución de gobierno — Recibe únicamente a la gente de esa institución.",
   "cuando": "Siempre",
-  "seccion": "Quiénes van",
+  "seccion": "Personas",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Botón o enlace",
-  "texto": "Atrás",
+  "texto": "Armar grupo",
   "cuando": "Siempre",
-  "seccion": "Quiénes van",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Siguiente",
-  "cuando": "Siempre",
-  "seccion": "Quiénes van",
+  "seccion": "Personas",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
   "tipo": "Subtítulo",
-  "texto": "Revise y confirme",
+  "texto": "Personas que esperan grupo",
   "cuando": "Siempre",
-  "seccion": "Confirmar",
+  "seccion": "Personas que esperan grupo",
   "origen": ""
  },
  {
   "pantalla": "Grupos (personal)",
   "archivo": "grupos.html",
-  "tipo": "Introducción",
-  "texto": "La persona instructora la asigna el área de Instructores y Capacitación, que también confirma el grupo.",
-  "cuando": "Siempre",
-  "seccion": "Confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Atrás",
-  "cuando": "Siempre",
-  "seccion": "Confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Crear el grupo",
-  "cuando": "Siempre",
-  "seccion": "Confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Subtítulo",
-  "texto": "Tu grupo",
-  "cuando": "Siempre",
-  "seccion": "Tu grupo",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Atrás",
-  "cuando": "Siempre",
-  "seccion": "Tu grupo",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Botón o enlace",
-  "texto": "Siguiente",
-  "cuando": "Siempre",
-  "seccion": "Tu grupo",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Subtítulo",
-  "texto": "Grupos programados",
-  "cuando": "Siempre",
-  "seccion": "Grupos programados",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Introducción",
-  "texto": "Por curso: los grupos por confirmar, confirmados y en curso, con lo que les falta. La persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación.",
-  "cuando": "Siempre",
-  "seccion": "Grupos programados",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Título desplegable",
-  "texto": "Grupos que ya terminaron",
-  "cuando": "Siempre",
-  "seccion": "Grupos programados",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Texto",
-  "texto": "Todavía no hay grupos que hayan terminado.",
-  "cuando": "Siempre",
-  "seccion": "Grupos programados",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos (personal)",
-  "archivo": "grupos.html",
-  "tipo": "Ayuda",
-  "texto": "Los cuatro cursos nunca se mezclan; un grupo se confirma con al menos 5 personas y su persona instructora, y recibe hasta 25. Sólo las instituciones de gobierno tienen grupo propio. La persona instructora la asigna y el grupo lo confirma el área de Instructores y Capacitación.",
-  "cuando": "Siempre",
-  "seccion": "Grupos programados",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Título",
-  "texto": "Grupos por asignar y confirmar",
-  "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Introducción",
-  "texto": "Los grupos que esperan persona instructora o confirmación, del que empieza antes al más lejano. En la ficha de cada uno se asigna a la persona instructora, libre esas fechas, y se confirma el grupo.",
-  "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Texto",
-  "texto": "Cargando los grupos…",
-  "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
   "tipo": "Encabezado de tabla",
-  "texto": "Grupo",
+  "texto": "Curso",
   "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
+  "seccion": "Personas que esperan grupo",
   "origen": ""
  },
  {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
   "tipo": "Encabezado de tabla",
-  "texto": "Semana",
+  "texto": "Esperan",
   "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
+  "seccion": "Personas que esperan grupo",
   "origen": ""
  },
  {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
   "tipo": "Encabezado de tabla",
-  "texto": "Personas",
+  "texto": "La que más espera",
   "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
+  "seccion": "Personas que esperan grupo",
   "origen": ""
  },
  {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Encabezado de tabla",
-  "texto": "Persona instructora",
-  "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Encabezado de tabla",
-  "texto": "Lo que falta",
-  "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Texto",
-  "texto": "Ningún grupo espera persona instructora ni confirmación.",
-  "cuando": "Siempre",
-  "seccion": "Grupos por asignar y confirmar",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Título",
-  "texto": "Grupos confirmados y en curso",
-  "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Introducción",
-  "texto": "Si hace falta, cambie a la persona instructora, también durante el curso: el cambio queda en la bitácora.",
-  "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Encabezado de tabla",
-  "texto": "Grupo",
-  "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Encabezado de tabla",
-  "texto": "Semana",
-  "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
-  "origen": ""
- },
- {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
   "tipo": "Encabezado de tabla",
   "texto": "Situación",
   "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
+  "seccion": "Personas que esperan grupo",
   "origen": ""
  },
  {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
-  "archivo": "capacitacion.html",
-  "tipo": "Encabezado de tabla",
-  "texto": "Persona instructora",
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Subtítulo",
+  "texto": "Le toca a usted",
   "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
+  "seccion": "Le toca a usted",
   "origen": ""
  },
  {
-  "pantalla": "Grupos por asignar y confirmar (personal)",
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Grupo",
+  "cuando": "Siempre",
+  "seccion": "Le toca a usted",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Curso",
+  "cuando": "Siempre",
+  "seccion": "Le toca a usted",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Fechas",
+  "cuando": "Siempre",
+  "seccion": "Le toca a usted",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Personas",
+  "cuando": "Siempre",
+  "seccion": "Le toca a usted",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "En qué va",
+  "cuando": "Siempre",
+  "seccion": "Le toca a usted",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Qué sigue",
+  "cuando": "Siempre",
+  "seccion": "Le toca a usted",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Subtítulo",
+  "texto": "Grupos ya armados",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Introducción",
+  "texto": "Ya tienen personas y fechas. Aquí se ve en qué va cada uno y a quién le toca.",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Grupo",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Curso",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Fechas",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Personas",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "En qué va",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos (personal)",
+  "archivo": "grupos.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Qué sigue",
+  "cuando": "Siempre",
+  "seccion": "Grupos ya armados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Texto",
+  "texto": "Actívelo en su navegador y vuelva a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Aviso",
+  "texto": "¿Sigue el problema?Escriba a soporte.sedema.cdmx@gmail.com.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Título",
+  "texto": "Grupos terminados",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Introducción",
+  "texto": "Los que ya concluyeron o se cancelaron, del más reciente al más antiguo.",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Pregunta",
+  "texto": "Buscar por folio, organización o persona",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Botón o enlace",
+  "texto": "Filtrar",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Pregunta",
+  "texto": "Curso",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Indicación de lista",
+  "texto": "Todos",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados"
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Pregunta",
+  "texto": "Cómo terminó",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Opción de lista",
+  "texto": "Concluido",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Opción de lista",
+  "texto": "Cancelado",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Texto",
+  "texto": "Cargando los grupos…",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Grupo",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Curso",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Fechas",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Personas",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Cómo terminó",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Encabezado de tabla",
+  "texto": "Resultado",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Grupos terminados (personal)",
+  "archivo": "grupos-terminados.html",
+  "tipo": "Texto",
+  "texto": "Ningún grupo coincide. Revise lo que escribió o quite algún filtro.",
+  "cuando": "Siempre",
+  "seccion": "Grupos terminados",
+  "origen": ""
+ },
+ {
+  "pantalla": "Lleva a «Grupos» (personal)",
+  "archivo": "capacitacion.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Lleva a «Grupos» (personal)",
   "archivo": "capacitacion.html",
   "tipo": "Texto",
-  "texto": "No hay grupos confirmados ni en curso.",
+  "texto": "Actívelo en su navegador y vuelva a cargar la página.",
   "cuando": "Siempre",
-  "seccion": "Grupos confirmados y en curso",
+  "seccion": "El sistema necesita JavaScript",
   "origen": ""
  },
  {
-  "pantalla": "Consultar un trámite (personal)",
+  "pantalla": "Lleva a «Grupos» (personal)",
+  "archivo": "capacitacion.html",
+  "tipo": "Aviso",
+  "texto": "¿Sigue el problema?Escriba a soporte.sedema.cdmx@gmail.com.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Lleva a «Grupos» (personal)",
+  "archivo": "capacitacion.html",
+  "tipo": "Título",
+  "texto": "Grupos",
+  "cuando": "Siempre",
+  "seccion": "Grupos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Lleva a «Grupos» (personal)",
+  "archivo": "capacitacion.html",
+  "tipo": "Introducción",
+  "texto": "Los grupos están en «Grupos».",
+  "cuando": "Siempre",
+  "seccion": "Grupos",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Título",
+  "texto": "El sistema necesita JavaScript",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Texto",
+  "texto": "Actívelo en su navegador y vuelva a cargar la página.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Aviso",
+  "texto": "¿Sigue el problema?Escriba a soporte.sedema.cdmx@gmail.com.",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
   "archivo": "ventanilla.html",
   "tipo": "Botón o enlace",
   "texto": "Inicio del personal",
+  "cuando": "Siempre",
+  "seccion": "El sistema necesita JavaScript",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Título",
+  "texto": "Consulta de trámites",
+  "cuando": "Siempre",
+  "seccion": "Consulta de trámites",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Introducción",
+  "texto": "Cada tarjeta es lo que la persona ve en «Mis trámites».",
+  "cuando": "Siempre",
+  "seccion": "Consulta de trámites",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "CURP, nombre o folio",
+  "cuando": "Siempre",
+  "seccion": "Consulta de trámites",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "CURP, nombre (3 letras o más), folio (APD-S-…) o expediente (EXP-…).",
+  "cuando": "Siempre",
+  "seccion": "Consulta de trámites",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Texto",
+  "texto": "Escriba para buscar.",
+  "cuando": "Siempre",
+  "seccion": "Consulta de trámites",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver a la ficha de la persona",
   "cuando": "Siempre",
   "seccion": "",
   "origen": ""
  },
  {
-  "pantalla": "Consultar un trámite (personal)",
+  "pantalla": "Consulta de trámites (personal)",
   "archivo": "ventanilla.html",
   "tipo": "Título",
-  "texto": "Consultar un trámite",
+  "texto": "Corregir un dato",
   "cuando": "Siempre",
-  "seccion": "Consultar un trámite",
+  "seccion": "Corregir un dato",
   "origen": ""
  },
  {
-  "pantalla": "Consultar un trámite (personal)",
-  "archivo": "ventanilla.html",
-  "tipo": "Introducción",
-  "texto": "Busque a la persona y dígale en qué va su trámite. Lo de «Qué decirle» va escrito para ella, en palabras sencillas.",
-  "cuando": "Siempre",
-  "seccion": "Consultar un trámite",
-  "origen": ""
- },
- {
-  "pantalla": "Consultar un trámite (personal)",
+  "pantalla": "Consulta de trámites (personal)",
   "archivo": "ventanilla.html",
   "tipo": "Pregunta",
-  "texto": "CURP, nombre o folio",
+  "texto": "¿Qué dato está mal?",
   "cuando": "Siempre",
-  "seccion": "Consultar un trámite",
+  "seccion": "Corregir un dato",
   "origen": ""
  },
  {
-  "pantalla": "Consultar un trámite (personal)",
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Nombre o apellidos — ",
+  "cuando": "Siempre",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "CURP — ",
+  "cuando": "Siempre",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Correo de su cuenta — ",
+  "cuando": "Siempre",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Para quién trabaja (adscripción) — ",
+  "cuando": "Siempre",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Estudios y experiencia — ",
+  "cuando": "Siempre",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Factura: a su nombre o a público en general — Hoy: a público en general. Solo en su cita, antes de que Facturación cargue la factura.",
+  "cuando": "Siempre",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Nombre(s)",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Primer apellido",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
   "archivo": "ventanilla.html",
   "tipo": "Ayuda",
-  "texto": "La CURP, el nombre (al menos 3 letras), el folio de su solicitud (APD-S-…) o su número de expediente (EXP-…).",
-  "cuando": "Siempre",
-  "seccion": "Consultar un trámite",
+  "texto": "Como aparece en la identificación que ya está en su expediente.",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos»",
+  "seccion": "Corregir un dato",
   "origen": ""
  },
  {
-  "pantalla": "Consultar un trámite (personal)",
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Segundo apellido",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Si no tiene segundo apellido, déjelo vacío.",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Aviso",
+  "texto": "La CURP debe seguir correspondiendo al nombre. Si cambia una letra que también va en la CURP, corrija también la CURP.",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "CURP",
+  "cuando": "Si «¿Qué dato está mal?» es «CURP»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Como aparece en la constancia de CURP vigente que presente la persona. 18 caracteres.",
+  "cuando": "Si «¿Qué dato está mal?» es «CURP»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "¿De qué solicitud?",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "¿Para quién trabaja?",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Independiente",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Empresa, consultoría o particular",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Dependencia del Gobierno de la Ciudad de México",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Alcaldía",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Dependencia del Gobierno Federal",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Institución educativa",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Nombre de la institución",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»; Si «¿Para quién trabaja?» es «Empresa, consultoría o particular» o «Dependencia del Gobierno de la Ciudad de México» o «Alcaldía» o «Dependencia del Gobierno Federal» o «Institución educativa»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Escriba las primeras letras y elíjala de la lista. Si no está, escríbala completa.",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»; Si «¿Para quién trabaja?» es «Empresa, consultoría o particular» o «Dependencia del Gobierno de la Ciudad de México» o «Alcaldía» o «Dependencia del Gobierno Federal» o «Institución educativa»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Aviso",
+  "texto": "Pídale su gafete o una constancia laboral de esa institución: con la adscripción de gobierno entra al bloque de su institución en la espera de grupo.",
+  "cuando": "Si «¿Qué dato está mal?» es «Para quién trabaja (adscripción)»; Si «¿Para quién trabaja?» es «Dependencia del Gobierno de la Ciudad de México» o «Alcaldía» o «Dependencia del Gobierno Federal»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Último nivel o grado de estudios",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Como aparece en su comprobante de estudios, si lo cargó.",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Indicación de lista",
+  "texto": "Elija el nivel",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato"
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Sin estudios",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Preescolar",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Primaria",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Secundaria",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Preparatoria o bachillerato",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Carrera técnica",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Licenciatura o ingeniería",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Maestría",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción de lista",
+  "texto": "Doctorado",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Carrera técnica",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «Último nivel o grado de estudios» es «Carrera técnica»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Carrera",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «Último nivel o grado de estudios» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Elíjala de la lista o escríbala como viene en su título o cédula.",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «Último nivel o grado de estudios» es «Licenciatura o ingeniería» o «Maestría» o «Doctorado»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Situación de la licenciatura",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_situacion» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "En curso",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_situacion» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Trunca",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_situacion» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Concluida (carta de pasante)",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_situacion» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Titulada",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_situacion» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Experiencia en manejo de arbolado",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_experiencia» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "La que respaldan sus comprobantes de experiencia. Puede usar medios años; por ejemplo, 2.5.",
+  "cuando": "Si «¿Qué dato está mal?» es «Estudios y experiencia»; Si «pedir_experiencia» es «si»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver a la ficha",
+  "cuando": "Si «¿Qué dato está mal?» es «Factura: a su nombre o a público en general»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Ir al paso «Pago» de su cita",
+  "cuando": "Si «¿Qué dato está mal?» es «Factura: a su nombre o a público en general»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Aviso",
+  "texto": "Cámbielo solo si la persona está con usted. Si lo pide por teléfono o por correo, dígale que venga con su identificación oficial.",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "¿Dónde está la persona?",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "En su cita de cotejo documental",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta» | Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "En la oficina, sin cita",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Comprobé su identidad con su identificación oficial vigente",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Coincide con su nombre, su CURP y la fotografía de su cuenta. Si algo no coincide, no cambie el correo y avise a la Dirección.",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Correo nuevo",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Confirme el correo nuevo",
+  "cuando": "Si «¿Qué dato está mal?» es «Correo de su cuenta»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "¿Dónde lo pidió la persona?",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Por soporte (correo o teléfono)",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "¿Por qué se corrige?",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Correo de su cuenta» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Queda en el historial con su nombre y la fecha. Ejemplo: En su identificación dice «Muestras»; al crear la cuenta lo escribió sin la s.",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Correo de su cuenta» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Corregir un dato",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Subtítulo",
+  "texto": "Así queda",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Correo de su cuenta» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Así queda",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Cancelar",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Correo de su cuenta» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Así queda",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Guardar la corrección",
+  "cuando": "Si «¿Qué dato está mal?» es «Nombre o apellidos» o «CURP» o «Correo de su cuenta» o «Para quién trabaja (adscripción)» o «Estudios y experiencia»",
+  "seccion": "Así queda",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Subtítulo",
+  "texto": "Antes de que se vaya",
+  "cuando": "Siempre",
+  "seccion": "Antes de que se vaya",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
   "archivo": "ventanilla.html",
   "tipo": "Texto",
-  "texto": "Escriba para buscar.",
+  "texto": "Pídale que revise si le llegó el aviso a su correo nuevo. Si no, corríjalo otra vez.",
   "cuando": "Siempre",
-  "seccion": "Consultar un trámite",
+  "seccion": "Antes de que se vaya",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Texto",
+  "texto": "Si olvidó su contraseña, que abra «¿Olvidaste tu contraseña?» en su teléfono y escriba su CURP. El código le llega al correo nuevo.",
+  "cuando": "Siempre",
+  "seccion": "Antes de que se vaya",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver a la ficha de la persona",
+  "cuando": "Siempre",
+  "seccion": "Antes de que se vaya",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Título",
+  "texto": "¿Cancelar la solicitud?",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Texto",
+  "texto": "Qué pasará:",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Texto",
+  "texto": "No se puede deshacer.",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Causa",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "La persona lo pidió — En su cita, en el Vivero o por soporte.",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Documento falso o alterado — Lineamientos, art. 31. Avise a la Dirección.",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Otra causa",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Motivo",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Al menos 10 caracteres. La persona lo lee en «Mis trámites».",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Aviso",
+  "texto": "Ya pagó El pago queda con esta solicitud: no se usa en otra (lineamientos, art. 53). Pendiente: si procede devolverlo, con Finanzas.",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Para confirmar, escriba CANCELAR",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "El botón se activa cuando la palabra coincide.",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver sin cambios",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Sí, cancelar la solicitud",
+  "cuando": "Al abrir la ventana «¿Cancelar la solicitud?»",
+  "seccion": "¿Cancelar la solicitud?",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Título",
+  "texto": "Reprogramar la cita",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Fecha de la cita nueva",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "De lunes a viernes, del al .",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Hora",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "De 9:30 a 14:30. Caben 2 citas por horario.",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Motivo",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Al menos 10 caracteres. La persona lo lee en «Mis trámites».",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver sin cambios",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Reprogramar la cita",
+  "cuando": "Al abrir la ventana «Reprogramar la cita»",
+  "seccion": "Reprogramar la cita",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Título",
+  "texto": "Reabrir la solicitud",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Texto",
+  "texto": "Qué pasará:",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Origen",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "Error del personal",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "La persona lo pidió por soporte",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Opción",
+  "texto": "La persona lo pidió en el Vivero",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Fecha de la cita nueva",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "De lunes a viernes, del al .",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Hora",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "De 9:30 a 14:30. Caben 2 citas por horario.",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Motivo",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Al menos 10 caracteres. Queda en el historial y la persona lo lee en «Mis trámites».",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver sin cambios",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Reabrir la solicitud",
+  "cuando": "Al abrir la ventana «Reabrir la solicitud»",
+  "seccion": "Reabrir la solicitud",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Título",
+  "texto": "Desbloquear la cuenta",
+  "cuando": "Al abrir la ventana «Desbloquear la cuenta»",
+  "seccion": "Desbloquear la cuenta",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "La persona vuelve a entrar con su cuenta y puede iniciar una solicitud nueva.",
+  "cuando": "Al abrir la ventana «Desbloquear la cuenta»",
+  "seccion": "Desbloquear la cuenta",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Pregunta",
+  "texto": "Motivo",
+  "cuando": "Al abrir la ventana «Desbloquear la cuenta»",
+  "seccion": "Desbloquear la cuenta",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Ayuda",
+  "texto": "Cómo se aclaró la identidad. Al menos 10 caracteres.",
+  "cuando": "Al abrir la ventana «Desbloquear la cuenta»",
+  "seccion": "Desbloquear la cuenta",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Volver sin cambios",
+  "cuando": "Al abrir la ventana «Desbloquear la cuenta»",
+  "seccion": "Desbloquear la cuenta",
+  "origen": ""
+ },
+ {
+  "pantalla": "Consulta de trámites (personal)",
+  "archivo": "ventanilla.html",
+  "tipo": "Botón o enlace",
+  "texto": "Desbloquear la cuenta",
+  "cuando": "Al abrir la ventana «Desbloquear la cuenta»",
+  "seccion": "Desbloquear la cuenta",
   "origen": ""
  }
 ]

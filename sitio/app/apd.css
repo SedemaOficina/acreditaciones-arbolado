@@ -1530,6 +1530,9 @@ a.menu-avatar:hover, a.menu-avatar[aria-current="page"] { background: var(--guin
 .tipo-acr-dictaminador { background: var(--dorado-cl); color: var(--dorado-osc); border-left-color: var(--dorado); }
 .modalidad-acr { margin-inline-start: var(--e-2); color: var(--gris); }
 
+/* En teléfonos angostos parte en dos renglones: «Dictaminador técnico» salía cortado (auditoría 2026-12-29, B1-03) */
+@media (max-width: 400px) { .tipo-acr { white-space: normal; } }
+
 /* «Revisiones anteriores» en Revisar (Liber, 22/12/2026): desde 1280 px, enlace chico y cerrado en la columna de la persona,
    debajo de «Última oportunidad», sin tarjeta (de 1024 a 1279, un renglón arriba de la decisión); y el aviso grande de la última oportunidad sólo en «Resultado» */
 @media (min-width: 1024px) {

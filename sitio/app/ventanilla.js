@@ -222,7 +222,7 @@
         s.estado === 'concluida_sin_atender' && conCita && /No se presentó/.test(s.motivo_cierre || '') ? 'Su última inasistencia deja de contar.' : null,
         s.estado === 'sin_derecho_examen' ? 'Sale del grupo concluido y espera otro grupo.' : null,
         regresa ? `Conserva su lugar en la espera de grupo${s.factura_id ? ' y su factura' : ''}. Se inscribe cuando se concluya el cotejo documental nuevo.` : null,
-        regresa ? 'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.' : `Queda en «Corregir un dato» con su motivo. Se reabre hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, s.estado_desde))}.`
+        regresa ? 'Queda en «Datos corregidos» con su motivo, y la persona recibe un correo.' : `Queda en «Datos corregidos» con su motivo. Se reabre hasta el ${APD.fechaCorta(APD.limiteReabrir(datos, s.estado_desde))}.`
       ].filter(Boolean).map((t) => el('li', { texto: t })));
       f.querySelector('[data-reabrir-cita]').hidden = !conCita;
       if (conCita) {

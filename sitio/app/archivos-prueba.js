@@ -1502,7 +1502,9 @@
           // si en línea pidió público en general y todavía no hay factura, y con su constancia ya cargada por el personal
           const aSuNombre = cd.factura_a_su_nombre === 'si' && ['terminado', 'otra_cita'].includes(c.resultado) && s.factura_con_datos === false && !s.factura_id;
           if (aSuNombre && !docsVigentes().some((x) => x.requisito === 'constancia_situacion_fiscal')) return;
-          const en = fecha(c.en, programada);
+          let en = fecha(c.en, programada);
+          // La pausa vence al terminar el día simulado en que se puso: si después cambia la fecha de corte, no se corre con ella
+          if (c.resultado === 'pausa' && c.dia && !c.simulada && global.APD.diaDe(en) > c.dia) en = new Date(`${c.dia}T18:59:59-06:00`).toISOString();
           // La observación de la cita (C 3.1): lo que no coincidió, documento por documento; la base la exige en una cita
           // en pausa, con observaciones o de otra persona (cita_observacion_ck) y la usa como motivo («Cotejo: …»)
           const observacion = [cd.nota_identidad, ...noCoinciden.map((k) => `${nombreReq(k)}: ${String(cd[`diferencia_${k}`] || '').trim()}`)]
@@ -1617,6 +1619,10 @@
         }
       }
       grupos.avanza();
+      /* El examen suspendido y sin código nuevo (auditoría 2026-12-29, C7-03): «Mis trámites», la ficha del grupo y el
+         concentrado de asistencia lo dicen; en el SIA sale de su registro de examen (docs/contrato-api.json) */
+      const suspendidos = new Map(codigosExamen().filter((r) => esObjeto(r.suspendido) && !r.reemplazado_por && !r.terminado_en && !r.anulado).map((r) => [r.inscripcion_id, r.suspendido]));
+      if (suspendidos.size) d.inscripcion = d.inscripcion.map((i) => (suspendidos.has(i.id) ? Object.assign({}, i, { examen_suspendido: { motivo: suspendidos.get(i.id).motivo, en: suspendidos.get(i.id).en } }) : i));
       d.prueba_ignorados = danados;
       return d;
     }).catch((e) => {

@@ -81,6 +81,8 @@
       'Paga antes de tu cita. Lleva los originales de tus documentos, tu identificación oficial y tu comprobante de pago.', d.publico ? 'Si ahora quieres la factura a tu nombre, lleva tu constancia de situación fiscal.' : '',
       'Los datos para pagar y cómo llegar están en «Mis trámites».']],
     S6: (d) => [`Tu solicitud ${d.folio} no procede`, ['La Secretaría revisó tu solicitud y no procede. El motivo está en «Mis trámites».', 'Puedes iniciar una solicitud nueva cuando cumplas los requisitos.']],
+    // Con cita de cotejo documental recibió los datos para pagar: no se le dice que no pagó (auditoría 2026-12-29, B2-03)
+    'S7.con_cita': (d) => [`Se cerró tu solicitud ${d.folio}`, ['Se agotaron las oportunidades de corrección. Lo que faltó corregir está en «Mis trámites».', `Puedes iniciar una solicitud nueva de inmediato. Si ya pagaste, acude al ${d.sede} con tu comprobante, ${d.informes}.`]],
     S7: (d) => [`Se cerró tu solicitud ${d.folio}`, ['Se agotaron las oportunidades de corrección. Lo que faltó corregir está en «Mis trámites».', 'No pagaste nada por esta solicitud y puedes iniciar una nueva de inmediato.']],
     S8: (d) => [`Recibimos la corrección de tu solicitud ${d.folio}`, ['La Secretaría revisa solo los documentos que corregiste.', 'Te avisamos por correo si todavía falta algo o cuándo es tu cita de cotejo documental.']],
     'S9.persona': (d) => [`Cancelaste tu solicitud ${d.folio}`, [`Tu solicitud quedó cancelada el ${d.fecha}.`, 'Puedes iniciar una solicitud nueva cuando quieras.']],
@@ -90,8 +92,8 @@
     // Va a varias personas a la vez: sin folio, como G1
     S11: (d) => [`Tienes hasta el ${d.limite} para corregir tu solicitud`, [`El sistema falló el ${d.fecha}, cuando vencía tu plazo. Por eso lo ampliamos.`, `Corrige tu solicitud y vuelve a enviarla a más tardar el ${d.limite}; si no, se cierra.`, 'Qué corregir está en «Mis trámites».']],
     'T2.terminado': (d) => [`Terminó tu cotejo documental · ${d.folio}`, ['Qué sigue: la Secretaría carga tu factura y después te asigna un grupo del curso. Te avisamos por correo.']],
-    'T2.pausa': (d) => [`Carga hoy el documento correcto · ${d.folio}`, ['Tu cotejo documental está en pausa: algo no coincidió con el original.', 'Carga hoy el documento correcto en «Mis trámites» y regresa con la persona que te atiende. La pausa solo dura el día de tu cita.']],
-    'T2.con_observaciones': (d) => [`Corrige tu solicitud ${d.folio}`, ['En tu cita, algo no coincidió con el original.', 'Qué corregir está en «Mis trámites». Corrígelo ahí y vuelve a enviar tu solicitud.']],
+    'T2.pausa': (d) => [`Carga hoy el documento correcto · ${d.folio}`, ['Tu cotejo documental está en pausa: algo no coincidió con el original.', 'Carga hoy el documento correcto en «Mis trámites» y regresa con la persona que te atiende. La pausa termina hoy.']],
+    'T2.con_observaciones': (d) => [`Corrige tu solicitud ${d.folio}`, ['En tu cita, algo no coincidió con el original.', `Qué corregir está en «Mis trámites». Corrígelo ahí y vuelve a enviar tu solicitud a más tardar el ${d.limite}; si no, se cierra.`]],
     'T2.otra_cita': (d) => [`Tu cita nueva de cotejo documental: ${d.cita}`, [`Faltó tu comprobante de pago. Tu cita nueva de la solicitud ${d.folio} es el ${d.cita}, en el ${d.sede}.`, 'Lleva los originales, tu identificación oficial y tu comprobante. Si ya pagaste, no pagues otra vez.']],
     'T2.no_se_presento': (d) => [`Tu cita nueva de cotejo documental: ${d.cita}`, [`No te presentaste a tu cita. Tu cita nueva de la solicitud ${d.folio} es el ${d.cita}, en el ${d.sede}.`, 'Si tampoco te presentas, tu solicitud se cierra.']],
     'T2.cerrar': (d) => [`Se cerró tu solicitud ${d.folio}`, ['No te presentaste a tu cita por segunda vez.', 'Puedes iniciar una solicitud nueva cuando quieras.']],
@@ -101,6 +103,8 @@
     T5: (d) => [`Cambió tu cita de cotejo documental: ${d.cita}`, [`Tu cita nueva de la solicitud ${d.folio} es el ${d.cita}, en el ${d.sede}. Sustituye a la del ${d.anterior}.`, 'Lleva los originales, tu identificación oficial y tu comprobante de pago.', 'El motivo está en «Mis trámites».']],
     F1: () => ['Tu factura está disponible', ['Descárgala en «Mis trámites», en «Documentos de esta solicitud».', 'Qué sigue: la Secretaría te asigna un grupo del curso y te avisa las fechas.']],
     G1: (d) => [`Tu curso: ${d.fechas}`, [`Hora de entrada: ${d.hora}. Lugar: ${d.lugar}.`, 'El examen es el último día.', 'El horario, la asistencia mínima y el material de estudio están en «Mis trámites».']],
+    // Cambió el lugar en «Configuración» y el grupo ya estaba confirmado; va a varias personas: sin folio, como G1
+    'G2.lugar': (d) => [`Cambió el lugar de tu ${d.que}`, [`Lugar nuevo: ${d.lugar}.`, 'Las fechas y la hora no cambian. Cómo llegar está en «Mis trámites».']],
     'G2.hora': (d) => ['Cambió la hora de tu examen', [`Es el ${d.examen}. Lugar: ${d.lugar}.`]],
     'G2.cancelado': () => ['Se canceló tu grupo del curso', ['Vuelves a la espera de grupo y conservas tu lugar por antigüedad.', 'Te avisamos cuando tengas grupo nuevo.']],
     'G2.baja': (d) => ['Saliste de tu grupo del curso', ['La Secretaría te dio de baja de tu grupo. Vuelves a la espera y conservas tu lugar por antigüedad.', `${d.enMarcha ? 'Tomarás el curso completo con otro grupo. ' : ''}Te avisamos cuando tengas grupo nuevo.`]],
