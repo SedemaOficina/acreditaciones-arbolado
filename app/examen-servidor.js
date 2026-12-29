@@ -259,7 +259,7 @@
       // El código al que repone: lo que quedó pendiente en esta computadora con el anterior se envía con éste
       repone_a: reg.repone_a || null
     };
-    if (reg.terminado_en) Object.assign(v, { calificacion: reg.calificacion, aprobado: reg.aprobado, aciertos: reg.aciertos, total: reg.preguntas.length, motivo_fin: reg.motivo_fin, terminado_en: reg.terminado_en, en_parcialidades: Boolean(reg.en_parcialidades) });
+    if (reg.terminado_en) Object.assign(v, { calificacion: reg.calificacion, aprobado: reg.aprobado, aciertos: reg.aciertos, total: reg.preguntas.length, motivo_fin: reg.motivo_fin, terminado_en: reg.terminado_en, en_parcialidades: Boolean(reg.en_parcialidades), renueva_cancelada: Boolean(reg.renueva_cancelada) });
     if (reg.suspendido) v.suspendido = { motivo: reg.suspendido.motivo };
     return v;
   }
@@ -283,7 +283,7 @@
       });
     },
     /* Genera el código de una persona inscrita (si ya tiene uno vigente, devuelve ése) */
-    generar({ inscripcion_id, folio, persona, grupo, tipo, modalidad, minima, por, en_parcialidades, preguntas: cuantas, minutos: mins }) {
+    generar({ inscripcion_id, folio, persona, grupo, tipo, modalidad, minima, por, en_parcialidades, renueva_cancelada, preguntas: cuantas, minutos: mins }) {
       const t = lee();
       const vigente = Object.values(t).find((r) => r.inscripcion_id === inscripcion_id && !r.reemplazado_por && !r.anulado);
       if (vigente) return responde(vigente);
@@ -294,7 +294,7 @@
       const preguntas = elige(Number(cuantas) > 0 ? Math.min(Number(cuantas), BANCO.reactivos.length) : ex.preguntas, r);
       const orden_opciones = Object.fromEntries(preguntas.map((k) => [k, ordenDe(k, r)]));
       t[codigo] = {
-        codigo, inscripcion_id, folio, persona, grupo, en_parcialidades: Boolean(en_parcialidades), examen: { tipo, modalidad },
+        codigo, inscripcion_id, folio, persona, grupo, en_parcialidades: Boolean(en_parcialidades), renueva_cancelada: Boolean(renueva_cancelada), examen: { tipo, modalidad },
         minutos: Number(mins) > 0 ? Number(mins) : ex.minutos, minima, preguntas, orden_opciones,
         generado_en: ahora(), generado_por: por, iniciado_en: null, respuestas: {}, marcadas: [], salidas: 0,
         otro_equipo: 0, senal_en: null, pausa_ms: 0, eventos: [],

@@ -31,7 +31,7 @@
     lista_para_curso: { texto: 'En espera de curso', personal: 'En espera de grupo', tono: 'marcha', sigue: { texto: 'Tu cotejo documental terminó.', pasos: ['La Secretaría te asigna un grupo del curso.', 'Te avisa las fechas, la hora de entrada y la sede.', 'Asistes al curso y, el último día, presentas el examen.'] } },
     // Con grupo el curso está en marcha (por empezar o en curso), no terminado (auditoría 2026-10-18, D6)
     inscrita: { texto: 'Con grupo asignado', tono: 'marcha', sigue: 'Asiste a tu curso en las fechas indicadas.' },
-    aprobada: { texto: 'Aprobada', tono: 'ok', sigue: 'Tu acreditación se emite cuando tu institución termine de pagar.' },
+    aprobada: { texto: 'Aprobada', tono: 'ok', sigue: 'Tu acreditación se emite cuando la Secretaría confirme el pago de tu institución.' },
     acreditada: { texto: 'Acreditación emitida', tono: 'ok', sigue: 'Recoge tu credencial en persona.' },
     no_acreditada: { texto: 'No acreditada', tono: 'error', sigue: 'No alcanzaste la calificación mínima. Puedes iniciar una solicitud nueva.' },
     sin_derecho_examen: { texto: 'Sin derecho a examen', tono: 'error', sigue: 'No alcanzaste la asistencia mínima. Puedes iniciar una solicitud nueva.' },
@@ -703,8 +703,8 @@
   function solicitudesDe(datos, persona) { return deTabla(datos, 'solicitud', 'solicitante_id', persona.id).sort((a, b) => (b.creada_en || '').localeCompare(a.creada_en || '')); }
   function acreditacionesDe(datos, persona) { return deTabla(datos, 'acreditacion', 'solicitante_id', persona.id).sort((a, b) => b.emitida_en.localeCompare(a.emitida_en)); }
   function situacion(datos, acreditacion) { return datos.estado_acreditacion[acreditacion.numero]; }
-  /* La institución de gobierno paga en parcialidades (factura PPD): su acreditación no se emite al aprobar, sino cuando
-     liquida (apd.emitir_al_aprobar; decisiones de Liber del 13/12 y del 29/12/2026) */
+  /* La institución de gobierno paga en parcialidades (factura PPD): su acreditación no se emite al aprobar, sino
+     el día en que se confirma que liquidó (apd.emitir_al_aprobar; decisiones de Liber del 13/12 y del 29/12/2026) */
   function enParcialidades(datos, s) {
     const f = s.factura_id ? (datos.factura || []).find((x) => x.id === s.factura_id) : null;
     return Boolean(f && f.metodo_pago === 'PPD');
@@ -1439,7 +1439,7 @@
     MOTIVO_SIN_OPORTUNIDADES, cerradaSinOportunidades, oportunidadesCorreccion, correccionesUsadas, observadaEnCotejo, oportunidades, revisionDeLaUltima,
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
-    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
+    solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, enParcialidades, renuevaCancelada, esperaLiquidacion, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
     podaContinuaDesde, esHabil, habilesEntre, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,

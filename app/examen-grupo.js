@@ -81,6 +81,7 @@
       grupo: { id: g.id, folio: g.folio, examen_en: fechaExamen(datos, g), lugar: lugar(datos) },
       // Si su institución paga en parcialidades, al aprobar no recoge su credencial: su acreditación espera (29/12/2026)
       en_parcialidades: APD.enParcialidades(datos, fila.solicitud),
+      renueva_cancelada: APD.renuevaCancelada(datos, fila.solicitud),
       tipo: g.tipo_acreditacion, modalidad: g.modalidad, minima: Number(c.calificacion_minima), por,
       // Preguntas y minutos de la configuración (bloque 5); el examen generado los conserva aunque cambien después
       ...(({ preguntas, minutos }) => ({ preguntas, minutos }))(APD.examenDe(datos, g.tipo_acreditacion))

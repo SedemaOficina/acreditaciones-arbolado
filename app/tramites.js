@@ -476,7 +476,7 @@
     // 29/12/2026). Con la renovada cancelada tampoco se emite.
     if (s.estado === 'aprobada') {
       sigue = APD.esperaLiquidacion(datos, s)
-        ? { texto: 'Aprobaste el examen.', pasos: ['Tu institución termina de pagar el curso: ese día se emite tu acreditación.', 'Recoges tu credencial en la oficina del Vivero. Aquí verás cuando ya puedas ir.'] }
+        ? { texto: 'Aprobaste el examen.', pasos: ['La Secretaría confirma que tu institución terminó de pagar el curso y ese día emite tu acreditación.', 'Recoges tu credencial en la oficina del Vivero. Aquí verás cuando ya puedas ir.'] }
         : 'Aprobaste el examen, pero la acreditación que renovabas se canceló: no se emite otra.';
     }
     if (s.estado === 'no_acreditada') sigue = 'No alcanzaste la calificación mínima. Para obtener la acreditación haces un trámite nuevo, con su pago.';
