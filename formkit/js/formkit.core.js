@@ -164,7 +164,20 @@
   /* Safari no va hasta lo que acaba de aparecer: focus() usa el acomodo anterior y la persona se queda a media página, sin
      ver el título, los errores ni la confirmación. Medirlo antes obliga a calcular su lugar (P258, FRM-40).
      Todo lo que se muestra y recibe el foco en el mismo momento pasa por aquí: FormKit.enfoca(elemento). */
-  function enfoca(e, opciones) { if (e) { e.getBoundingClientRect(); e.focus(opciones); } }
+  function enfoca(e, opciones) {
+    if (!e) return;
+    e.getBoundingClientRect();
+    e.focus(opciones);
+    if (opciones && opciones.preventScroll) return;
+    /* Ni midiendo antes va siempre: al enviar desde abajo de una página larga, que se acorta, se queda arriba de lo que se
+       ve. Se comprueba ahora y en el siguiente cuadro, cuando la página ya pintó lo demás. */
+    const trae = () => {
+      const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
+    };
+    trae();
+    requestAnimationFrame(trae);
+  }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };
     if (visible) { ($('.aviso-texto', visible) || visible).textContent = texto; visible.hidden = false; aLaVista(visible); }
