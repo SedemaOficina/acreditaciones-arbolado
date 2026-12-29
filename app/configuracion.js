@@ -253,11 +253,12 @@
       const m = periodo ? String(p.valor).match(/^(\d{4})-(\d{2})-(\d{2}) (\S{5})-(\S{5})$/) : null;
       ponValor('forma', periodo ? 'periodo' : 'valor');
       ponValor('mant_dia', m ? `${m[3]}/${m[2]}/${m[1]}` : ''); ponValor('mant_desde', m ? m[4] : ''); ponValor('mant_hasta', m ? m[5] : '');
-      ponValor('valor', p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
+      // Un tamaño se escribe en MB y se guarda en bytes
+      ponValor('valor', APD.enMB(p) ? String(Number(p.valor) / 1048576) : p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
       $('[data-editor-titulo]').textContent = `Cambiar «${p.nombre}»`;
       $('[data-editor-bajada]').textContent = `${p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
-      $('[data-valor-etiqueta]').textContent = p.tipo.startsWith('hora') ? 'Hora nueva' : 'Valor nuevo';
-      $('[data-valor-ayuda]').textContent = AYUDA[p.tipo] || AYUDA.texto;
+      $('[data-valor-etiqueta]').textContent = p.tipo.startsWith('hora') ? 'Hora nueva' : APD.enMB(p) ? 'Tamaño nuevo, en MB' : 'Valor nuevo';
+      $('[data-valor-ayuda]').textContent = p.tipo === 'entero' && APD.rangoDe(p) ? `Un número entero, ${APD.rangoDe(p)}.` : AYUDA[p.tipo] || AYUDA.texto;
       const control = document.getElementById('valor');
       control.inputMode = p.tipo === 'entero' || p.tipo.startsWith('hora') ? 'numeric' : 'text';
       control.closest('.campo').toggleAttribute('data-requerido', !p.tipo.endsWith('_opcional'));
@@ -286,6 +287,7 @@
         }
         const porQue = APD.puedeCambiar(p, perfil);
         if (porQue) return falla(lugar, porQue);
+        if (APD.enMB(p) && /^\d{1,3}$/.test(valor)) valor = String(Number(valor) * 1048576);
         if (valor === p.valor) return falla(lugar, 'Es el mismo valor que ya tiene: escriba el nuevo.');
         const problema = APD.problemaDeValor(datos, p, valor);
         if (problema) return falla(lugar, problema);

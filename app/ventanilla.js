@@ -143,10 +143,10 @@
   let reprogramando = null;
   let cargaPintada = false;
   const veces = (datos, s) => (datos.cita || []).filter((c) => c.solicitud_id === s.id && c.resultado === 'reprogramada').length;
-  const tope = (datos) => APD.parametro(datos, 'reprogramaciones_cita') || 1;
-  /* ¿Se puede reprogramar? 'si', 'agotada' (ya se usó) o null (no aplica: sin cita por atender antes de su día) */
+  const tope = (datos) => APD.parametro(datos, 'reprogramaciones_cita') ?? 1;
+  /* ¿Se puede reprogramar? 'si', 'agotada' (ya se usó) o null (no aplica: sin cita por atender antes de su día, o no se permite reprogramar) */
   function sePuedeReprogramar(datos, s) {
-    if (s.estado !== 'validada_en_linea' || s.cotejo_pausa) return null;
+    if (s.estado !== 'validada_en_linea' || s.cotejo_pausa || !tope(datos)) return null;
     const hoy = APD.hoy(datos);
     const pendiente = (datos.cita || []).some((c) => c.solicitud_id === s.id && c.resultado === 'pendiente' && APD.diaDe(c.programada_en) > hoy);
     if (!pendiente) return null;
