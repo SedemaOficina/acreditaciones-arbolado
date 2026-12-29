@@ -6,111 +6,167 @@
       "index.html"
     ],
     [
-      "verificar",
-      "verificar.html"
+      "pasos-y-requisitos",
+      "pasos-y-requisitos.html"
     ],
     [
-      "bandeja-revision",
-      "revision.html"
-    ],
-    [
-      "grupos-semana",
-      "grupos.html?curso=poda-nueva&paso=2"
-    ],
-    [
-      "grupos-paso-4",
-      "grupos.html?curso=poda-nueva&paso=4"
-    ],
-    [
-      "grupo-en-curso",
-      "grupo.html?folio=APD-G-2026-003"
-    ],
-    [
-      "asistencia-grupo",
-      "asistencia.html?folio=APD-G-2026-003"
-    ],
-    [
-      "revisar-dictaminador",
-      "revisar.html?folio=APD-S-2026-00020"
-    ],
-    [
-      "tramites-cita",
-      "tramites.html"
-    ],
-    [
-      "tramites-grupo",
-      "tramites.html"
-    ],
-    [
-      "solicitud-borrador",
-      "solicitud.html?folio=APD-S-2026-00015"
-    ],
-    [
-      "corregir-sin-pausa",
-      "corregir.html"
-    ],
-    [
-      "acreditacion-cancelada",
-      "acreditacion.html?numero=PD-2025-K140"
-    ],
-    [
-      "tramites-cancelada",
-      "tramites.html"
-    ],
-    [
-      "reposicion-pedir",
-      "reposicion.html?numero=PD-2026-K147"
-    ],
-    [
-      "grupo-capacitacion",
-      "grupo.html?folio=APD-G-2026-005&perfil=capacitacion"
-    ],
-    [
-      "tramites-ultima-oportunidad",
-      "tramites.html"
-    ],
-    [
-      "ventanilla-ficha",
-      "ventanilla.html?persona=84a21dbf-161e-4044-a213-f660eeb0b14c"
-    ],
-    [
-      "grupos-directivo",
-      "capacitacion.html?perfil=directivo"
+      "acceso-personal",
+      "acceso-personal.html"
     ],
     [
       "crear-cuenta",
       "cuenta.html"
     ],
     [
+      "entrar",
+      "entrar.html"
+    ],
+    [
+      "recuperar",
+      "entrar.html#olvide"
+    ],
+    [
+      "nueva-contrasena",
+      "entrar.html#codigo"
+    ],
+    [
+      "verificar",
+      "verificar.html"
+    ],
+    [
       "examen-entrar",
       "examen.html"
+    ],
+    [
+      "mis-grupos",
+      "mis-grupos.html"
+    ],
+    [
+      "aplicar-examen",
+      "aplicar.html?folio=APD-G-2026-003"
+    ],
+    [
+      "bandeja-revision",
+      "revision.html"
     ],
     [
       "agenda-citas",
       "citas.html"
     ],
     [
-      "grupos-renovacion",
-      "grupos.html?curso=poda-renovacion&paso=2"
+      "grupos",
+      "grupos.html"
     ],
     [
-      "grupos-grupo-existente",
+      "grupos-terminados",
+      "grupos-terminados.html"
+    ],
+    [
+      "grupos-capacitacion",
+      "grupos.html?perfil=capacitacion"
+    ],
+    [
+      "grupos-armar",
+      "grupos.html?curso=dictaminador-nueva"
+    ],
+    [
+      "grupos-no-alcanza",
+      "grupos.html?curso=poda-renovacion"
+    ],
+    [
+      "grupos-agregar-personas",
       "grupos.html?grupo=APD-G-2026-004&paso=3"
     ],
     [
-      "asistencia",
-      "asistencia.html"
+      "grupos-cambiar-semana",
+      "grupos.html?grupo=APD-G-2026-004&paso=2"
+    ],
+    [
+      "grupo-integracion",
+      "grupo.html?folio=APD-G-2026-004"
+    ],
+    [
+      "grupo-en-curso",
+      "grupo.html?folio=APD-G-2026-003"
+    ],
+    [
+      "grupo-cancelado",
+      "grupo.html?folio=APD-G-2026-002"
+    ],
+    [
+      "asistencia-grupo",
+      "asistencia.html?folio=APD-G-2026-003"
     ],
     [
       "material",
       "material.html"
     ],
     [
+      "material-sin-examen",
+      "material.html"
+    ],
+    [
+      "material-personal",
+      "material-personal.html"
+    ],
+    [
+      "perfil-personal",
+      "perfil-personal.html"
+    ],
+    [
+      "ayuda",
+      "ayuda.html"
+    ],
+    [
+      "ayuda-facturacion",
+      "ayuda.html?perfil=facturacion"
+    ],
+    [
+      "ayuda-tramite",
+      "ayuda-tramite.html"
+    ],
+    [
+      "configuracion",
+      "configuracion.html"
+    ],
+    [
+      "configuracion-directivo",
+      "configuracion.html?perfil=directivo"
+    ],
+    [
+      "configuracion-capacitacion",
+      "configuracion.html?perfil=capacitacion"
+    ],
+    [
+      "catalogos",
+      "catalogos.html"
+    ],
+    [
+      "revisar-dictaminador",
+      "revisar.html?folio=APD-S-2026-00020"
+    ],
+    [
       "revisar-poda",
       "revisar.html?folio=APD-S-2026-00014"
     ],
     [
+      "cotejo",
+      "cotejo.html?folio=APD-S-2026-00042"
+    ],
+    [
+      "tramites-cita",
+      "tramites.html"
+    ],
+    [
       "tramites-observaciones",
+      "tramites.html"
+    ],
+    [
+      "corregir-observaciones",
+      "solicitud.html?folio=APD-S-2026-00019"
+    ],
+    [
+      "tramites-grupo",
       "tramites.html"
     ],
     [
@@ -118,125 +174,128 @@
       "tramites.html"
     ],
     [
-      "solicitud-nueva",
-      "solicitud.html"
-    ],
-    [
-      "acreditaciones",
-      "acreditaciones.html"
-    ],
-    [
-      "acreditacion-acta-por-revisar",
-      "acreditacion.html?numero=PD-2026-K141"
-    ],
-    [
-      "tramites-reposicion-observada",
-      "tramites.html"
-    ],
-    [
-      "reposicion-corregir",
-      "reposicion.html?numero=PD-2026-K143"
-    ],
-    [
-      "grupo-en-curso-capacitacion",
-      "grupo.html?folio=APD-G-2026-003&perfil=capacitacion"
-    ],
-    [
-      "tramites-sin-oportunidades",
-      "tramites.html"
-    ],
-    [
-      "acreditaciones-directivo",
-      "acreditaciones.html?perfil=directivo"
-    ],
-    [
-      "grupo-en-curso-directivo",
-      "grupo.html?folio=APD-G-2026-003&perfil=directivo"
-    ],
-    [
-      "entrar",
-      "entrar.html"
-    ],
-    [
-      "aplicar-examen",
-      "aplicar.html"
-    ],
-    [
-      "grupos",
-      "grupos.html"
-    ],
-    [
-      "grupos-paso-3",
-      "grupos.html?curso=poda-nueva&paso=3"
-    ],
-    [
-      "grupo-integracion",
-      "grupo.html?folio=APD-G-2026-004"
-    ],
-    [
-      "grupo-cancelado",
-      "grupo.html?folio=APD-G-2026-002"
-    ],
-    [
-      "material-personal",
-      "material-personal.html"
-    ],
-    [
-      "cotejo",
-      "cotejo.html?folio=APD-S-2026-00042"
-    ],
-    [
-      "corregir-observaciones",
-      "solicitud.html?folio=APD-S-2026-00019"
-    ],
-    [
       "tramites-rechazada",
       "tramites.html"
+    ],
+    [
+      "solicitud-borrador",
+      "solicitud.html?folio=APD-S-2026-00015"
+    ],
+    [
+      "solicitud-nueva",
+      "solicitud.html"
     ],
     [
       "mi-perfil",
       "datos.html"
     ],
     [
-      "acreditacion-vigente-instructor",
-      "acreditacion.html?numero=PD-2025-K100&perfil=instructor"
+      "corregir-sin-pausa",
+      "corregir.html"
     ],
     [
-      "acreditacion-por-entregar",
-      "acreditacion.html?numero=PD-2026-K145"
+      "acreditaciones",
+      "acreditaciones.html"
+    ],
+    [
+      "credenciales-por-entregar",
+      "credenciales.html"
+    ],
+    [
+      "reposiciones-por-atender",
+      "reposiciones.html"
+    ],
+    [
+      "reposicion-acta-con-observaciones",
+      "atender-reposicion.html?numero=PD-2026-K143"
+    ],
+    [
+      "acreditacion-vigente-instructor",
+      "acreditacion.html?numero=PD-2026-K100&perfil=instructor"
+    ],
+    [
+      "acreditacion-cancelada",
+      "acreditacion.html?numero=PD-2025-K140"
+    ],
+    [
+      "reposicion-acta-por-revisar",
+      "atender-reposicion.html?numero=PD-2026-K141"
+    ],
+    [
+      "reposicion-por-entregar",
+      "atender-reposicion.html?numero=PD-2026-K145"
+    ],
+    [
+      "tramites-cancelada",
+      "tramites.html"
+    ],
+    [
+      "tramites-reposicion-observada",
+      "tramites.html"
     ],
     [
       "tramites-reposicion-aceptada",
       "tramites.html"
     ],
     [
+      "reposicion-pedir",
+      "reposicion.html?numero=PD-2026-K147"
+    ],
+    [
+      "reposicion-corregir",
+      "reposicion.html?numero=PD-2026-K143"
+    ],
+    [
       "capacitacion",
-      "capacitacion.html"
+      "grupos.html?perfil=capacitacion"
+    ],
+    [
+      "grupo-capacitacion",
+      "grupo.html?folio=APD-G-2026-004&perfil=capacitacion"
+    ],
+    [
+      "grupo-en-curso-capacitacion",
+      "grupo.html?folio=APD-G-2026-003&perfil=capacitacion"
     ],
     [
       "revisar-ultima-oportunidad",
       "revisar.html?folio=APD-S-2026-00062"
     ],
     [
+      "tramites-ultima-oportunidad",
+      "tramites.html"
+    ],
+    [
+      "tramites-sin-oportunidades",
+      "tramites.html"
+    ],
+    [
       "ventanilla",
       "ventanilla.html"
     ],
     [
+      "ventanilla-ficha",
+      "ventanilla.html?persona=84a21dbf-161e-4044-a213-f660eeb0b14c"
+    ],
+    [
+      "acreditaciones-directivo",
+      "acreditaciones.html?perfil=directivo"
+    ],
+    [
       "acreditacion-directivo",
-      "acreditacion.html?numero=PD-2025-K100&perfil=directivo"
+      "acreditacion.html?numero=PD-2026-K100&perfil=directivo"
+    ],
+    [
+      "grupos-directivo",
+      "grupos.html?perfil=directivo"
+    ],
+    [
+      "grupo-en-curso-directivo",
+      "grupo.html?folio=APD-G-2026-003&perfil=directivo"
     ]
   ],
-  "paginas": 113,
-  "presionados": 366,
-  "porTipo": {
-    "botón sin efecto visible": 1
-  },
-  "hallazgos": [
-    {
-      "estado": "corregir-observaciones",
-      "vista": "escritorio",
-      "tipo": "botón sin efecto visible",
-      "detalle": "a.salto «Ir al contenido»: con el teclado no lleva al contenido"
-    }
-  ]
+  "paginas": 147,
+  "presionados": 682,
+  "porTipo": {},
+  "hallazgos": []
 }

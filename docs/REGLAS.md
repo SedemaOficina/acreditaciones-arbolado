@@ -384,7 +384,7 @@ pone el cierre del grupo, no una persona (`cierre_de_grupo`).
 **Quién escribe.** Un cambio que no dice quién lo hace, o lo dice con un tipo que no existe, no se guarda
 (`contexto_invalido`, 29/12/2026).
 
-**Mínimos y máximos** (29/12/2026, por confirmar por Liber; P289): cada número de «Configuración» tiene en `apd.parametro` su
+**Mínimos y máximos** (decisión de Liber del 29/12/2026): cada número de «Configuración» tiene en `apd.parametro` su
 `minimo` y su `maximo`, que la base comprueba (`parametro_forma`) y la pantalla dice antes de guardar. Los tamaños se escriben en MB.
 
 **Pertenencia (P170).** Para la persona solicitante, el backend declara además el id de su cuenta en

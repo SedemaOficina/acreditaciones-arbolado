@@ -135,7 +135,7 @@ INSERT INTO apd.parametro (clave, valor, descripcion) VALUES
 -- A, operación: la administración (capacitación, sólo horarios y lugares del curso y del examen). B, plazos y umbrales de
 -- los lineamientos: sólo la administración, con el acuerdo de la Gaceta que lo funda. C, no se cambia desde la
 -- plataforma: lo cambia una versión nueva. El valor no cambia aquí, así que la regla no pide motivo ni deja bitácora.
--- Los enteros llevan además su mínimo y su máximo (29/12/2026; los rangos, por confirmar por Liber); los tamaños, en bytes.
+-- Los enteros llevan además su mínimo y su máximo (decisión de Liber del 29/12/2026); los tamaños, en bytes.
 UPDATE apd.parametro p SET nombre = c.nombre, nivel = c.nivel, tema = c.tema, tipo = c.tipo, minimo = c.minimo, maximo = c.maximo
   FROM (VALUES
   ('curso_hora_entrada', 'Hora de entrada del curso', 'A', 'curso_examen', 'hora', NULL::integer, NULL::integer),

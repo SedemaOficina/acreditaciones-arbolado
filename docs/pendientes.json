@@ -1038,17 +1038,15 @@
       "desde": "2026-12-29",
       "titulo": "Hallazgo del estándar de formularios 1.10.1: el correo acepta un emoji antes de la arroba",
       "recomendacion": "El formato de correo solo revisa la forma y deja pasar símbolos que ningún correo admite. Propuesta: aceptar antes de la arroba solo letras, números y los signos permitidos. Mientras, el proyecto lo resuelve por su cuenta (app/perfil-academico.js, correoPosible)."
-    },
-    {
-      "id": "P289",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-12-29",
-      "titulo": "Confirmar los mínimos y máximos de cada número de «Configuración»",
-      "recomendacion": "Ya están puestos los recomendados, para que un error de dedo no detenga el trámite (por ejemplo, 0 citas por horario). Se cambian uno por uno sin tocar las reglas. Falta que Liber los confirme."
     }
   ],
   "resueltos": [
+    {
+      "id": "P289",
+      "titulo": "Confirmar los mínimos y máximos de cada número de «Configuración»",
+      "como": "Liber confirmó los propuestos («Sí, con los límites propuestos»). La base los comprueba y la pantalla los dice antes de guardar.",
+      "fecha": "2026-12-29"
+    },
     {
       "id": "P256",
       "titulo": "Señal de que la lista del menú lateral sigue hacia abajo",

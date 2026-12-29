@@ -4342,11 +4342,12 @@ Bloque 3 de la auditoría del 29/12/2026, aprobado por Liber ese día.
 - Permisos en la base: los datos de un curso, los requisitos y los catálogos, sólo la administración y con motivo; la solicitud, sólo
   la propia persona; sin derecho a examen, sólo al cerrar el grupo. Un cambio sin decir quién lo hace no se guarda.
 - «Configuración»: cada número con su mínimo y su máximo (columnas nuevas `minimo` y `maximo` en `apd.parametro`); los tamaños, en MB.
-  Los valores quedan por confirmar (P289).
+  Liber confirmó los valores el 29/12/2026 (P289).
 - Facturas en pesos y con el total en cifras; correos sin símbolos imposibles (P288 para el estándar); nombres comparados igual en la
   pantalla y en la base; aniversario del 29 de febrero igual en las dos; al cambiar la contraseña se cierran las demás sesiones.
 - Orden de bloqueo al cargar documentos, para que dos cambios a la vez no se traben; índice nuevo en las correcciones.
 - Pruebas nuevas: `probar-permisos.mjs` (55 escrituras por 17 contextos), `probar-alteradas.mjs` (19 de 19 reglas alteradas
   detectadas), dos escenarios de concurrencia y `SOLO=limites`. Cinco comprobaciones del sitio que pasaban con la lista vacía ya no.
 - `npm run auditar`: sus 549 avisos eran falsos (texto para el lector de pantalla, enlaces con espacio suficiente, vistas de la
-  entrada y el menú de pruebas). Ya no los cuenta, revisa cuatro pantallas a la vez y sale con error si halla algo.
+  entrada y el menú de pruebas). Ya no los cuenta, revisa cuatro pantallas a la vez y sale con error si halla algo. Hoy: 147 pantallas, 682 botones, sin hallazgos;
+  con fallas puestas a propósito en una copia, las halla.

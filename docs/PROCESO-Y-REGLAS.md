@@ -549,7 +549,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 
-**R72.** Configuración desde la plataforma (decisiones del 13/12/2026), pantalla «Configuración», en tres niveles: A, operación; B, plazos y umbrales, con el acuerdo de la Gaceta que los funda; C, no se abre. Qué incluye cada nivel y quién lo cambia está en la tabla «Niveles de la configuración» de este documento. Cada número tiene un mínimo y un máximo, que la pantalla dice y la base comprueba (29/12/2026; los valores, por confirmar: P289). La calificación mínima, la duración y la asistencia de cada curso, los requisitos y los catálogos los cambia sólo la administración, con motivo (Liber, 29/12/2026). Todo cambio aplica hacia adelante y queda en la bitácora con su motivo.
+**R72.** Configuración desde la plataforma (decisiones del 13/12/2026), pantalla «Configuración», en tres niveles: A, operación; B, plazos y umbrales, con el acuerdo de la Gaceta que los funda; C, no se abre. Qué incluye cada nivel y quién lo cambia está en la tabla «Niveles de la configuración» de este documento. Cada número tiene un mínimo y un máximo, que la pantalla dice y la base comprueba (Liber, 29/12/2026). La calificación mínima, la duración y la asistencia de cada curso, los requisitos y los catálogos los cambia sólo la administración, con motivo (Liber, 29/12/2026). Todo cambio aplica hacia adelante y queda en la bitácora con su motivo.
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 
