@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.186 | 29/12/26, 12:34 p.m. | Une #169: la acreditación se emite el día del examen (bloque 243) |
 | 0.185 | 29/12/26, 10:55 a.m. | Une #170: correcciones de la demostración y del acuse (bloque 242, P282 y P283) |
 | 0.184 | 29/12/26, 3:48 a.m. | Une #168: operar en el Vivero sin internet (bloque 241, P218) |
 | 0.183 | 29/12/26, 2:24 a.m. | Une #167: la bandeja de revisión marca los atrasos en días hábiles (bloque 240, cierra P199) |
