@@ -4271,6 +4271,24 @@ Cierra P199. Liber lo aprobó el 29/12/2026.
 - Pruebas: `SOLO=visual` revisa el último día del plazo, el siguiente, un sábado, un día inhábil y otro plazo; `probar-volumen`, al día.
 - Correos, base y lineamientos, sin cambios (el art. 29 ya dice diez días).
 
+## 2026-12-29 · Bloque 241 · Operar en el Vivero sin internet
+
+Pedido de Liber del 29/12/2026: que un corte de internet o de luz no detenga el trabajo ni pierda lo marcado (P218).
+
+- Asistencia y pase de lista del examen: sin señal se guardan en el equipo, con la hora real, y se envían solos al volver. Un aviso
+  dice cuántos registros esperan; si alguno no se acepta, queda a la vista con su motivo. Pieza nueva: `sitio/app/cola-envio.js`.
+- Asistencia: lo marcado sin guardar se conserva si la página se cierra o se apaga el equipo.
+- Pase de lista: sin conexión no se generan códigos; salen al volver la señal.
+- Cita de cotejo documental: si se corta a la mitad, «Cotejo documental» la señala y al abrirla ofrece seguir donde iba o empezar de
+  nuevo. Los documentos se bajan al abrir la cita, para verlos aunque se vaya la señal. El resultado se registra con conexión.
+- Sin señal, un enlace a otra pantalla avisa en vez de perder la que está abierta.
+- Lo que halló la revisión del PR: la sesión que vence durante el corte ya no cierra la pantalla; un «No llegó» tardío no quita a
+  quien ya empezó su examen; y si la persona cargó otro documento a media cita, se pide compararlo otra vez.
+- Límites: la pantalla debe estar abierta antes del corte; y lo pendiente vive en ese equipo y en la cuenta de quien lo marcó.
+- Menú de pruebas: «Quitar la conexión» en Asistencia, Aplicación de examen y Atender una cita.
+- Contrato de la API: apartado «Lo que llega tarde». Decisión SIA 8, cambiada. Correos, base y lineamientos, sin cambios.
+- Pruebas: `SOLO=sin-internet`, con la red del navegador apagada, en teléfono y en computadora.
+
 ## 2026-12-29 · La acreditación se emite el día del examen
 
 Decisiones de Liber del 29/12/2026. El número de bloque lo pone quien une.
