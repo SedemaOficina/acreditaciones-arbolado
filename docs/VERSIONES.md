@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.181 | 28/12/26, 6:57 p.m. | Une #162: estándares de acceso 1.1 y de errores y avisos 1.0, y formularios 1.10.1 (bloque 238) |
 | 0.180 | 28/12/26, 5:23 p.m. | Une #164: recuperar la cuenta sin acceso al correo (bloque 237) |
 | 0.179 | 28/12/26, 4:55 p.m. | Une #163: «Configuración» avisa antes de perder un cambio sin guardar (bloque 236) |
 | 0.178 | 28/12/26, 2:36 p.m. | Une #161: plazo de corrección ampliado por falla del sistema (bloque 235) |
