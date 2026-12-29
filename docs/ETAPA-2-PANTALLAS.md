@@ -33,7 +33,7 @@ Quién puede hacer cada cosa lo decide la base con parámetros (`perfiles_arman_
 | Pantalla | Página | Qué hace |
 |---|---|---|
 | Acceso para personal | `acceso-personal.html` | La página de entrada del estándar de acceso, con usuario y contraseña del SIA; abre el inicio de cada perfil. La contraseña olvidada se pide a soporte. Se llega desde el pie de la portada y al cerrar sesión. Si el SIA ya tiene su pantalla de entrada, el enlace lleva a ella y ésta se quita (P27) |
-| Revisión documental | `revision.html` | Solicitudes enviadas, arriba la que más espera. Búsqueda y filtros por acreditación, nueva o renovación y revisión. Señala carrera por clasificar, perfil que podría no cumplir y documentos corregidos |
+| Revisión documental | `revision.html` | Solicitudes enviadas, arriba la que más espera, en días hábiles: ámbar si el plazo está por vencer y rojo, atrasada, si ya pasó. Búsqueda y filtros por acreditación, nueva o renovación y revisión. Señala carrera por clasificar, perfil que podría no cumplir y documentos corregidos |
 | Revisar una solicitud | `revisar.html?folio=` | Un paso por documento, con el documento al lado y «Qué revisar»; «Perfil», solo en dictaminador; «Resultado» y «Fecha de la cita». En una solicitud reenviada se revisa lo corregido |
 | Cotejo documental | `citas.html` | Citas del día, con «Hoy», los siguientes cinco días hábiles e «Ir a una fecha». La búsqueda abarca todos los días |
 | Atender una cita | `cotejo.html?folio=` | Pasos: «¿Es la persona?», un paso por documento original, «Pago» y «Resultado». Aquí también se puede pedir la factura a nombre de la persona, con su constancia |
@@ -209,6 +209,6 @@ vuelve a leer antes de guardar y comprueba después). La API tiene que dar lo mi
 Todo está en `docs/PENDIENTES.md`. Lo que más pesa para estas pantallas:
 
 - Cuentas y perfiles del personal en el SIA (P27) y la carga del padrón de Kobo (P20 y P22).
-- Citas por horario y duración (P69), cierre nocturno de pausas (P80) y conteo en días hábiles en la bandeja (P199).
+- Citas por horario y duración (P69) y cierre nocturno de pausas (P80).
 - Banco de dictaminador técnico (P74), regla con la práctica (P83), redondeo (P88) y tiempo adicional (P89).
 - Entrega el mismo día del examen (P10), cancelación (P120) y cuota y horario de la reposición (P140).

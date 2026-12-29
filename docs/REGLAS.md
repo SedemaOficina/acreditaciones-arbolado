@@ -336,10 +336,10 @@ Parámetros editables (su cambio queda en la bitácora, `cambio_parametro`), en 
 | Parámetro | Valor | Uso |
 |---|---|---|
 | `dias_habiles_cita` | 20 | La cita de cotejo documental, al validar y al dar una cita nueva: del siguiente día hábil al día 20 hábil (`cita_fuera_de_plazo`); el calendario de «Revisar» y de «Cita de cotejo documental» y su ayuda dicen el rango |
-| `dias_habiles_revision` | 10 | «Mis trámites» dice hasta cuándo se revisa una solicitud enviada |
+| `dias_habiles_revision` | 10 | «Mis trámites» dice hasta cuándo se revisa una solicitud enviada; la bandeja de revisión la marca en ámbar desde 3 días hábiles antes de que venza y atrasada al pasarlo |
 | `dias_habiles_correccion` | 20 | «Mis trámites» dice «Corrige a más tardar el …», con la ampliación si ese día falló el sistema (`apd.limite_correccion`); todavía no hay tarea que cierre la solicitud al vencer (P23) |
 
-La bandeja de revisión todavía marca la espera en días naturales con los valores de prueba 3 y 10 (P199, abierto).
+La bandeja cuenta igual que `apd.dias_habiles_entre`: el día en que llegó la solicitud no cuenta, y los sábados, domingos y días inhábiles tampoco (P199, 29/12/2026).
 
 ## Permisos
 

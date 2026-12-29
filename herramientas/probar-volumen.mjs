@@ -295,7 +295,7 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
   await paso('bandeja', async () => {
     // M8: la bandeja resume cuántas llevan más tiempo
     await ir('revision.html', '[data-filas] tr');
-    comprueba(/con 10 días o más/.test(await texto('[data-cuenta]')), t('bandeja: la cuenta dice cuántas llevan 10 días o más'));
+    comprueba(/\d+ con más de 10 días hábiles/.test(await texto('[data-cuenta]')), t('bandeja: la cuenta dice cuántas pasaron de 10 días hábiles'));
 
   });
 

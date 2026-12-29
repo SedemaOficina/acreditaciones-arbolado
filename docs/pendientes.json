@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "grupos": [
     {
       "id": "direccion",
@@ -612,15 +612,6 @@
       "titulo": "Dictaminador: qué cuenta como «dos años consecutivos» con la acreditación de poda",
       "recomendacion": "Sesión de trabajo del 23/10/2026: para pedir por primera vez la de dictaminador hace falta la de poda y derribo durante al menos 2 años consecutivos. El sistema lo aplica así (propuesta para confirmar): se cuenta desde la emisión de la primera acreditación de poda de una cadena sin cortes que llega al día de la solicitud, y la de poda debe estar vigente ese día; una renovación emitida dentro de la ventana de renovación tardía (hasta meses_despues_renovacion, 12 meses, después del vencimiento) no corta la cuenta; una tramitada como nueva después de esa ventana la empieza otra vez. La renovación de dictaminador sigue pidiendo sólo la poda vigente. Los años son el parámetro anios_poda_dictaminador. Confirmar con la Dirección y llevarlo a los lineamientos (requisitos del dictaminador).",
       "lineamientos": "Anteproyecto 0.5: requisitos del dictaminador. Por incorporar."
-    },
-    {
-      "id": "P199",
-      "grupo": "liber",
-      "bloquea": "etapa 2",
-      "desde": "2026-10-24",
-      "titulo": "Plazos de P02: falta que la bandeja de revisión marque con los 10 días hábiles",
-      "recomendacion": "Ya están como parámetros editables dias_habiles_revision (10), dias_habiles_correccion (20) y dias_habiles_cita (20, P205), y «Mis trámites» dice «Corrige a más tardar el …» y hasta cuándo se revisa (26/10/2026). Falta la bandeja: hoy marca la espera en días naturales con los valores de prueba de 3 (ámbar) y 10 (atrasada). Recomendación: contar la espera en días hábiles y marcarla atrasada al pasar dias_habiles_revision, en ámbar desde 3 días hábiles antes; cambia el texto «N días» de la bandeja y sus pruebas. También falta la tarea diaria que cierre la solicitud al vencer el plazo para corregir (P23).",
-      "lineamientos": ""
     },
     {
       "id": "P200",
@@ -2113,6 +2104,12 @@
       "titulo": "Quien ya no puede entrar a su correo no tiene cómo recuperar su cuenta",
       "como": "Va a la sede o a su cita con su identificación oficial. Atención de trámites o Administración comprueba su identidad y registra el correo nuevo en «Corregir un dato», con motivo. Se avisa al correo anterior y al nuevo (C4), se cierran sus sesiones y queda en «Datos corregidos» y en la bitácora. La persona crea otra contraseña con el código que llega al correo nuevo; el personal no la ve ni la pone. En el SIA, el servidor deja además sin efecto los códigos ya enviados al correo anterior.",
       "fecha": "2026-12-28"
+    },
+    {
+      "id": "P199",
+      "titulo": "Plazos de P02: que la bandeja de revisión marque con los 10 días hábiles",
+      "como": "La bandeja, el menú y los indicadores cuentan la espera en días hábiles, sin sábados, domingos ni los días inhábiles del calendario. En ámbar desde 3 días hábiles antes de que venza dias_habiles_revision y atrasada al pasarlo: con 10, ámbar del 7 al 10 y atrasada desde el 11. Si cambia el parámetro o el calendario, la bandeja lo sigue. La tarea que cierra la solicitud cuyo plazo para corregir venció sigue en P23 y P222.",
+      "fecha": "2026-12-29"
     }
   ],
   "aplicado_hasta": "2026-10-27T05:59:59.000Z"
