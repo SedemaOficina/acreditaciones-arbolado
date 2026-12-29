@@ -792,7 +792,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   bien(t('cuenta: el fallo de envío se avisa y la captura se conserva'));
 
   // Menú de pruebas (el del estándar «menu-de-pruebas», 26/12/2026): la barra siempre a la vista, sin abrir nada
-  await page.goto(BASE + 'solicitud.html');
+  await page.goto(BASE + 'solicitud.html'); await page.waitForURL(/entrar\.html/); // sin sesión pasa a «Entrar»: se mira ya ahí
   await menuListo(page);
   comprueba(/Fase [1-7] de 7: /.test(await page.textContent('.entorno-pruebas [data-fase]')) && await page.locator('.entorno-pruebas [data-fase] a[target="_blank"]').count() === 1,
     t('siempre a la vista: la fase del trámite y el enlace a «Proceso y reglas»'));
@@ -811,7 +811,7 @@ async function recorrido(navegador, ancho, alto, sufijo) {
   {
     const cm = await navegador.newContext({ timezoneId: ZONA, viewport: { width: ancho, height: alto } });
     const pm = await cm.newPage();
-    await pm.goto(BASE + 'solicitud.html');
+    await pm.goto(BASE + 'solicitud.html'); await pm.waitForURL(/entrar\.html/); // sin sesión pasa a «Entrar»: el menú se lee ya ahí
     opcionesCasos = await casosDelMenu(pm);
     await cm.close();
   }
