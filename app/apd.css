@@ -210,7 +210,7 @@
 /* Una opción que no aplica se oculta (revelado progresivo, 11/12/2026): el display:flex de .opcion-fila del estándar le gana al
    [hidden] del núcleo. Lo mismo para la lista de un campo que se queda sin opciones. */
 .opcion-fila[hidden], .opcion[hidden], .select[hidden] { display: none; }
-/* Espera de 10 días o más (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): «te toca actuar» atrasada, en rojo con el
+/* Espera que pasó el plazo de revisión (decisión 3 a de Liber, auditoría 2026-10-20, C6-04): «te toca actuar» atrasada, en rojo con el
    texto «N días · atrasada». Desde la 1.9.0 es pieza del estándar (P191, data-plazo="atrasada" del módulo «estado», también
    con colores forzados). */
 /* Folios, botones y fechas de las tablas del personal no se parten, y la etiqueta de estado se parte en teléfono y va en

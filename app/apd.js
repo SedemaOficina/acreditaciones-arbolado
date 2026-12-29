@@ -1295,6 +1295,12 @@
     for (let k = 0; k < n;) { d = sumaDias(d, 1); if (esHabil(d)) k += 1; }
     return d;
   }
+  /* Días hábiles después de la primera fecha y hasta la segunda, inclusive, como apd.dias_habiles_entre */
+  function habilesEntre(desde, hasta) {
+    let n = 0;
+    for (let d = String(desde).slice(0, 10); d < hasta;) { d = sumaDias(d, 1); if (esHabil(d)) n += 1; }
+    return n;
+  }
   /* La cita de cotejo se da dentro de los dias_habiles_cita días hábiles siguientes (P205, decisión de Liber del 26/10/2026;
      sustituye al límite de 6 meses): del siguiente día hábil después de «desde» (hoy, o el día de la cita perdida) al
      último del plazo, contado desde hoy. La base: cita_fuera_de_plazo. */
@@ -1426,7 +1432,7 @@
     plural, normalizaBusqueda, paraTi, observacionDe,
     leeSesion, guardaSesion, cierraSesion, anotaUso, quedaSesion, contrasenaCorrecta, personaDeSesion, requiereSesion, destinoPropio, nombreCompleto, nombreDeArchivo,
     solicitudesDe, renovacionAntesDeCotejo, acreditacionesDe, situacion, iniciaEn, fechasDeVigencia, vigenciaNueva, renovadaCon, renuevaA, parametro, parametroTexto, curso, cursoDelGrupo, REGLAS_DEL_GRUPO, lugarCurso, lugarExamen, horaExamen, examenDe, firmante, informes, puedeCambiar, problemaDeValor, diasInhabiles, sede, pago, activa, limpia, opciones,
-    podaContinuaDesde, esHabil, diaFinal,
+    podaContinuaDesde, esHabil, habilesEntre, diaFinal,
     perfilesCancelan, perfilesAsignan, perfilesArman, perfilesCancelanSolicitud, perfilesMaterial, REPOSICION_ABIERTA, estadoReposicion, reposicionesDe, reposicionAbierta, porQueNoReponer, cuotaReposicion, moneda,
     el, lineaDatos, estado, estadoSolicitud, nombrePersonal, sigueEn, hhmm, icono, pintaAviso, avisoQuieto, tituloPasos, datosLista, pintaSesion, pintaCorte, adscripcionPares, adscripcionDe, llenaAdscripcion, adscripcionAnterior,
     perfilAcademico, SUPERIORES, correoEnUso, correoEnUsoTexto, avisa, materialPublicado, examenesPorPreparar, CON_MATERIAL, tamano,
