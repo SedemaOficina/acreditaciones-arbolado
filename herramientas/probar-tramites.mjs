@@ -28,15 +28,16 @@ async function cancela(pg, folio, pid, quien) {
   if (quien === 'persona') {
     await A.va(pg, 'tramites.html'); await pg.click(`[data-cancelar-solicitud="${folio}"]`);
     await pg.locator('dialog[open] input[name=motivo]').first().check(); await pg.fill('#confirmacion-cancelar', 'CANCELAR');
-    await pg.locator('dialog[open] [data-accion="enviar"]').click();
+    await Promise.all([pg.waitForEvent('load'), pg.locator('dialog[open] [data-accion="enviar"]').click()]); // «Mis trámites» se recarga sola
   } else {
     await A.va(pg, `ventanilla.html?persona=${pid}`); await pg.click(`[data-cancelar-solicitud="${folio}"]`);
     await pg.waitForSelector('#dlg-cancelar-personal[open]'); await pg.check('#cancelar-personal input[value="persona_pidio"]', { force: true });
     await pg.fill('#motivo-cancelar', motivo); await pg.fill('#cancelar-personal [name="confirmacion"]', 'CANCELAR');
     await pg.click('#cancelar-personal [data-accion="enviar"]');
   }
-  await pg.waitForFunction(async (f) => (await APD.cargar()).solicitud.find((s) => s.folio === f).estado === 'cancelada', folio);
-  await pg.waitForTimeout(500); await A.quieta(pg); // la página se recarga sola al cancelar
+  // Sólo con la página completa: a media recarga, APD ya existe y le falta lo que usa
+  await pg.waitForFunction(async (f) => document.readyState === 'complete' && (await APD.cargar()).solicitud.find((s) => s.folio === f).estado === 'cancelada', folio);
+  await A.quieta(pg);
 }
 
 // ── Los cuatro cursos, de la solicitud a la verificación pública. Dictaminador renovación va después de renovar la poda, con la
