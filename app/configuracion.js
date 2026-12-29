@@ -85,7 +85,7 @@
         const suyas = new Set(datos.inscripcion.filter((i) => i.activa && grupos.has(i.grupo_id)).map((i) => i.solicitud_id));
         const quienes = datos.solicitud.filter((s) => suyas.has(s.id) && s.estado === 'inscrita');
         if (quienes.length) {
-          APD_CORREO.muestra($('[data-resultado]'), { clave: 'G2', caso: 'lugar', para: 'personal', datos: { que, lugar: que === 'curso' ? APD.lugarCurso(datos) : APD.lugarExamen(datos) },
+          APD_CORREO.muestra($('[data-resultado]'), { clave: 'G2', caso: 'lugar', para: 'personal', datos: { que, enSede: APD.enLaSede(datos, que === 'curso' ? APD.lugarCurso(datos) : APD.lugarExamen(datos)), lugar: que === 'curso' ? APD.lugarCurso(datos) : APD.lugarExamen(datos) },
             a: quienes.map((s) => APD_CORREO.de(datos.solicitante.find((x) => x.id === s.solicitante_id))) });
         }
       }

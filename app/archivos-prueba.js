@@ -668,7 +668,19 @@
       const c = g && cursoDe(g);
       return c ? { ins, g, c } : null;
     };
+    /* Hora real del último hecho de esta prueba en cada grupo. El que se cierra solo guarda lo que valía entonces; sin ninguno,
+       terminó antes de la prueba y guarda lo que había al empezarla */
+    const tocado = new Map();
     return { aplica, avanza };
+    /* Lo que el grupo guarda al terminar o cancelarse, como apd.grupo_cambio: el lugar y las horas que valían entonces, no los
+       que se pongan después en «Configuración» (decisión 2026-12-29) */
+    function lugarYHoras(g, en) {
+      const valia = (clave) => {
+        const despues = (d.configuracion_historial || []).filter((h) => h.entidad === 'parametro' && h.id === clave && (!en || t.ms(h.en) > t.ms(en))).sort((a, b) => t.ms(a.en) - t.ms(b.en))[0];
+        return String((despues ? despues.antes : global.APD.parametroTexto(d, clave)) || '').trim();
+      };
+      return { curso_lugar: valia('curso_lugar') || g.sede, hora_salida: valia('curso_hora_salida') || '15:00', examen_lugar: valia('examen_lugar') || g.sede, examen_hora: g.examen_hora || valia('examen_hora') || null };
+    }
     /* Los grupos empiezan y se cierran solos (P124; decisión de Liber del 22/12/2026), como apd.avanzar_grupos: el confirmado
        pasa a «en curso» el primer día de su curso; el que ya terminó se cierra cuando cada persona tiene su examen o una
        asistencia que ya no llega al mínimo (sin derecho a examen, como apd.grupo_cambio_aplicar). */
@@ -681,11 +693,13 @@
         if (g.estado !== 'en_curso' || !c || fechaExamen(g, c) >= hoy || global.APD.porResolver(d, g).length) continue;
         const cierre = `${global.APD.sumaDias(fechaExamen(g, c), 1)}T00:10:00-06:00`;
         for (const i of activas(g.id)) if (!conExamen(i.id)) ponSol(i.solicitud_id, { estado: 'sin_derecho_examen', estado_desde: cierre });
-        ponGrupo(g, { estado: 'concluido', estado_desde: cierre });
+        ponGrupo(g, Object.assign({ estado: 'concluido', estado_desde: cierre }, lugarYHoras(g, tocado.get(g.id))));
       }
     }
     function aplica(e) {
       const en = t.alCorte(e.en);
+      const suya = e.registro ? e.registro.inscripcion_id : e.inscripcion_id;
+      tocado.set(e.grupo_id || (d.inscripcion.find((i) => i.id === suya) || {}).grupo_id, e.en);
       // Los arma, cambia y cancela quien puede (perfiles_arman_grupos; la base: grupos_sin_permiso). Los eventos guardados
       // antes del 24/12/2026 no llevan perfil
       if (['crear', 'agregar', 'baja', 'cancelar'].includes(e.tipo) && e.perfil && !global.APD.perfilesArman(d).includes(e.perfil)) return;
@@ -805,7 +819,7 @@
       } else if (e.tipo === 'cancelar') {
         if (!['en_integracion', 'confirmado'].includes(g.estado) || !String(e.motivo || '').trim()) return;
         for (const ins of activas(g.id)) baja(ins, `Grupo cancelado: ${e.motivo}`, en);
-        ponGrupo(g, { estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo });
+        ponGrupo(g, Object.assign({ estado: 'cancelado', estado_desde: en, motivo_cancelacion: e.motivo }, lugarYHoras(g, e.en)));
       } else if (e.tipo === 'cupo') {
         // Ajuste de un caso (configuración, bloque 4; decisión de Liber del 13/12/2026), como apd.grupo_cambio: el área de
         // Instructores y Capacitación o la administración, sólo en integración, con motivo, entre el cupo mínimo (o las

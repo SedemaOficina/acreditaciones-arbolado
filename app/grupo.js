@@ -185,7 +185,7 @@
     // Se guarda en HH:MM («09:00»); se lee sin cero («9:00», decisión de Liber del 13/12/2026)
     const horaEntradaGuardada = String(APD.parametroTexto(datos, 'curso_hora_entrada') || '09:00').slice(0, 5);
     const horaEntrada = APD.hhmm(horaEntradaGuardada);
-    const horaSalida = APD.hhmm(APD.parametroTexto(datos, 'curso_hora_salida') || '15:00');
+    const horaSalida = APD.horaSalida(datos, g);
     const hm = (t) => String(t).replace(/^0/, '');
     const pares = [];
     if (g.fecha_inicio) {
@@ -196,7 +196,7 @@
         ['Primer día', fechaCorta(g.fecha_inicio)], [`Último día (${APD.diaFinal(x.c).toLowerCase()})`, fechaCorta(x.ultimo)],
         ['Hora de entrada', APD.hhmm(g.hora_entrada) || horaEntrada], ['Hora de salida', horaSalida],
         ['Persona instructora', g.instructor ? P.nombreInstructor(g.instructor) : 'Sin asignar'],
-        ['Lugar del curso', APD.lugarDelGrupo(datos, g)], ['Lugar del examen', [APD.lugarExamen(datos), APD.horaExamen(datos, g) && `a las ${hm(APD.horaExamen(datos, g))}${g.examen_hora ? ' (hora de este grupo)' : ''}`].filter(Boolean).join(', ')]);
+        ['Lugar del curso', APD.lugarDelGrupo(datos, g)], ['Lugar del examen', [APD.lugarExamen(datos, g), APD.horaExamen(datos, g) && `a las ${hm(APD.horaExamen(datos, g))}${g.examen_hora && !['concluido', 'cancelado'].includes(g.estado) ? ' (hora de este grupo)' : ''}`].filter(Boolean).join(', ')]);
     }
     if (g.estado === 'cancelado') pares.push(['Motivo de la cancelación', g.motivo_cancelacion || ''], ['Cancelado el', fechaCorta(g.estado_desde)]);
     $('[data-datos]').replaceChildren(pares.length ? APD.datosLista(pares) : '');
