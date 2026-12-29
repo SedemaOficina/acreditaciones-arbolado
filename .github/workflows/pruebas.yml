@@ -115,6 +115,9 @@ jobs:
       - name: probar-menu (todas las paradas del menú de pruebas, en teléfono y computadora; 26/12/2026)
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh probar-menu npm run probar-menu
+      - name: probar-tramites (trámites completos y encadenados de la misma persona, en teléfono y computadora; 29/12/2026)
+        if: ${{ !cancelled() }}
+        run: bash herramientas/en-github.sh probar-tramites npm run probar-tramites
       - name: revisar-acomodos (avisos partidos, pasos corridos, columnas angostas; reporte de Liber del 14/12/2026)
         if: ${{ !cancelled() }}
         run: bash herramientas/en-github.sh revisar-acomodos npm run acomodos

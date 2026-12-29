@@ -240,7 +240,8 @@ window.FORMKIT_OPCIONES = {
               if (!(s && s.solicitante_id === p.id && s.estado === 'enviada')) {
                 const op = APD.opciones(despues, p)[tipo];
                 return APD_ARCHIVOS_PRUEBA.retiraEnvio(folio, guardado).catch(() => {}).then(() => Promise.reject(APD.rechazo('No se envió tu solicitud',
-                  op && op.motivo ? op.motivo : 'Tu solicitud cambió en otra pestaña mientras la enviabas.', aTramites, 'conflicto')));
+                  s && s.solicitante_id === p.id && continua ? `Mientras la enviabas, su situación cambió a «${(APD.ESTADOS[s.estado] || {}).texto || s.estado}». Revisa en «Mis trámites» lo que sigue.`
+                    : op && op.motivo ? op.motivo : 'Tu situación cambió mientras la enviabas. Revisa tus trámites y, si no aparece, inicia otra vez la solicitud.', aTramites, 'conflicto')));
               }
               // Enviada: el núcleo borra el borrador y el proveedor, sus documentos (F1 7 y F4 M6: se quedaban en este
               // navegador y el menú los contaba como «documentos cargados aparte»)
