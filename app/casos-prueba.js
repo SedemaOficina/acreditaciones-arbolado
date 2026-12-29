@@ -72,10 +72,10 @@
         ['grupo', 'Con grupo confirmado', 'Ver las fechas del curso, qué llevar y la calificación mínima.',
           (p, s, acs, d) => s && s.estado === 'inscrita' && ['confirmado', 'en_curso'].includes((grupoDe(d, s) || {}).estado)],
         // El grupo del caso va del lunes 5 al viernes 9/10 (sesión de trabajo del 23/10/2026: de lunes a viernes): ya no es «hoy»
-        ['aprobada', 'Aprobó el examen', 'Ver que recoge su credencial en la oficina del Vivero.', (p, s) => s && s.estado === 'aprobada']
+        ['aprobada', 'Aprobó, pero su institución todavía debe', 'Ver que su acreditación espera a que la institución termine de pagar.', (p, s) => s && s.estado === 'aprobada']
       ]],
       ['Acreditación', [
-        ['por-recoger', 'Acreditación emitida, credencial por recoger', 'Ver cuándo y dónde recogerla.',
+        ['por-recoger', 'Aprobó: acreditación emitida, credencial por recoger', 'Ver cuándo y dónde recogerla.',
           (p, s, acs, d) => s && s.estado === 'acreditada' && !(acredDe(d, s) || {}).entregada_en],
         ['acreditada', 'Acreditación emitida y credencial entregada', 'Ver la acreditación vigente y la solicitud entre las anteriores.',
           (p, s, acs, d) => s && s.estado === 'acreditada' && Boolean((acredDe(d, s) || {}).entregada_en) && !activa(d, p)],
@@ -211,8 +211,8 @@
     'grupo-cancelado': 'Dice que su grupo se canceló y que está otra vez en espera, sin perder su antigüedad.',
     'grupo-por-confirmar': 'Dice «Grupo por confirmar» y que la fecha propuesta puede cambiar.',
     grupo: 'Dice las fechas, el horario y el lugar del curso, y qué día es el examen.',
-    aprobada: 'Dice «Aprobada», su calificación y dónde recoge la credencial.',
-    'por-recoger': 'Dice «Acreditación emitida» y dónde recoger la credencial.',
+    aprobada: 'Dice «Aprobada», su calificación y que su acreditación espera el pago de su institución.',
+    'por-recoger': 'Dice «Acreditación emitida», su calificación y dónde recoger la credencial.',
     acreditada: 'La acreditación sale «Vigente» y la solicitud, entre las anteriores.',
     'por-vencer': 'Dice «Vigente · por vencer», cuántos días faltan y ofrece «Renovar».',
     renovada: 'La primera dice «Vigente · ya renovada» y hasta cuándo se usa; la segunda, «Renovación por iniciar» y desde qué día.',
