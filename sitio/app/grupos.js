@@ -464,7 +464,7 @@
       const renov = curso()[1] === 'renovacion';
       const quite = SI_NO_INCLUYE;
       if (encimadas) {
-        const caben = van === 0 ? 'No hay a quién agregar.' : van === 1 ? 'Ya está marcada 1.' : `Ya están marcadas ${van}.`;
+        const caben = van === 0 ? 'Marque a quien quiera agregar.' : van === 1 ? 'Ya está marcada 1.' : `Ya están marcadas ${van}.`;
         return `${enEspera === 1 ? 'Espera 1 persona' : `Esperan ${enEspera} personas`} y ${encimadas === 1 ? 'una ya tiene' : `${encimadas} ya tienen`} otro curso esas fechas. ${encimadas === enEspera ? 'No hay a quién agregar.' : lugares < enEspera - encimadas ? `${lugares === 1 ? 'Cabe 1' : `Caben ${lugares}`}. ${caben}` : caben}`;
       }
       if (pedidas.length) return `Ya ${van === 1 ? 'está marcada la persona que eligió' : `están marcadas las ${van} personas que eligió`}. ${enEspera > van ? 'Marque a quien más quiera agregar.' : quite}`;

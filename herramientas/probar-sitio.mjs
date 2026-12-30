@@ -14522,6 +14522,11 @@ async function trabajoDelPersonal(navegador, ancho, alto) {
     const marcadas = await page.locator('[data-personas] .plan-casilla[value]:checked').count();
     const dice = await texto26(page, '[data-propuesta]');
     comprueba(/una ya tiene otro curso esas fechas/.test(dice) && dice.includes(marcadas === 1 ? 'marcada 1.' : `marcadas ${marcadas}.`), t(`agregar personas: dice que una ya tiene otro curso y cuenta las marcadas («${dice}», ${marcadas})`));
+    // Quien se eligió en la dirección es justo quien ya tiene curso: quedan las demás por marcar
+    await page.goto(BASE + `grupos.html?grupo=${G.folio}&personas=${espera[0].folio}`);
+    await page.waitForSelector('[data-personas] .plan-persona');
+    const elegida = await texto26(page, '[data-propuesta]');
+    comprueba(/Marque a quien quiera agregar\.$/.test(elegida) && await page.locator('[data-personas] .plan-casilla[value]:not(:disabled)').count() > 0, t(`agregar personas: si la elegida ya tiene curso, invita a marcar a las demás («${elegida}»)`));
   });
 
   /* C7-06 · Nadie a dos cursos en las mismas fechas: no se propone, y la versión de prueba lo rechaza como la base */
