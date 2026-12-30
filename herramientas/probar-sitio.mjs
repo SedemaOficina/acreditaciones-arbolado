@@ -14476,6 +14476,54 @@ async function trabajoDelPersonal(navegador, ancho, alto) {
     comprueba(/Este día es inhábil: reprograme/.test(await texto26(page, '[data-dia-inhabil]')) && /Inhábil/.test(await texto26(page, `[data-ir-dia="${dia}"]`)), t('la agenda conserva el día inhábil que tiene citas y lo dice'));
   });
 
+  /* E3-04 · Un día inhábil que otra ventana agregó, o agregó y desactivó: se dice, y el segundo intento sí guarda */
+  await abre(async ({ c, page }) => {
+    const p2 = await c.newPage();
+    for (const p of [page, p2]) { await p.goto(BASE + 'configuracion.html'); await p.waitForSelector('[data-inhabil-agregar]'); }
+    const agrega = async (p, dia) => { await p.click('[data-inhabil-agregar]'); await p.fill('#fecha', dia); await p.fill('#motivo_dia', 'Suspensión de labores'); await p.locator('.config-editor:not([hidden]) button[type="submit"]').click(); };
+    const envia = (p) => p.locator('.config-editor:not([hidden]) button[type="submit"]').click();
+    const dice = async (que) => { await p2.waitForFunction((x) => new RegExp(x).test((document.querySelector('.config-editor:not([hidden])') || {}).textContent), que); return texto26(p2, '.config-editor:not([hidden])'); };
+    await agrega(page, '11/12/2026');
+    await page.waitForURL(/hecho=inhabil/);
+    await agrega(p2, '11/12/2026');
+    comprueba(!/guarde otra vez/.test(await dice('No hizo falta guardarlo: ya es inhábil')), t('día inhábil: si otra persona ya lo agregó, lo dice y no pide guardar otra vez'));
+    await page.click('[data-dia="2026-12-11"]');
+    await page.click('dialog[open] [data-r="si"]');
+    await page.waitForURL(/hecho=desactivado/);
+    await envia(p2);
+    await dice('se desactivó');
+    await envia(p2);
+    await p2.waitForURL(/hecho=inhabil/);
+    comprueba(await p2.evaluate(() => APD.cargar().then((d) => d.dia_inhabil.find((x) => x.fecha === '2026-12-11').activo)) === true, t('día inhábil: tras el aviso, guardar otra vez sí lo guarda'));
+  });
+
+  /* C7-06 · «Agregar personas» y «Cambiar la semana» de un grupo, con alguien que ya tiene otro curso */
+  await abre(async ({ page }) => {
+    const G = datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio === '2026-12-28');
+    const suyas = datos.solicitud.filter((s) => datos.inscripcion.some((i) => i.activa && i.grupo_id === G.id && i.solicitud_id === s.id));
+    const G5 = datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio === '2026-12-21');
+    const de5 = datos.solicitud.filter((s) => datos.inscripcion.some((i) => i.activa && i.grupo_id === G5.id && i.solicitud_id === s.id));
+    const espera = datos.solicitud.filter((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === G.tipo_acreditacion && s.modalidad === G.modalidad && s.factura_id);
+    await page.route(/datos\/ficticios\.json/, async (ruta) => { const r = await ruta.fetch(); const d = await r.json(); const de = (s) => d.solicitud.find((x) => x.id === s.id);
+      de(espera[0]).solicitante_id = de5[0].solicitante_id; de(suyas[0]).solicitante_id = de5[1].solicitante_id;
+      d.grupo.find((g) => g.id === G5.id).fecha_inicio = '2026-12-28'; d.grupo.find((g) => g.id === G.id).fecha_inicio = '2027-01-04';
+      await ruta.fulfill({ response: r, json: d }); });
+    await page.goto(BASE + `grupos.html?grupo=${G.folio}&paso=2`);
+    await page.waitForSelector('#paso-semana:not([hidden])');
+    await page.click('[data-otra-semana] > summary');
+    const semana = page.locator('.arm-semana, tr, li', { hasText: 'Alguien ya tiene curso' }).last();
+    await semana.waitFor();
+    comprueba(/alguien del grupo ya tiene curso/.test(await page.locator('[data-leyenda-no]').textContent()), t('cambiar la semana: dice que alguien ya tiene curso, también en la leyenda'));
+    // El grupo del 28/12 completa su lista con quien espera; una de ellas ya va al otro grupo de esa semana
+    await page.unroute(/datos\/ficticios\.json/);
+    await page.route(/datos\/ficticios\.json/, async (ruta) => { const r = await ruta.fetch(); const d = await r.json(); d.solicitud.find((x) => x.id === espera[0].id).solicitante_id = de5[0].solicitante_id; d.grupo.find((g) => g.id === G5.id).fecha_inicio = '2026-12-28'; await ruta.fulfill({ response: r, json: d }); });
+    await page.goto(BASE + `grupos.html?grupo=${G.folio}`);
+    await page.waitForSelector('[data-personas] .plan-persona');
+    const marcadas = await page.locator('[data-personas] .plan-casilla[value]:checked').count();
+    const dice = await texto26(page, '[data-propuesta]');
+    comprueba(/una ya tiene otro curso esas fechas/.test(dice) && dice.includes(marcadas === 1 ? 'marcada 1.' : `marcadas ${marcadas}.`), t(`agregar personas: dice que una ya tiene otro curso y cuenta las marcadas («${dice}», ${marcadas})`));
+  });
+
   /* C7-06 · Nadie a dos cursos en las mismas fechas: no se propone, y la versión de prueba lo rechaza como la base */
   await abre(async ({ page }) => {
     const G = datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio === '2026-12-28');

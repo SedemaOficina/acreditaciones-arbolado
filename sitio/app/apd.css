@@ -652,7 +652,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .arm-marca[data-situacion="elegida"] { border: var(--b-2) solid var(--azul); background: var(--azul-cl); font-weight: var(--peso-fuerte); color: var(--azul); }
 .arm-hoy { font-size: var(--t-xs); font-weight: var(--peso-fuerte); color: var(--guinda); }
 .arm-inhabil { font-size: var(--t-xs); color: var(--pend-txt); }
-.arm-fecha { margin-block: 0; }
+.arm-fecha { margin-block: var(--e-3) 0; }
 .arm-dias { display: grid; gap: var(--e-2); margin-block-start: var(--e-2); }
 .arm-dias[hidden] { display: none; }
 .arm-dias-titulo { margin: 0; font-weight: var(--peso-medio); }
@@ -724,7 +724,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-tarjeta > .titulo-bloque { margin-block-start: 0; padding-block-start: 0; border-block-start: 0; }
 .gr-tarjeta > .bajada { margin-block: var(--e-1) var(--e-3); }
 .gr-le-toca { border-inline-start: var(--b-4) solid var(--guinda); }
-.gr-tarjeta > .tabla-marco { margin-block: 0; }
+.gr-tarjeta > .tabla-marco { margin-block: var(--e-3) 0; }
 /* El renglón de cada acreditación: nueva y renovación van juntas debajo */
 .gr-tabla .gr-acreditacion { margin-block: var(--e-4) var(--e-2); padding: 0; background: none; border: 0; }
 .gr-tabla .gr-acreditacion > th { display: block; background: var(--guinda-cl); color: var(--guinda); font-size: var(--t-base); border-radius: var(--r-ctrl); }
@@ -740,7 +740,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-nombre a.mono { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
 .gr-propio { margin-block-start: var(--e-1); font-size: var(--t-md); }
 .gr-propio a { display: inline-flex; align-items: center; min-height: var(--objetivo-min); }
-.gr-nota { margin-block: 0; }
+.gr-nota { margin-block: var(--e-3) 0; }
 .gr-tarjeta > .plegable { margin-block-start: var(--e-4); }
 .gr-aviso { margin-block-end: var(--e-5); }
 /* Las primeras semanas que se pueden, como botones: la elegida lleva palomita, borde y fondo */
@@ -769,7 +769,7 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .gr-pasos [data-estado="actual"] .gr-paso-que { color: var(--texto); }
 .gr-pasos [data-estado="actual"] .gr-paso-fecha { font-weight: var(--peso-fuerte); color: var(--texto); }
 .gr-sigue { margin-block-end: var(--e-5); border-inline-start: var(--b-4) solid var(--guinda); }
-.gr-sigue-accion { margin-block: 0; }
+.gr-sigue-accion { margin-block: var(--e-3) 0; }
 /* Sin huecos de más: en 1366 × 768 «Asignar y confirmar el grupo» queda a la vista sin bajar */
 .gr-sigue { padding-block: var(--e-5); }
 .gr-sigue > .bajada { margin-block-end: var(--e-3); }
