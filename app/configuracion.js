@@ -20,7 +20,7 @@
   const perfil = P.perfilDePrueba('administracion');
   const quien = P.quienEs(perfil);
   const TEMAS = [
-    ['curso_examen', 'Curso y examen', 'Dónde y a qué hora. Capacitación también los cambia.'],
+    ['curso_examen', 'Curso y examen', 'Los horarios y los lugares. Capacitación también los cambia.'],
     ['cotejo', 'Citas de cotejo documental', 'El horario en que se dan las citas.'],
     ['sede_informes', 'Sede e informes', 'Lo que la persona lee para llegar y para pedir informes.'],
     ['pago', 'Pago y factura', 'La cuenta donde se paga y quién emite la factura.'],
@@ -268,23 +268,26 @@
     $('#filtros').hidden = false;
     $('#filtros').addEventListener('submit', (e) => e.preventDefault());
     $('#buscar').addEventListener('input', (e) => {
-      // Cada palabra, por su inicio y sin acentos ni plural: «cita» no encuentra «capacitación»
-      const palabras = llano(e.target.value).trim().split(' ').filter(Boolean).map((w) => (w.length > 3 ? w.replace(/S$/, '') : w));
+      // Cada palabra, por su inicio y sin acentos ni plural: «cita» no encuentra «capacitación». «De», «del» o «la» no cuentan
+      const todas = llano(e.target.value).trim().split(' ').filter(Boolean);
+      const conSentido = todas.filter((w) => !/^(DE|DEL|LA|LAS|EL|LOS|Y|O|A|AL|EN|PARA|POR|CON|QUE|UN|UNA)$/.test(w));
+      const palabras = (conSentido.length ? conSentido : todas).map((w) => (w.length > 3 ? w.replace(/S$/, '') : w));
       const esta = (texto) => palabras.every((w) => texto.includes(` ${w}`));
       if (palabras.length && !estaban) estaban = new Set(grupos.filter((g) => g.open));
       let n = 0;
       for (const { g, titulo, filas } of indice) {
         const porTitulo = esta(titulo);
-        let vistas = 0;
+        let coinciden = 0;
         for (const { li, texto } of filas) {
-          // El valor que se está cambiando no se esconde
-          li.hidden = !(porTitulo || esta(texto) || li.querySelector('.config-editor:not([hidden])'));
-          if (!li.hidden) vistas += 1;
+          // El valor que se está cambiando no se esconde, pero solo cuenta si coincide
+          const coincide = porTitulo || esta(texto);
+          li.hidden = !(coincide || li.querySelector('.config-editor:not([hidden])'));
+          if (coincide) coinciden += 1;
         }
         const editando = Boolean(g.querySelector('.config-editor:not([hidden])'));
-        g.hidden = !(porTitulo || vistas || editando);
+        g.hidden = !(porTitulo || coinciden || editando);
         g.open = palabras.length ? !g.hidden : editando || Boolean(estaban ? estaban.has(g) : g.open);
-        if (!g.hidden) n += vistas || 1;
+        n += coinciden || (porTitulo ? 1 : 0);
       }
       if (!palabras.length) estaban = null;
       $('[data-encontrados]').textContent = !palabras.length ? '' : n ? APD.plural(n, 'resultado', 'resultados') : 'Ningún valor coincide. Pruebe con otra palabra.';
