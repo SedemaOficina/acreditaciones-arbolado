@@ -212,6 +212,21 @@ nueva; prepara "$F2" "$MINIMO1"
 par "$F2" "$(OTRO_GRUPO dictaminador nueva 00000000-0000-4000-d000-000000000002)" "$(OTRO_GRUPO poda renovacion 00000000-0000-4000-d000-000000000003)"
 verifica "2f · Dos personas crean a la vez otro grupo en una semana que ya tiene uno (P149)" grupos_simultaneos "$REGLA_SIMULTANEOS" "$MIRA_SIMULTANEOS"
 
+# Dos grupos distintos inscriben a la vez a la misma persona, en la misma semana (auditoría 2026-12-29, C7-06): el candado sobre la
+# persona hace que B espere y encuentre el curso que A le dio
+DOS="SET session_replication_role = replica;
+  UPDATE apd.solicitud SET solicitante_id = (SELECT solicitante_id FROM apd.solicitud WHERE folio = 'APD-S-2026-00036') WHERE folio = 'APD-S-2026-00016';
+  INSERT INTO apd.grupo (id, folio, tipo_acreditacion, modalidad, integracion, fecha_inicio, dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo)
+  SELECT '00000000-0000-4000-d000-000000000004', 'APD-G-2026-904', 'dictaminador', 'nueva', 'combinado', '2026-12-28', dias_duracion, dias_minimos_asistencia, calificacion_minima, cupo_minimo, cupo_maximo
+    FROM apd.grupo WHERE folio = 'APD-G-2026-004';
+  RESET session_replication_role;"
+INSCRIBE() { echo "INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT s.id, g.id FROM apd.solicitud s, apd.grupo g WHERE s.folio = '$1' AND g.folio = '$2';"; }
+REGLA_DOS="SELECT count(*) = 1 FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id WHERE i.activa AND s.folio IN ('APD-S-2026-00036', 'APD-S-2026-00016')"
+MIRA_DOS="SELECT s.folio || '/' || g.folio FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id JOIN apd.grupo g ON g.id = i.grupo_id WHERE i.activa AND s.folio IN ('APD-S-2026-00036', 'APD-S-2026-00016')"
+nueva; q "$DOS" >/dev/null
+par "$F2" "$(INSCRIBE APD-S-2026-00036 APD-G-2026-004)" "$(INSCRIBE APD-S-2026-00016 APD-G-2026-904)"
+verifica "2g · A y B dan a la vez a la misma persona dos cursos en las mismas fechas (C7-06)" persona_en_otro_curso "$REGLA_DOS" "$MIRA_DOS"
+
 # ─────────────── 4 · Examen frente a baja y frente a corrección de asistencia (APD-S-2026-00021, grupo 003) ───────────────
 # El grupo 003 va del lunes 12 al viernes 16/10 (sesión del 23/10/2026: de lunes a viernes), con los días 1 y 2 capturados
 F4='2026-12-11 10:00-06'

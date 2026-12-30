@@ -68,6 +68,18 @@
       ? `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil puede cambiar ${editables.length === 1 ? '1' : editables.length}; los demás, solo consultarlos.`
       : `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil solo puede consultarlos.`;
 
+    /* Lo que un día inhábil deja por mover: sus citas y sus grupos, con su enlace (auditoría 2026-12-29, C8-02) */
+    function pintaPorMover(dia) {
+      const { citas, grupos } = P.loDelDia(datos, dia);
+      if (!citas.length && !grupos.length) return false;
+      const enlace = (href, texto) => el('a', { href: P.conPerfil(href, perfil), texto });
+      APD.avisoQuieto($('[data-por-mover]'), { tono: 'advertencia', titulo: `El ${fechaCorta(dia)} ya tenía citas o cursos: hay que moverlos`, texto: el('ul', { class: 'cola-lista' }, [
+        citas.length ? el('li', {}, [enlace(`citas.html?dia=${dia}`, `${APD.plural(citas.length, 'cita', 'citas')} de cotejo documental`), document.createTextNode(`: ${citas.length === 1 ? 'reprográmela' : 'reprográmelas'} en «Consulta de trámites».`)]) : null,
+        ...grupos.map((g) => el('li', {}, [enlace(P.fichaGrupo(g.folio, perfil), `Grupo ${g.folio}`), document.createTextNode(`, ${APD.nombreGrupo(g, datos)}: ${g.estado === 'en_integracion' ? 'cambie su semana' : g.estado === 'confirmado' ? 'está confirmado: acuerde con Capacitación cómo moverlo' : 'está en curso: avise a su persona instructora'}.`)]))
+      ].filter(Boolean)) });
+      return true;
+    }
+
     /* Lo que se acaba de hacer (después de guardar, la página se vuelve a cargar con ?hecho) */
     const hecho = params.get('hecho');
     if (hecho) {
@@ -76,9 +88,10 @@
       const RES = cc ? [`Cupos de ${APD.cursoLargo(cc.tipo_acreditacion, cc.modalidad)} cambiados`, `Ahora: de ${cc.cupo_minimo} a ${cc.cupo_maximo} personas. Aplica a los grupos que se creen desde hoy; los ya creados conservan su cupo.`]
         : hecho === 'parametro' && p && VIVOS.includes(p.clave) ? [`«${p.nombre}» cambiado`, `Ahora: ${legible(p)}. ${TOMAN_NUEVO}`]
         : hecho === 'parametro' && p ? [`«${p.nombre}» cambiado`, `Ahora: ${legible(p)}. Aplica desde hoy; los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.`]
-        : hecho === 'inhabil' ? [`${fechaCorta(params.get('fecha'))} agregado como día inhábil`, 'Ya no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Las citas y los grupos ya dados ese día no se mueven solos: revíselos.']
+        : hecho === 'inhabil' ? [`${fechaCorta(params.get('fecha'))} agregado como día inhábil`, 'Ya no cuenta en los plazos en días hábiles, ni para citas ni para cursos.']
           : hecho === 'desactivado' ? [`${fechaCorta(params.get('fecha'))} vuelve a ser hábil`, 'Cuenta otra vez en los plazos en días hábiles.'] : null;
       if (RES) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: RES[0], texto: RES[1], quien: quien.nombre });
+      if (RES && hecho === 'inhabil') pintaPorMover(params.get('fecha'));
       const rc = hecho === 'reduccion' && (datos.reduccion_cuota || []).find((x) => String(x.anio) === params.get('clave'));
       if (rc) FormKit.resultado($('[data-resultado]'), { tono: 'ok', titulo: `Reducción de ${rc.anio} guardada`, quien: quien.nombre, texto: `Ahora: ${reduccionTexto(rc)}. Los montos que ya se indicaron no cambian.` });
       /* El lugar nuevo se les avisa a quienes ya tienen grupo confirmado o en curso (decisión 7 a de la auditoría del
@@ -229,7 +242,23 @@
     // La prueba vive en la fecha simulada (fecha_corte): lo hecho hoy se registra ese día, a la hora real (con milésimas:
     // la hora identifica el cambio para retirarlo si la regla no lo aplicó)
     const ahora = () => { const n = new Date(); return `${datos.fecha_corte}T${n.toLocaleTimeString('en-GB', { timeZone: 'America/Mexico_City', hour12: false })}.${String(n.getMilliseconds()).padStart(3, '0')}-06:00`; };
-    function guardaYComprueba(evento, aplicado, que) {
+    /* Dos personas a la vez (auditoría 2026-12-29, E3-04): antes de guardar se vuelve a leer y, si lo que se veía ya cambió, no se
+       guarda y se dice quién lo cambió y qué dice ahora. Lo escrito sigue ahí: guardar otra vez ya es a sabiendas. de(datos) da el
+       valor que se compara; dice(valor), cómo se lee; pon(datos), lo que el formulario toma como visto. */
+    function sigueIgual({ entidad, id, de, dice, pon, vio }) {
+      return APD.cargar().then((d1) => {
+        const ahora1 = de(d1);
+        if (JSON.stringify(ahora1) === JSON.stringify(vio)) return null;
+        const h = ultimoCambio(d1, entidad, id).pop();
+        const [por, en] = h ? [h.por, h.en] : [ahora1 && ahora1.actualizada_por, ahora1 && ahora1.actualizada_en];
+        pon(d1);
+        return Promise.reject(APD.rechazo('No se guardó: cambió mientras usted lo editaba', `${por ? `${por === quien.usuario ? 'Usted lo cambió en otra ventana' : `Lo cambió ${nombreDe(por)}`} el ${fechaCorta(en, { hora: true })}. ` : ''}Ahora dice: ${dice(ahora1)}. Si de todos modos quiere el suyo, guarde otra vez.`, null, 'conflicto'));
+      });
+    }
+    function guardaYComprueba(evento, aplicado, que, visto) {
+      return (visto ? sigueIgual(visto) : Promise.resolve()).then(() => guardaEvento(evento, aplicado, que));
+    }
+    function guardaEvento(evento, aplicado, que) {
       const ev = A.guardaEventoConfiguracion(Object.assign({ perfil, por: quien.usuario, en: ahora() }, evento));
       if (!ev) return noGuardo(que)();
       return APD.cargar().then((d) => {
@@ -320,6 +349,7 @@
       enviar(payload) {
         const d = payload.datos;
         const p = actual;
+        const suyo = (x) => (x.parametro || []).find((y) => y.clave === p.clave) || p;
         let valor = String(d.valor || '').trim();
         const lugar = p.tipo === 'periodo_opcional' ? 'mant_dia' : 'valor';
         if (p.tipo === 'periodo_opcional') {
@@ -339,11 +369,12 @@
         const problema = APD.problemaDeValor(datos, p, valor);
         if (problema) return falla(lugar, problema);
         return guardaYComprueba({ tipo: 'parametro', clave: p.clave, valor, motivo: String(d.motivo || '').trim(), fundamento: String(d.fundamento || '').trim() },
-          (x) => APD.parametroTexto(x, p.clave) === valor, `el cambio de «${p.nombre}»`).then(() => ({ clave: p.clave }));
+          (x) => APD.parametroTexto(x, p.clave) === valor, `el cambio de «${p.nombre}»`,
+          { entidad: 'parametro', id: p.clave, vio: p.valor, de: (x) => suyo(x).valor, dice: (v) => legible(Object.assign({}, p, { valor: v })), pon: (x) => { actual = suyo(x); } }).then(() => ({ clave: p.clave }));
       },
       alFallar(e) { APD.muestraRechazo(e, form); },
       // Estándar 1.8.0 (B5-05): alEnviar recibe un objeto; un texto llegaría como {}
-      alEnviar(r) { alDia(form); location.href = `configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(r.clave)}`; }
+      alEnviar(r) { alDia(form); location.href = P.conHecho(`configuracion.html?${perfil !== 'administracion' ? `perfil=${perfil}&` : ''}hecho=parametro&clave=${encodeURIComponent(r.clave)}`); }
     });
 
     /* Cambiar los cupos de un curso (administración) */
@@ -368,6 +399,7 @@
       enviar(payload) {
         const d = payload.datos;
         const c = cursoActual;
+        const suyo = (x) => (x.curso || []).find((y) => idCurso(y) === idCurso(c)) || c;
         const entero = (v) => (/^\d{1,3}$/.test(String(v || '').trim()) ? Number(v) : NaN);
         const min = entero(d.cupo_minimo);
         const max = entero(d.cupo_maximo);
@@ -378,16 +410,18 @@
         return guardaYComprueba({ tipo: 'curso_cupo', tipo_acreditacion: c.tipo_acreditacion, modalidad: c.modalidad, cupo_minimo: min, cupo_maximo: max,
           motivo: String(d.motivo_cupo || '').trim(), fundamento: String(d.fundamento_cupo || '').trim() },
           (x) => (x.curso || []).some((y) => y.tipo_acreditacion === c.tipo_acreditacion && y.modalidad === c.modalidad && y.cupo_minimo === min && y.cupo_maximo === max),
-          `los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`).then(() => ({ curso: idCurso(c) }));
+          `los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`,
+          { entidad: 'curso', id: idCurso(c), vio: [c.cupo_minimo, c.cupo_maximo], de: (x) => [suyo(x).cupo_minimo, suyo(x).cupo_maximo], dice: (v) => `de ${v[0]} a ${v[1]} personas`, pon: (x) => { cursoActual = suyo(x); } }).then(() => ({ curso: idCurso(c) }));
       },
       alFallar(e) { APD.muestraRechazo(e, formCupo); },
-      alEnviar(r) { alDia(formCupo); location.href = `configuracion.html?hecho=cupo_curso&curso=${encodeURIComponent(r.curso)}`; }
+      alEnviar(r) { alDia(formCupo); location.href = P.conHecho(`configuracion.html?hecho=cupo_curso&curso=${encodeURIComponent(r.curso)}`); }
     });
 
     /* Registrar la reducción de un año o corregir la registrada (administración) */
     const formReduccion = $('#form-reduccion');
     const dmaDe = (iso) => APD.diaDe(iso).split('-').reverse().join('/');
     const agregaReduccion = $('[data-reduccion-agregar]');
+    const reduccionVista = Object.fromEntries((datos.reduccion_cuota || []).map((r) => [r.anio, r]));
     let anioAbierto = null; // el que se corrige; null al registrar uno nuevo
     function abreReduccion(r, boton, lugar) {
       anioAbierto = r ? r.anio : null;
@@ -416,10 +450,12 @@
         const igual = (x) => x.anio === regla.anio && x.porcentaje === r.porcentaje && APD.diaDe(x.vigente_desde) === r.vigente_desde && APD.diaDe(x.vigente_hasta) === r.vigente_hasta && x.oficio === r.oficio;
         if (reducciones.some(igual)) return falla('porcentaje', 'No cambió ningún dato: corrija lo que haga falta o cancele.');
         return guardaYComprueba(Object.assign({ tipo: 'reduccion_cuota', motivo: String(d.motivo_reduccion || '').trim() }, r, anio ? { anio } : {}),
-          (x) => (x.reduccion_cuota || []).some(igual), `la reducción de ${regla.anio}`).then(() => ({ anio: regla.anio }));
+          (x) => (x.reduccion_cuota || []).some(igual), `la reducción de ${regla.anio}`,
+          { entidad: 'reduccion_cuota', id: String(regla.anio), vio: reduccionVista[regla.anio] || null, de: (x) => (x.reduccion_cuota || []).find((y) => y.anio === regla.anio) || null,
+            dice: (v) => (v ? reduccionTexto(v) : 'sin reducción registrada'), pon: (x) => { const y = (x.reduccion_cuota || []).find((z) => z.anio === regla.anio); reduccionVista[regla.anio] = y; if (y) { anioAbierto = y.anio; ponValor('modo', 'corregir'); } } }).then(() => ({ anio: regla.anio }));
       },
       alFallar(e) { APD.muestraRechazo(e, formReduccion); },
-      alEnviar(r) { alDia(formReduccion); location.href = `configuracion.html?hecho=reduccion&clave=${r.anio}`; }
+      alEnviar(r) { alDia(formReduccion); location.href = P.conHecho(`configuracion.html?hecho=reduccion&clave=${r.anio}`); }
     });
 
     /* Agregar, desactivar o volver a marcar un día inhábil (administración) */
@@ -430,7 +466,9 @@
       abreEditor($('[data-editor-inhabil]'), agregaInhabil, $('[data-inhabil-agregar-marco]'), 'Agregar un día inhábil');
     }));
     $('[data-cancelar-inhabil]').addEventListener('click', () => cierraEditor(true));
-    const vuelveDia = (que, fecha) => { location.href = `configuracion.html?hecho=${que}&fecha=${fecha}`; };
+    const vuelveDia = (que, fecha) => { location.href = P.conHecho(`configuracion.html?hecho=${que}&fecha=${fecha}`); };
+    const inhabil = (d, fecha) => { const x = (d.dia_inhabil || []).find((y) => String(y.fecha).slice(0, 10) === fecha); return x ? x.activo !== false : null; };
+    const verDia = (fecha) => ({ entidad: 'dia_inhabil', id: fecha, vio: inhabil(datos, fecha), de: (x) => inhabil(x, fecha), dice: (v) => (v ? 'es inhábil' : 'es hábil'), pon: () => {} });
     $('[data-inhabiles]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-dia]');
       if (!b) return;
@@ -440,7 +478,7 @@
         cierraEditor(); // al guardar, la página se vuelve a cargar: lo escrito en otro formulario ya se aceptó descartar
         const libera = APD.ocupa(b);
         guardaYComprueba({ tipo: 'dia_inhabil', fecha, activo: activar, motivo: '' },
-          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === fecha && (y.activo !== false) === activar), `el cambio del ${fechaCorta(fecha)}`)
+          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === fecha && (y.activo !== false) === activar), `el cambio del ${fechaCorta(fecha)}`, verDia(fecha))
           .then(() => vuelveDia(activar ? 'inhabil' : 'desactivado', fecha), (err) => {
             libera();
             APD.pintaAviso($('[data-aviso-configuracion]'), 'error', 'No se guardó', err.message || APD.textoNoGuardo(`el cambio del ${fechaCorta(fecha)}`, 'usted'), true);
@@ -465,7 +503,7 @@
         const ya = (datos.dia_inhabil || []).find((x) => String(x.fecha).slice(0, 10) === iso);
         if (ya && ya.activo !== false) return falla('fecha', 'Ese día ya es inhábil.');
         return guardaYComprueba({ tipo: 'dia_inhabil', fecha: iso, activo: true, motivo: String(d.motivo_dia || '').trim(), fundamento: String(d.fundamento_dia || '').trim() },
-          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`).then(() => ({ iso }));
+          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`, verDia(iso)).then(() => ({ iso }));
       },
       alFallar(e) { APD.muestraRechazo(e, formDia); },
       alEnviar(r) { alDia(formDia); vuelveDia('inhabil', r.iso); }

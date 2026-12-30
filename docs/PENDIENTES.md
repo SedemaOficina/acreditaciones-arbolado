@@ -7,7 +7,7 @@ pendiente tiene un número fijo que no se reutiliza; al resolverse pasa a «Resu
 La columna **Lineamientos** dice qué artículo del anteproyecto de lineamientos toca el pendiente
 (el texto vive fuera de este repositorio público; ver «Lineamientos» en `docs/DECISIONES.md`).
 
-Actualizado: 29/12/2026. **Bloquea** dice desde cuándo hace falta: *datos reales* = antes del
+Actualizado: 30/12/2026. **Bloquea** dice desde cuándo hace falta: *datos reales* = antes del
 primer dato real; *lanzamiento* = antes de abrir el sistema al público; *SIA* = antes de pasar al SIA; *etapa N* =
 antes de cerrar esa etapa; *no* = se puede avanzar.
 
@@ -83,6 +83,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 | P281 | Que la Dirección pueda ver juntos los cambios de correo que hizo el personal | Quien perdió su correo no lee el aviso que sale al anterior: si alguien del personal cambiara un correo sin la persona presente, sólo quedaría el registro. Propuesta (revisión de P242): una lista para la Dirección con cada cambio, quién lo hizo, cuándo, dónde y con qué motivo. Hoy eso se ve en la ficha de cada persona, en «Datos corregidos», y en la bitácora. | — | no |
 | P285 | Poner o quitar la reducción de la cuota después de dar la cita | Hoy se marca sólo al validar: si la respuesta llega después, la persona ya tiene indicada la cuota completa; y un «Sí» marcado por error no se puede quitar. Propuesta: que la administración pueda ponerla o quitarla en «Corregir un dato», con motivo, mientras la persona no haya pagado. | — | no |
 | P287 | Lineamientos: que la factura con reducción no se lea como un pago incompleto | El artículo 52 dice que el importe pagado no podrá ser menor al monto de la cuota. Propuesta: agregar «con la reducción que, en su caso, proceda conforme al artículo 51». | Anteproyecto 0.20: Art. 52. | no |
+| P292 | Una persona con dos cursos en las mismas fechas: impedirlo o solo avisar | Impedirlo. Es lo que ya hacen las pantallas y la base: quien tiene un curso esa semana no se puede elegir para otro y se dice en qué grupo está; tampoco se mueve la semana de un grupo si encima dos cursos. Si se prefiere solo avisar, se quita la regla persona_en_otro_curso y queda el aviso. | — | no |
 
 ## Finanzas y Gaceta Oficial (pago de derechos)
 
@@ -97,6 +98,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 | P231 | Confirmar con Facturación cómo cancela y sustituye una factura ya emitida con datos equivocados, y quién paga la reposición de una credencial con error | Decisión D3 de Liber (20/12/2026): se incluye en el bloque 4 de «Corregir un dato» (factura sustituta ligada a la anterior; tercer motivo de reposición, «error en los datos», sin acta). Antes de programarlo: si Facturación hoy cancela y sustituye CFDI, en qué plazo, y si la reposición por error de la persona paga cuota y la de error de la Secretaría no. | Anteproyecto 0.15: art. 15 (reposición por error en los datos, sin acta; cuota entre corchetes) y art. 52, párrafo tercero (factura sustituta relacionada con la anterior; procedimiento y plazo entre corchetes). | datos reales |
 | P233 | Definir con Finanzas qué pasa con el pago de una solicitud que se cancela después de pagar | Hoy la plataforma dice que el pago queda con esa solicitud y no se usa en otra (lineamientos, art. 53: el pago ampara una solicitud; devoluciones marcadas [Verificar]). Confirmar si procede devolución, en qué plazo y con qué documento, o si puede aplicarse a una solicitud nueva. Auditoría C8, C8-11. | Anteproyecto 0.15: art. 53 (el pago ampara una sola solicitud; devoluciones entre corchetes), al que remite el art. 31. | datos reales |
 | P286 | Reporte mensual de las reducciones otorgadas para la Tesorería | El aviso de la Gaceta Oficial No. 1954 (25/09/2026) pide informar cada mes las reducciones. El sistema ya guarda la cuota, el porcentaje y lo que pagó cada persona; falta confirmar con Finanzas el formato y quién lo envía. | — | no |
+| P293 | Factura con el RFC genérico (XAXX010101000) de quien pidió la factura a su nombre | Hoy «Cargar factura» lo advierte antes de guardar y deja continuar. Falta que Finanzas diga si debe rechazarse. Recomendado: rechazarla cuando la persona entregó su constancia de situación fiscal, porque esa factura no le sirve. | — | no |
 
 ## Registro de Kobo (migración)
 

@@ -53,7 +53,19 @@
     const url = new URL(location.href);
     for (const id of SELECTS) { const v = document.getElementById(id).value; if (v) url.searchParams.set(PARAM[id], v); else url.searchParams.delete(PARAM[id]); }
     if (url.search !== location.search) history.replaceState(null, '', url);
-    try { sessionStorage.setItem(CLAVE_DIRECCION, url.search); } catch (e) { /* sin almacenamiento */ }
+    try { url.searchParams.delete('perfil'); sessionStorage.setItem(CLAVE_DIRECCION, url.search); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  /* La búsqueda se conserva en esta pestaña al volver con «Atrás» o al recargar, no en la dirección: puede llevar un nombre o una
+     CURP (auditoría 2026-12-29, C4-04; como «Facturación») */
+  const CLAVE_BUSQUEDA = 'apd.bandeja.buscar';
+  try {
+    const b = sessionStorage.getItem(CLAVE_BUSQUEDA);
+    if (b && ['back_forward', 'reload'].includes((performance.getEntriesByType('navigation')[0] || {}).type)) document.getElementById('buscar').value = b;
+  } catch (e) { /* sin almacenamiento */ }
+  function guardaBusqueda() {
+    const v = document.getElementById('buscar').value;
+    try { if (norm(v)) sessionStorage.setItem(CLAVE_BUSQUEDA, v); else sessionStorage.removeItem(CLAVE_BUSQUEDA); } catch (e) { /* sin almacenamiento */ }
   }
 
   let filas = [];
@@ -107,7 +119,7 @@
       const v = P.vuelta(datos, s);
       const e = P.espera(datos, s);
       const sen = P.senales(datos, s);
-      const enlace = el('a', { class: 'btn btn-secundario btn-chico', href: `revisar.html?folio=${encodeURIComponent(s.folio)}`, 'aria-label': `Revisar la solicitud ${s.folio}`, texto: 'Revisar' });
+      const enlace = el('a', { class: 'btn btn-secundario btn-chico', href: P.conPerfil(`revisar.html?folio=${encodeURIComponent(s.folio)}`, P.perfilDePrueba()), 'aria-label': `Revisar la solicitud ${s.folio}`, texto: 'Revisar' });
       const tr = el('tr', { 'data-folio': s.folio }, [
         // Sin el folio (Liber, 21/12/2026): se busca por él y se ve en Revisar
         el('td', { texto: APD.nombreCompleto(p) }),
@@ -172,6 +184,7 @@
       : `Se muestran ${n} de ${filas.length} solicitudes (${con.join(' · ')})${detalle}.`;
     rotulaFiltrar();
     guardaFiltros();
+    guardaBusqueda();
   }
 
   /* Indicadores del inicio (escritorio) y cuentas de las pestañas */

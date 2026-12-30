@@ -339,6 +339,39 @@
   /* La dirección de la ficha de un grupo con el perfil de la prueba (el de revisión y cotejo no la lleva) */
   /* Una dirección del personal con el perfil de la prueba (el de revisión y cotejo no lo lleva) */
   const conPerfil = (href, perfil) => (!perfil || perfil === 'revision_cotejo' || /[?&]perfil=/.test(href) ? href : `${href}${href.includes('?') ? '&' : '?'}perfil=${perfil}`);
+  /* Los enlaces que ya vienen escritos en la página conservan el perfil de la prueba, si ese perfil abre la pantalla a la que van
+     (auditoría 2026-12-29, B1-02: «Inicio del personal» o «Citas de hoy» pasaban a la administración a Atención de trámites) */
+  function conservaPerfil(perfil) {
+    for (const a of global.document.querySelectorAll('main a[href]')) {
+      const href = a.getAttribute('href');
+      const pagina = href.split(/[?#]/)[0];
+      if (PERFILES_DE_PANTALLA[pagina] && abrePantalla(perfil, pagina)) a.setAttribute('href', enlaceDelPerfil(href, perfil));
+    }
+  }
+  /* Quién captura la asistencia y aplica el examen: la persona instructora, en sus grupos, o la administración, en cualquiera
+     (regla R32; la base: apd.lleva_el_grupo) */
+  const LLEVAN = ['instructor', 'administracion'];
+  const perfilQueLleva = () => { const p = perfilDePrueba('instructor'); return LLEVAN.includes(p) ? p : 'instructor'; };
+  const llevaElGrupo = (g, perfil, usuario) => Boolean(g) && (perfil === 'administracion' || (perfil === 'instructor' && g.instructor === usuario));
+
+  /* ----- El aviso de lo que se acaba de hacer (?hecho=), sólo si de verdad se acaba de hacer (auditoría 2026-12-29, E1-13) -----
+     La pantalla que guarda deja anotada la dirección a la que va (conHecho) y ésta vale una vez, en esta pestaña. Si la
+     dirección se escribió o se pegó, «hecho» se quita antes de que la página lo lea. */
+  const CLAVE_HECHO = 'apd.hecho';
+  const firmaDe = (href) => { const u = new URL(href, global.location.href); return `${u.pathname.split('/').pop()}${u.search}`; };
+  function conHecho(href) {
+    try { global.sessionStorage.setItem(CLAVE_HECHO, firmaDe(href)); } catch (e) { /* sin almacenamiento: sale sin el aviso */ }
+    return href;
+  }
+  (function soloLoHecho() {
+    let anotado = null;
+    try { anotado = global.sessionStorage.getItem(CLAVE_HECHO); global.sessionStorage.removeItem(CLAVE_HECHO); } catch (e) { /* sin almacenamiento */ }
+    const u = new URL(global.location.href);
+    if (!u.searchParams.has('hecho') || anotado === firmaDe(u.href)) return;
+    u.searchParams.delete('hecho');
+    global.history.replaceState(global.history.state, '', `${u.pathname}${u.search}${u.hash}`);
+  }());
+
   const fichaGrupo = (folio, perfil) => `grupo.html?folio=${encodeURIComponent(folio)}${perfil && perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : ''}`;
   /* El nombre de una cuenta del personal (las ficticias de la prueba); si no es de ellas, la cuenta tal cual */
   const nombreDeCuenta = (u) => ([REVISORA, DIRECTORA, DIRECTIVO, CAPACITACION].find((x) => x.usuario === u) || {}).nombre || nombreInstructor(u);
@@ -383,7 +416,7 @@
     if (fechaInicio && fechaInicio < primerDiaPosible(datos)) return `el curso debe empezar al menos ${APD.parametro(datos, 'dias_anticipacion_grupo') || 7} días después de confirmarlo`;
     // Sábados y domingos sin curso y como máximo 2 grupos al mismo tiempo (sesión de trabajo del 23/10/2026)
     const r = fechaInicio ? razonNoInicio(datos, g.tipo_acreditacion, g.modalidad, fechaInicio, g.id) : null;
-    if (r && ['fin_de_semana', 'simultaneos'].includes(r.clave)) return `el ${APD.fechaCorta(fechaInicio)} no se puede: ${r.texto}`;
+    if (r && ['fin_de_semana', 'simultaneos', 'persona'].includes(r.clave)) return `el ${APD.fechaCorta(fechaInicio)} no se puede: ${r.texto}`;
     return null;
   }
 
@@ -547,6 +580,11 @@
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
   }
   const diasInhabiles = (datos) => inhabilesDe(datos).map((x) => x.fecha);
+  /* Lo que cambia un día del calendario que se vuelve inhábil: las citas por atender y los grupos con curso ese día (auditoría
+     2026-12-29, C8-02). No se mueven solos: hay que reprogramarlos */
+  function loDelDia(datos, dia) {
+    return { citas: citas(datos).filter((c) => c.pendiente && diaDe(c.en) === dia), grupos: delDia(datos, dia) };
+  }
   /* Los grupos activos (sin los cancelados ni los concluidos) */
   const ACTIVOS = ['en_integracion', 'confirmado', 'en_curso'];
   const traslapa = (a1, a2, b1, b2) => a1 <= b2 && b1 <= a2;
@@ -591,6 +629,11 @@
     const ocupan = simultaneos(datos, inicio, fin, exceptoId);
     if (ocupan.length >= maximo) {
       return { clave: 'simultaneos', texto: `ya hay ${APD.plural(ocupan.length, 'grupo', 'grupos')} esas fechas (${ocupan.map((g) => g.folio).join(', ')}) y como máximo hay ${maximo} al mismo tiempo`, grupo: ocupan[0] };
+    }
+    // Una persona del grupo que ya tiene otro curso esas fechas (C7-06; la base: persona_en_otro_curso)
+    if (ya) {
+      const en = APD.personasEncimadas(datos, ya, inicio);
+      if (en.length) return { clave: 'persona', texto: `${en.map((x) => `${APD.nombreCompleto(x.p)} ya tiene el grupo ${x.g.folio}`).join(' y ')} en esas fechas` };
     }
     return null;
   }
@@ -660,8 +703,8 @@
      alCambiar: después de marcar o desmarcar a todas. Devuelve { bloque, refleja }. */
   function bloqueEspera(b, id, propias, casillas, extra, alCambiar) {
     const todas = el('input', { class: 'casilla-input plan-casilla', type: 'checkbox', 'aria-label': `Elegir a las ${b.xs.length} personas de ${b.nombre}` });
-    const refleja = () => { const m = casillas.filter((k) => k.checked).length; todas.checked = m === casillas.length; todas.indeterminate = m > 0 && m < casillas.length; };
-    todas.addEventListener('change', () => { for (const k of casillas) k.checked = todas.checked; if (alCambiar) alCambiar(); });
+    const refleja = () => { const m = casillas.filter((k) => k.checked).length; const n = casillas.filter((k) => !k.disabled).length; todas.disabled = !n; todas.checked = n > 0 && m === n; todas.indeterminate = m > 0 && m < n; };
+    todas.addEventListener('change', () => { for (const k of casillas) if (!k.disabled) k.checked = todas.checked; if (alCambiar) alCambiar(); });
     const bloque = el('div', { class: 'plan-bloque', role: 'group', 'aria-labelledby': id }, [
       el('label', { class: 'plan-bloque-cabeza' }, [todas, el('span', { class: 'plan-bloque-nombre', id, texto: `${b.nombre} · ${b.xs.length} personas, juntas` }), extra || null]),
       ...propias
@@ -965,6 +1008,7 @@
     const pagina = global.location.pathname.split('/').pop();
     const deLaPantalla = perfilDePantalla(pagina);
     const perfil = !abrePantalla(deLaPantalla, pagina) ? deLaPantalla : perfilDado || perfilDePrueba();
+    conservaPerfil(perfil);
     const quien = quienEs(perfil);
     const secciones = seccionesDelPerfil(perfil);
     // «Ayuda» va en todos los perfiles (bloque 1B, 16/12/2026), pero no cuenta para decidir si lleva columna: facturación,
@@ -1368,6 +1412,7 @@
   global.APD_PERSONAL = { medidorCupo, PERFILES, filaEspera, bloqueEspera, lunesDe, primerDiaPosible, ultimoDiaPosible, diasInhabiles, ocupado, razonNoInicio, bloquesEspera, lasQueMasEsperan,
     delDia, motivoDiaCita, vigilaDiaCita, motivoHoraLlena,
     credencialesPorEntregar, reposicionesPorAtender, datosReposicion, eventosDeAcreditacion, columnaDeTrabajo,
+    enlaceDelPerfil, conHecho, loDelDia, perfilQueLleva, llevaElGrupo,
     iconoMenu, insigniaTipo, misGrupos, porRevisar, REVISORA, INSTRUCTORA, CAPACITACION, INSTRUCTORES, perfilDePrueba, perfilDePantalla, perfilDeDireccion, abrePantalla, quienEs, seccionesDelPerfil, soloConsultaReposicion, gruposSoloLectura, asignaInstructor, fichaGrupo, conPerfil, nombreDeCuenta, nombreInstructor, guardaGrupo, CURSOS, claveCurso, deClave,
     organizacionDe, enEspera, grupo, grupos, limiteConfirmar, siguePara, esperaDeCurso, armaGrupos, leTocaGrupo, siguienteFolioGrupo, plazoRevision, revisiones, guardaRevision, guardaCotejo, SITUACION, citas, cargadosEnPausa, diaDe, horaDe, siguienteExpediente, pintaCargaCitas, espera, vuelta, corregidos, senales, pintaSesion, pintaConcentrado,
     retiraRevision, retiraCotejo, guardaFactura, retiraFactura, FACTURACION, dias, retiraGrupo, guardaGrupoComprobado, razonNoConfirma, sinDerechoPorFaltas, acomodaEscritorio, personaLateral, franjaEnColumna };

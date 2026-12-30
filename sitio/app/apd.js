@@ -1303,6 +1303,23 @@
     const dur = c ? c.dias_duracion : (g.modalidad === 'renovacion' ? 1 : 5);
     return g.fecha_inicio ? sumaDias(g.fecha_inicio, dur - 1) : null;
   }
+  /* El grupo activo de una persona que se encima con esas fechas, o null: nadie va a dos cursos a la vez (auditoría 2026-12-29,
+     C7-06; la base: persona_en_otro_curso) */
+  function cursoEncimado(datos, solicitanteId, desde, hasta, exceptoId) {
+    const suyas = new Set(datos.solicitud.filter((s) => s.solicitante_id === solicitanteId).map((s) => s.id));
+    const gs = new Set(datos.inscripcion.filter((i) => i.activa && i.grupo_id !== exceptoId && suyas.has(i.solicitud_id)).map((i) => i.grupo_id));
+    return datos.grupo.find((g) => gs.has(g.id) && ['en_integracion', 'confirmado', 'en_curso'].includes(g.estado)
+      && g.fecha_inicio && g.fecha_inicio <= hasta && desde <= ultimoDia(datos, g)) || null;
+  }
+  /* Las personas de un grupo que ya tienen otro curso si éste empieza ese día: [{ p, g }] */
+  function personasEncimadas(datos, grupo, inicio) {
+    const hasta = ultimoDia(datos, Object.assign({}, grupo, { fecha_inicio: inicio }));
+    return datos.inscripcion.filter((i) => i.activa && i.grupo_id === grupo.id).map((i) => {
+      const s = datos.solicitud.find((x) => x.id === i.solicitud_id);
+      const g = s && cursoEncimado(datos, s.solicitante_id, inicio, hasta, grupo.id);
+      return g ? { p: datos.solicitante.find((x) => x.id === s.solicitante_id) || {}, g } : null;
+    }).filter(Boolean);
+  }
   /* El nombre calculado. opciones.sinCurso: sin el curso, donde ya se sabe cuál es (la columna de un curso) */
   function nombreGrupo(g, datos, opciones = {}) {
     const anio = String(hoy(datos)).slice(0, 4);
@@ -1520,7 +1537,7 @@
   }
 
   global.APD = {
-    fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, ampliacionCorreccion, alcanceFalla, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
+    fechaPegada, pdfConContrasena, alCambiar, plazoCita, limiteCorreccion, ampliacionCorreccion, alcanceFalla, cursoEncimado, personasEncimadas, limiteRevision, rechazo, muestraRechazo, sesionCambio, ocupa, escribe,
     textoNoGuardo, noGuardo, caducada,
     pareceClave, CONTRASENA_FICTICIA, ESTADOS, vigencia, TIPOS, MODALIDADES, FINALES, CANCELA_PERSONA, REABRIBLES, MOTIVO_NO_ES_LA_PERSONA, destinoReapertura, limiteReabrir, reabre, quitaFacturas, corrigeDatos, MOTIVO_FACTURA_EN_CITA, ADSCRIPCIONES_CLAVES: Object.keys(ADSCRIPCIONES), CORRIGE_SOLICITUD, CON_GRUPO, adscripcionTexto, estudiosTexto, NIVEL_TEXTO,
     cursoLargo, MESES, ultimoDia, porResolver, nombreGrupo, grupoTitulo, semanaLarga, rangoFechas,

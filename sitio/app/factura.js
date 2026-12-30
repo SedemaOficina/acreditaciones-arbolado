@@ -71,7 +71,7 @@
             antes: (d1) => (sol(d1).factura_id !== f.id ? 'la solicitud ya no tiene esta factura' : sol(d1).estado !== 'lista_para_curso' ? 'la persona ya tiene grupo: désela de baja del grupo primero' : null),
             evento: () => ({ tipo: 'quitar_factura', motivo: String(v.motivo || '').trim(), perfil, por: quien.usuario }),
             comprueba: (d2) => (sol(d2).factura_id ? 'la base no la quitó' : null)
-          }).then(() => { location.href = `factura.html?folio=${encodeURIComponent(folio)}${conPerfil}&hecho=quitada`; },
+          }).then(() => { location.href = P.conHecho(`factura.html?folio=${encodeURIComponent(folio)}${conPerfil}&hecho=quitada`); },
             (e) => Promise.reject(e && e.almacenamiento ? APD.noGuardo('No se quitó la factura', 'el cambio', 'usted')
               : e && e.motivo ? APD.rechazo('No se quitó la factura', `${e.motivo.charAt(0).toLocaleUpperCase('es-MX')}${e.motivo.slice(1)}.`) : e));
         }
@@ -88,9 +88,15 @@
     }
     /* ¿Es la factura de esta persona? (caso 2) La que va a su nombre se compara con su CURP (los 10 primeros caracteres del RFC
        de una persona física son los de la CURP) y con su nombre, en cualquier orden. Avisa, nunca bloquea: puede ser la de su
-       empresa. La de gobierno y la de público en general no se comparan */
+       empresa. La de gobierno, que puede amparar a varias personas, y la de quien pidió público en general no se comparan */
+    function otroTotal(x) {
+      if (APD.esGobierno(s) || s.pago_monto == null || Number(x.total) === Number(s.pago_monto)) return '';
+      return `El total de la factura es ${APD.moneda(Number(x.total))} y su cuota es ${APD.moneda(Number(s.pago_monto))}.`;
+    }
     function noCoincide(x) {
-      if (s.factura_con_datos === false || APD.esGobierno(s) || x.rfc_receptor === 'XAXX010101000') return '';
+      if (s.factura_con_datos === false || APD.esGobierno(s)) return '';
+      // Pidió la factura con sus datos y ésta es a público en general: no le sirve (auditoría 2026-12-29, C8-03)
+      if (x.rfc_receptor === 'XAXX010101000') return `${nombre} pidió la factura a su nombre y esta es a público en general. Compruebe que sea la suya.`;
       const palabras = (v) => APD.normalizaBusqueda(v || '').split(/[^a-z0-9ñ]+/i).filter(Boolean).sort().join(' ');
       const rfc = String(x.rfc_receptor || '').length === 13 && p.curp && x.rfc_receptor.slice(0, 10) !== p.curp.slice(0, 10);
       const otroNombre = palabras(x.nombre_receptor) !== palabras(nombre);
@@ -132,7 +138,8 @@
       if (!regla.error && s.factura_con_datos !== false && !APD.esGobierno(s) && rfcConstancia && x.rfc_receptor !== rfcConstancia) {
         avisos.push(`El RFC de la factura (${x.rfc_receptor}) no es el de la constancia de situación fiscal que cargó la persona (${rfcConstancia}): revíselo con ella.`);
       }
-      if (!regla.error && noCoincide(x)) aviso('advertencia', '¿Es la factura de esta persona?', noCoincide(x));
+      const dudas = [noCoincide(x), otroTotal(x)].filter(Boolean).join(' ');
+      if (!regla.error && dudas) aviso('advertencia', '¿Es la factura de esta persona?', dudas);
       if (avisos.length) aviso(regla.error ? 'bloqueo' : 'neutro', regla.error ? 'La factura no se puede registrar' : '', avisos.join(' '));
     }
     /* Como el lector de documentos: se vigila la lista de archivos del campo (FormKit.archivos.de), no el evento del

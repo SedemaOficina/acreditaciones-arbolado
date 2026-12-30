@@ -23,7 +23,7 @@
   const perfil = P.perfilDePrueba();
   const quien = P.quienEs(perfil);
   const conPerfil = perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : '';
-  const aqui = (hecho) => `entregar.html?folio=${encodeURIComponent(folio)}${conPerfil}${hecho ? `&hecho=${hecho}` : ''}`;
+  const aqui = (hecho) => { const h = `entregar.html?folio=${encodeURIComponent(folio)}${conPerfil}`; return hecho ? P.conHecho(`${h}&hecho=${hecho}`) : h; };
   const parte = (n) => $(`[data-parte="${n}"]`);
 
   function avisoHecho(datos, p, a) {

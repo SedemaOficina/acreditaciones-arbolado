@@ -676,6 +676,19 @@
     verTarjeta('corregido');
     FormKit.enfoca($('#t-corregido'));
   }
+  /* Otra persona corrigió lo mismo mientras tanto (auditoría 2026-12-29, E3-04): no se guarda y se dice quién, cuándo y qué dice
+     ahora. Lo escrito sigue ahí: guardar otra vez ya es a sabiendas */
+  function yaCambio(d1, p1, ev, vio, ahora) {
+    if (vio === ahora) return null;
+    const c = correccionesDe(d1, p1).find((x) => x.dato === ev.dato && (!ev.solicitud_id || x.solicitud_id === ev.solicitud_id));
+    corrigiendo = { p: p1, datos: d1 };
+    formCorregir.querySelector(`[data-hoy="${ev.dato}"]`).textContent = `Hoy: ${ahora || 'sin registrar'}`;
+    asiQueda();
+    const por = c && (c.corregida_por === quien.usuario ? 'Usted lo corrigió en otra ventana' : `Lo corrigió ${APD_PERSONAL.nombreDeCuenta(c.corregida_por)}`);
+    return Promise.reject(APD.rechazo('No se guardó: cambió mientras usted lo corregía',
+      `${por ? `${por} el ${APD.fechaCorta(c.corregida_en, { hora: true })}. ` : ''}Ahora dice: ${ahora || 'sin registrar'}. Si de todos modos quiere el suyo, guarde otra vez.`, null, 'conflicto'));
+  }
+  const datoDe = (p, dato) => (dato === 'nombre' ? APD.nombreCompleto(p) : p[dato] || '');
   /* Guarda la adscripción o los estudios corregidos, con las reglas de apd.solicitud_cambio; vuelve a leer y comprueba */
   function guardaDeSolicitud(d, ev) {
     const { p } = corrigiendo;
@@ -687,8 +700,11 @@
       if (!s) return falla('No se encontró la solicitud: recargue la página');
       if (APD.CON_GRUPO.includes(s.estado)) return falla('Ya tiene grupo: la adscripción y los estudios se corrigen antes de inscribirla. Désela de baja del grupo, corríjalos y vuelva a inscribirla');
       if (!APD.CORRIGE_SOLICITUD.includes(s.estado)) return falla('Esta solicitud ya se cerró: sus datos no se corrigen');
-      corrigiendo = { p, datos: d1 };
       Object.assign(ev, { solicitud_id: s.id, folio: s.folio });
+      const texto = (d2, x) => (d.dato === 'adscripcion' ? APD.adscripcionTexto(d2, x) : APD.estudiosTexto(x));
+      const choque = yaCambio(d1, p, ev, texto(corrigiendo.datos, s0), texto(d1, s));
+      if (choque) return choque;
+      corrigiendo = { p, datos: d1 };
       if (d.dato === 'adscripcion') {
         const tipo = d.adscripcion;
         let o = null;
@@ -745,6 +761,8 @@
         return APD.cargar().then((d1) => {
           const p1 = d1.solicitante.find((x) => x.id === p.id);
           if (!p1) return falla('No se encontró a la persona: recargue la página');
+          const choque = yaCambio(d1, p1, ev, datoDe(p, d.dato), datoDe(p1, d.dato));
+          if (choque) return choque;
           const sinCambio = d.dato === 'nombre' ? APD.nombreCompleto(p1) === APD.nombreCompleto(ev) : p1[d.dato] === ev[d.dato];
           if (sinCambio) return Promise.reject({ errores: [{ campo: d.dato === 'nombre' ? 'primer_apellido' : d.dato, mensaje: 'Es igual a lo que ya tiene: escriba el dato corregido.' }] });
           if (d.dato === 'curp' && d1.solicitante.some((o) => o.id !== p.id && o.curp === ev.curp)) {
@@ -785,6 +803,8 @@
   APD.cargar().then((datos) => {
     // El perfil de la prueba (?perfil=): revisión y cotejo o, para consultar, el directivo (respuesta de Liber del 26/10/2026)
     APD_PERSONAL.pintaSesion($('[data-sesion-personal]'), 'ventanilla', APD_PERSONAL.perfilDePrueba());
+    // «Inicio del personal» lleva al inicio de cada perfil (B1-02)
+    if (window.APD_INICIO && window.APD_INICIO[PERFIL]) $('.btn-atras').href = window.APD_INICIO[PERFIL];
     const u = new URLSearchParams(location.search);
     // Sólo al volver con «Atrás» o al recargar; si se llega de nuevo (desde el menú), la consulta empieza sin búsqueda
     const nav = (performance.getEntriesByType('navigation')[0] || {}).type;
@@ -792,7 +812,14 @@
     // Lo escrito mientras cargaban los datos ya se busca, y también se conserva
     if (entrada.value) guardaBusqueda();
     buscar(datos);
-    const porId = u.get('persona') && datos.solicitante.find((p) => p.id === u.get('persona'));
+    // Por persona o por folio; si no existe, se dice (auditoría 2026-12-29, C7-05)
+    const deFolio = u.get('folio') && datos.solicitud.find((s) => s.folio === u.get('folio') && s.estado !== 'borrador');
+    const porId = u.get('persona') ? datos.solicitante.find((p) => p.id === u.get('persona')) : deFolio && datos.solicitante.find((p) => p.id === deFolio.solicitante_id);
+    if (!porId && (u.get('persona') || u.get('folio'))) {
+      APD_AVISOS.noEncontrado({ que: u.get('persona') ? 'esa persona' : 'esa solicitud', folio: u.get('persona') ? '' : u.get('folio'),
+        hacer: [['Ir a «Consulta de trámites»', APD_PERSONAL.conPerfil('ventanilla.html', PERFIL)]] });
+      return;
+    }
     if (porId) ficha(datos, porId, false);
     if (porId && u.get('corregir') === '1' && AR && APD.corrigeDatos(datos, PERFIL)) abreCorregir(datos, porId, false);
     let t = 0;

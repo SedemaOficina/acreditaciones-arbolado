@@ -9177,12 +9177,12 @@ async function salidasC8(navegador) {
     try {
       /* 1 · La factura de otra persona */
       const duena = persona(bien);
-      const factura = { folio: crypto.randomUUID(), rfc: `${duena.curp.slice(0, 10)}AB1`, nombre: nombreDe(duena).toLocaleUpperCase('es-MX') };
-      const carga = async (s) => {
+      const factura = { folio: crypto.randomUUID(), rfc: `${duena.curp.slice(0, 10)}AB1`, nombre: nombreDe(duena).toLocaleUpperCase('es-MX'), total: bien.pago_monto };
+      const carga = async (s, cambia = {}) => {
         await page.goto(BASE + `factura.html?folio=${s.folio}`);
         await page.waitForSelector('#factura:not([hidden])');
         await page.setInputFiles('[data-campo="factura_pago"] [data-archivos] > input[type="file"]', PDF_UNA_HOJA);
-        await cargaFactura(page, factura);
+        await cargaFactura(page, { ...factura, ...cambia });
         await page.waitForSelector('[data-factura-leida]:not([hidden])');
       };
       await carga(mal);
@@ -9203,6 +9203,10 @@ async function salidasC8(navegador) {
       await revisa('factura quitada', 'factura-quitada');
       await carga(bien);
       comprueba(!(await texto('[data-factura-leida]')).includes('¿Es la factura'), t('en la solicitud de su dueña no avisa nada'));
+      // Total distinto de su cuota y factura a público en general de quien la pidió a su nombre (auditoría 2026-12-29, C8-03)
+      await carga(bien, { folio: crypto.randomUUID(), total: Number(bien.pago_monto) + 100 });
+      comprueba(/El total de la factura es .* y su cuota es/.test(await texto('[data-factura-leida]')), t('avisa si el total no es el de su cuota'));
+      await carga(bien);
       await page.click('#factura [data-accion="enviar"]');
       await page.waitForSelector('#factura[hidden]', { state: 'attached' });
       comprueba(/Factura registrada/.test(await texto('[data-hecho]')), t('su folio fiscal quedó libre: se registra en la solicitud correcta'));
@@ -11537,7 +11541,7 @@ async function escritorioC(navegador) {
     /* ── Ficha del grupo en curso (25 personas) ── */
     await bloque(`ficha del grupo ${d}`, async () => {
       const { c, page, errores } = await nuevo(ancho, alto, vol);
-      await page.goto(BASE + `grupo.html?folio=${G25}`);
+      await page.goto(BASE + `grupo.html?folio=${G25}&perfil=administracion`);
       await page.waitForSelector('[data-pestanas][data-listo]');
       await revisaVista(page, ['#t-grupo', '[data-situacion] .estado', '[data-recorrido-grupo]', '[data-sigue]', '[data-sigue-accion] a'], `ficha ${d}`);
       const cab = await page.evaluate(() => {
@@ -12381,6 +12385,8 @@ async function documentosAvisosCorreos(navegador) {
     try {
       if (sesion) await c.addInitScript((id) => localStorage.setItem('apd.sesion', JSON.stringify({ id })), sesion);
       if (cambia) await c.route('**/datos/ficticios.json*', (r) => { const d = structuredClone(datos); cambia(d); return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+      // El aviso de lo que se acaba de hacer sólo sale si la pantalla que guardó lo anotó (auditoría 2026-12-29, E1-13)
+      if (/hecho=/.test(url)) await c.addInitScript((u) => sessionStorage.setItem('apd.hecho', u), url);
       await page.goto(BASE + url);
       if (antes) { await antes(page); await page.reload(); }
       await page.waitForFunction((q) => { const n = document.querySelector(q); return n && n.textContent.trim() && !/Cargando/.test(n.innerText); }, donde, { timeout: 8000 });
@@ -14360,6 +14366,188 @@ async function sinInternet(navegador, ancho, alto) {
   }
 }
 
+/* ── Trabajo del personal (auditoría 2026-12-29, bloque 4; SOLO=personal4) ──
+   Dos personas a la vez: la segunda siempre recibe aviso (asistencia, «Configuración» y corregir un dato). Además: un día inhábil
+   dice qué mover, nadie queda en dos cursos a la vez, los enlaces conservan el perfil y un «hecho» escrito a mano no dice nada.
+   Dos pestañas del mismo contexto comparten lo guardado, como dos equipos que leen el mismo servidor. */
+async function trabajoDelPersonal(navegador, ancho, alto) {
+  const t = (m) => `[trabajo del personal ${ancho}] ${m}`;
+  const abre = async (que) => {
+    const x = await contexto26(navegador, ancho, alto);
+    x.page.on('dialog', (d) => d.accept());
+    x.c.setDefaultTimeout(12000);
+    try { await que(x); comprueba(!x.errores.length, t(`sin errores en la consola${x.errores.length ? `: ${x.errores.join(' | ')}` : ''}`)); } finally { await x.c.close(); }
+  };
+  const otraPestana = async (c, url, espera) => { const p = await c.newPage(); p.on('dialog', (d) => d.accept()); await p.goto(BASE + url); await p.waitForSelector(espera); return p; };
+  const enCurso = datos.grupo.find((g) => g.estado === 'en_curso').folio;
+  const eventos = (page, tipo) => page.evaluate((x) => APD_ARCHIVOS_PRUEBA.eventosGrupos().filter((e) => e.tipo === x).length, tipo);
+  const loVe = (page, sel) => page.evaluate((s) => { const x = document.querySelector(s); const r = x.getBoundingClientRect(); return x.contains(document.activeElement) && r.top >= 0 && r.top < innerHeight; }, sel);
+
+  /* E3-03 · Asistencia: la instructora y la administración, el mismo día */
+  await abre(async ({ c, page }) => {
+    await page.goto(BASE + `asistencia.html?folio=${enCurso}`);
+    await page.waitForSelector('.asistencia-fila');
+    const p2 = await otraPestana(c, `asistencia.html?folio=${enCurso}&perfil=administracion`, '.asistencia-fila');
+    await page.click('[data-todas]');
+    await page.click('[data-guardar]');
+    await page.waitForURL(/hecho=asistencia/);
+    await p2.click('[data-todas]');
+    await p2.locator('.asistencia-fila').first().locator('label:has(input[value="no"])').click();
+    await p2.click('[data-guardar]');
+    await p2.waitForSelector('[data-guardar-mia]');
+    const dice = await texto26(p2, 'main');
+    comprueba(/No se guardó: otra persona ya guardó este día/.test(dice) && /No coincide en 1 persona:.*está guardado «Sí» y usted marcó «No»/.test(dice) && await eventos(p2, 'asistencia') === 1,
+      t('asistencia: la segunda persona ve quién la guardó y en qué no coincide; no se encima'));
+    comprueba(await p2.evaluate(() => { const a = document.activeElement.closest('.aviso, [data-cola]') || document.activeElement; const r = a.getBoundingClientRect(); return Boolean(a.querySelector('[data-guardar-mia]')) && r.top < innerHeight && r.bottom > 0; }), t('asistencia: el aviso se ve y recibe el foco'));
+    await captura(p2, `personal4-asistencia-${ancho}`);
+    await sinDesborde(p2, t('asistencia, con el aviso'));
+    await p2.click('[data-guardar-mia]');
+    await p2.waitForURL(/hecho=asistencia/);
+    comprueba(await eventos(p2, 'asistencia') === 2 && /perfil=administracion/.test(p2.url()), t('asistencia: «Guardar la mía» la guarda a sabiendas y sigue en su perfil'));
+  });
+
+  /* E3-04 · «Configuración»: un valor, los cupos y un día inhábil */
+  await abre(async ({ c, page }) => {
+    const listo = '[data-cambiar="curso_lugar"]';
+    await page.goto(BASE + 'configuracion.html');
+    await page.waitForSelector(listo);
+    const p2 = await otraPestana(c, 'configuracion.html', listo);
+    const p3 = await otraPestana(c, 'configuracion.html', listo);
+    const cambia = async (p, abreEl, campos) => { await p.click(abreEl); for (const [k, v] of campos) await p.fill(k, v); await p.locator('.config-editor:not([hidden]) button[type="submit"]').click(); };
+    await cambia(page, listo, [['#valor', 'Salón A de prueba'], ['#motivo', 'Obra en el salón']]);
+    await page.waitForURL(/hecho=parametro/);
+    await cambia(p2, listo, [['#valor', 'Salón B de prueba'], ['#motivo', 'Mudanza']]);
+    await p2.waitForSelector('.config-editor:not([hidden]) .aviso-bloqueo, .config-editor:not([hidden]) [role="alert"]');
+    const dice = await texto26(p2, '.config-editor:not([hidden])');
+    comprueba(/No se guardó: cambió mientras usted lo editaba/.test(dice) && /Ahora dice: Salón A de prueba/.test(dice) && await p2.inputValue('#valor') === 'Salón B de prueba', t('configuración: la segunda ve qué dice ahora y conserva lo que escribió'));
+    await captura(p2, `personal4-configuracion-${ancho}`);
+    await p2.locator('.config-editor:not([hidden]) button[type="submit"]').click();
+    await p2.waitForURL(/hecho=parametro/);
+    comprueba(/Salón B de prueba/.test(await texto26(p2, '[data-clave="curso_lugar"]')), t('configuración: guardar otra vez, a sabiendas, sí cambia el valor'));
+    const cupo = '[data-cambiar-cupo="poda/nueva"]';
+    await cambia(p2, cupo, [['#cupo_maximo', '19'], ['#motivo_cupo', 'Cambio de prueba'], ['#fundamento_cupo', 'Acuerdo de prueba']]);
+    await p2.waitForURL(/hecho=cupo_curso/);
+    await cambia(p3, cupo, [['#cupo_maximo', '18'], ['#motivo_cupo', 'Cambio de prueba'], ['#fundamento_cupo', 'Acuerdo de prueba']]);
+    await p3.waitForFunction(() => /No se guardó: cambió/.test(document.querySelector('.config-editor:not([hidden])').textContent));
+    comprueba(/Ahora dice: de \d+ a 19 personas/.test(await texto26(p3, '.config-editor:not([hidden])')), t('configuración: con los cupos de un curso, igual'));
+  });
+
+  /* E3-04 · Corregir un dato de una persona */
+  await abre(async ({ c, page }) => {
+    const s = datos.solicitud.find((x) => x.estado === 'enviada');
+    const url = `ventanilla.html?persona=${s.solicitante_id}&corregir=1`;
+    const pon = async (p, apellido) => {
+      await p.locator('label:has(input[name="dato"][value="nombre"])').click();
+      await p.fill('#c-segundo', apellido); await p.locator('label:has(input[name="pedida_en"][value="soporte"])').click(); await p.fill('#c-motivo', 'Lo pidió por soporte con su identificación');
+    };
+    await page.goto(BASE + url);
+    await page.waitForSelector('[data-corregir]:not([hidden])');
+    const p2 = await otraPestana(c, url, '[data-corregir]:not([hidden])');
+    const guarda = (p) => p.click('#corregir-dato [data-accion="enviar"]');
+    await pon(page, 'Primera'); await pon(p2, 'Segunda');
+    await guarda(page);
+    await page.waitForSelector('[data-corregido]:not([hidden])');
+    await guarda(p2);
+    await p2.waitForFunction(() => /No se guardó: cambió/.test(document.querySelector('[data-corregir]').textContent));
+    const dice = await texto26(p2, '[data-corregir]');
+    comprueba(/Ahora dice: [^.]*PRIMERA/i.test(dice) && await p2.inputValue('#c-segundo') !== '', t('corregir un dato: la segunda ve qué dice ahora y conserva lo escrito'));
+    await captura(p2, `personal4-corregir-${ancho}`);
+    await guarda(p2);
+    await p2.waitForSelector('[data-corregido]:not([hidden])');
+    comprueba(/SEGUNDA/i.test(await texto26(p2, '[data-corregido]')), t('corregir un dato: guardar otra vez, a sabiendas, sí lo corrige'));
+  });
+
+  /* C8-02 · Un día inhábil dice qué citas y grupos ya había ese día, y la agenda los enseña */
+  await abre(async ({ page }) => {
+    await page.goto(BASE + 'citas.html');
+    const dia = await page.evaluate(() => APD.cargar().then((d) => { const hoy = APD.hoy(d); return APD_PERSONAL.citas(d).filter((x) => x.pendiente && APD_PERSONAL.diaDe(x.en) > hoy).map((x) => APD_PERSONAL.diaDe(x.en)).sort()[0]; }));
+    await page.goto(BASE + 'configuracion.html');
+    await page.click('[data-inhabil-agregar]');
+    await page.fill('#fecha', dia.split('-').reverse().join('/')); await page.fill('#motivo_dia', 'Suspensión de labores');
+    await page.locator('.config-editor:not([hidden]) button[type="submit"]').click();
+    await page.waitForURL(/hecho=inhabil/);
+    await page.waitForSelector('[data-por-mover].aviso, [data-por-mover] .aviso');
+    const enlace = page.locator(`main a[href*="citas.html?dia=${dia}"]`);
+    comprueba(await enlace.count() === 1 && /hay que moverlos/.test(await texto26(page, 'main')), t('día inhábil: dice cuántas citas hay que mover, con su enlace'));
+    await captura(page, `personal4-inhabil-${ancho}`);
+    await sinDesborde(page, t('día inhábil, con lo que hay que mover'));
+    await enlace.click();
+    await page.waitForSelector('[data-dia-inhabil]:not([hidden])');
+    comprueba(/Este día es inhábil: reprograme/.test(await texto26(page, '[data-dia-inhabil]')) && /Inhábil/.test(await texto26(page, `[data-ir-dia="${dia}"]`)), t('la agenda conserva el día inhábil que tiene citas y lo dice'));
+  });
+
+  /* C7-06 · Nadie a dos cursos en las mismas fechas: no se propone, y la versión de prueba lo rechaza como la base */
+  await abre(async ({ page }) => {
+    const G = datos.grupo.find((g) => g.estado === 'en_integracion' && g.fecha_inicio === '2026-12-28');
+    const suya = datos.solicitud.find((s) => datos.inscripcion.some((i) => i.activa && i.grupo_id === G.id && i.solicitud_id === s.id));
+    const otra = datos.solicitud.find((s) => s.estado === 'lista_para_curso' && s.tipo_acreditacion === 'dictaminador' && s.modalidad === 'nueva');
+    await page.route(/datos\/ficticios\.json/, async (ruta) => { const r = await ruta.fetch(); const d = await r.json(); d.solicitud.find((s) => s.id === otra.id).solicitante_id = suya.solicitante_id; await ruta.fulfill({ response: r, json: d }); });
+    await page.goto(BASE + `grupos.html?curso=dictaminador-nueva`);
+    await page.waitForSelector('[data-personas] .plan-persona');
+    const elige = async (lunes) => { const q = page.locator(`.gr-semana[data-lunes="${lunes}"]`); if (await q.count()) { await q.click(); return; }
+      await page.click('[data-otra-semana] > summary'); for (let i = 0; i < 3 && !(await page.locator(`.arm-semana-elegir[data-lunes="${lunes}"]`).count()); i++) await page.click('[data-mes="1"]'); await page.click(`.arm-semana-elegir[data-lunes="${lunes}"]`); };
+    const fila = page.locator('.plan-persona', { hasText: otra.folio });
+    await elige('2026-12-28');
+    comprueba(await fila.locator('input').isDisabled() && !(await fila.locator('input').isChecked()) && (await fila.textContent()).includes(`Ya tiene curso esas fechas: grupo ${G.folio}`), t('grupos: quien ya tiene curso esa semana no se puede elegir, y dice cuál'));
+    comprueba(await fila.evaluate((f) => { const [a, b] = ['.plan-persona-org:not([data-otro-curso])', '[data-otro-curso]'].map((x) => f.querySelector(x).getBoundingClientRect()); return b.top >= a.bottom - 1; }), t('grupos: el aviso de otro curso no se encima con la organización'));
+    await captura(page, `personal4-grupos-${ancho}`);
+    await sinDesborde(page, t('grupos, con quien ya tiene curso'));
+    await elige('2027-01-04');
+    comprueba(await fila.locator('input').isEnabled() && !(await fila.textContent()).includes('Ya tiene curso'), t('grupos: en otra semana, sí'));
+  });
+
+  /* E1-13 · «hecho» escrito a mano no anuncia nada; C7-05 · un folio o una persona que no existen se dicen */
+  await abre(async ({ page }) => {
+    const mal = [];
+    for (const u of ['configuracion.html?hecho=parametro&clave=curso_lugar', `grupo.html?folio=${enCurso}&hecho=confirmado`, `asistencia.html?folio=${enCurso}&hecho=asistencia&guardado=3`]) {
+      await page.goto(BASE + u);
+      await page.waitForFunction(() => window.APD_PERSONAL && document.querySelector('.menu-personal *'));
+      if (/hecho=/.test(page.url()) || await page.locator('main .resultado:visible, main .aviso-exito:visible').count()) mal.push(u);
+    }
+    comprueba(!mal.length, t(`una dirección con «hecho» escrita a mano no dice que se hizo algo${mal.length ? `: ${mal.join(', ')}` : ''}`));
+    for (const u of ['ventanilla.html?persona=no-existe', 'ventanilla.html?folio=APD-S-2026-99999']) {
+      await page.goto(BASE + u);
+      await page.waitForSelector('.sis:not(.sis-sin-js)');
+      comprueba(/No se encontró (esa persona|esa solicitud)/.test(await texto26(page, '.sis:not(.sis-sin-js)')), t(`${u}: dice que no lo encontró`));
+    }
+  });
+
+  /* B1-02 y F2-03 · Ningún enlace del contenido saca a nadie de su perfil */
+  if (ancho >= 1024) await abre(async ({ c, page }) => {
+    const paginas = { administracion: ['revision.html', 'citas.html', 'grupos.html', 'credenciales.html', 'acreditaciones.html', 'facturacion.html', 'configuracion.html', `grupo.html?folio=${enCurso}`, `asistencia.html?folio=${enCurso}`, `aplicar.html?folio=${enCurso}`, `ventanilla.html?persona=${datos.solicitud.find((s) => s.estado === 'con_observaciones').solicitante_id}`],
+      directivo: ['acreditaciones.html', 'grupos.html', `grupo.html?folio=${enCurso}`, 'ventanilla.html'], capacitacion: ['grupos.html', `grupo.html?folio=${enCurso}`] };
+    const p2 = await c.newPage();
+    const perfilDe = (p) => p.evaluate(() => (document.body.innerText.match(/Perfil: ([^\n]*)/) || [])[1] || null);
+    const visto = new Map(); const mal = []; let n = 0;
+    for (const [perfil, lista] of Object.entries(paginas)) for (const u of lista) {
+      await page.goto(BASE + u + (u.includes('?') ? '&' : '?') + `perfil=${perfil}`);
+      await page.waitForFunction(() => /Perfil: /.test(document.body.innerText)); await page.waitForTimeout(300);
+      const yo = await perfilDe(page);
+      const enlaces = await page.evaluate(() => { const s = new Set(); return [...document.querySelectorAll('main a[href]')].filter((a) => a.checkVisibility() && a.origin === location.origin && /\.html/.test(a.href) && !/documento\.html|ayuda|index\.html/.test(a.href))
+        .filter((a) => { const k = a.pathname + (new URLSearchParams(a.search).get('perfil') || ''); if (s.has(k)) return false; s.add(k); return true; }).map((a) => a.href); });
+      for (const h of enlaces) {
+        n += 1;
+        if (!visto.has(h)) { await p2.goto(h); await p2.waitForFunction(() => /Perfil: /.test(document.body.innerText), null, { timeout: 4000 }).catch(() => null); visto.set(h, await perfilDe(p2)); }
+        if (visto.get(h) && visto.get(h) !== yo) mal.push(`${u} (${perfil}) → ${h.replace(BASE, '')}: ${visto.get(h)}`);
+      }
+    }
+    comprueba(n > 15 && !mal.length, t(`${n} enlaces del contenido conservan el perfil${mal.length ? `; no: ${mal.join('; ')}` : ''}`));
+  });
+
+  /* C4-05 · La primera cita se ve sin bajar (sin contar las franjas de la versión de prueba) */
+  await abre(async ({ page }) => {
+    await page.goto(BASE + 'citas.html');
+    await page.waitForSelector('[data-filas] tr:not([hidden])');
+    const top = await page.evaluate(() => document.querySelector('[data-filas] tr:not([hidden])').getBoundingClientRect().top - document.querySelector('.cabecera').getBoundingClientRect().top);
+    comprueba(top < alto - 100, t(`citas: la primera cita se ve al abrir (a ${Math.round(top)} px)`));
+    if (ancho < 760) {
+      await page.click('[data-filtrar]');
+      comprueba(await page.isVisible('#buscar') && await page.isVisible('[data-hoy]') && await page.getAttribute('[data-filtrar]', 'aria-expanded') === 'true', t('citas: «Buscar o ir a otra fecha» abre la búsqueda y las fechas'));
+    }
+    await sinDesborde(page, t('citas'));
+  });
+}
+
 // SOLO=guardado corre sólo el recorrido guardado y los caminos del cotejo; SOLO=grupos, sólo grupos y asistencia (para depurar)
 const solo = process.env.SOLO || '';
 const toca = (...nombres) => !solo || nombres.includes(solo);
@@ -14550,6 +14738,11 @@ try {
   // Asistencia, pase de lista y cita con el internet cortado (P218, 29/12/2026)
   if (toca('sin-internet', 'sin-internet-390')) await parte('sin internet en teléfono', () => sinInternet(navegador, 390, 844));
   if (toca('sin-internet', 'sin-internet-1280')) await parte('sin internet en escritorio', () => sinInternet(navegador, 1280, 900));
+  // Trabajo del personal: dos personas a la vez, días inhábiles y enlaces por perfil (auditoría 2026-12-29, bloque 4)
+  if (toca('personal4')) {
+    await parte('trabajo del personal en teléfono', () => trabajoDelPersonal(navegador, 390, 844));
+    await parte('trabajo del personal en escritorio', () => trabajoDelPersonal(navegador, 1280, 900));
+  }
   if (toca('avisos')) {
     await parte('avisos propios en teléfono', () => avisosPropios(navegador, 390, 844));
     await parte('avisos propios en escritorio', () => avisosPropios(navegador, 1280, 900));

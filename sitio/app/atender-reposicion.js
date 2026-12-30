@@ -13,7 +13,7 @@
   const params = new URLSearchParams(location.search);
   const numero = params.get('numero') || '';
   const perfil = P.perfilDePrueba();
-  const aqui = (hecho) => P.conPerfil(`atender-reposicion.html?numero=${encodeURIComponent(numero)}${hecho ? `&hecho=${hecho}` : ''}`, perfil);
+  const aqui = (hecho) => { const h = P.conPerfil(`atender-reposicion.html?numero=${encodeURIComponent(numero)}${hecho ? `&hecho=${hecho}` : ''}`, perfil); return hecho ? P.conHecho(h) : h; };
   const { guarda, noSeHizo } = P.eventosDeAcreditacion({ numero, perfil, aqui });
   const deAhora = (d) => d.acreditacion.find((x) => x.numero === numero);
   const vigente = (d, a) => ['vigente', 'por_vencer'].includes(APD.situacion(d, a));

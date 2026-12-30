@@ -603,6 +603,9 @@
         },
         enviar(d) {
           const s = cancelando;
+          // Con la sesión cerrada en otra pestaña no se cancela nada (auditoría 2026-12-29, E1-15)
+          const sesion = APD.sesionCambio('No se canceló nada: vuelve a entrar y hazlo otra vez.');
+          if (sesion) return Promise.reject(sesion);
           const motivo = X.motivoPersona(d);
           return X.guardaComprobado({
             folio: s.folio,
@@ -667,6 +670,8 @@
             'Si después la necesitas, puedes pedir otra reposición.'].filter(Boolean),
           si: 'Sí, cancelar la reposición', no: 'No, seguir con ella' }).then((si) => {
           if (!si) return null;
+          const sesion = APD.sesionCambio('No se canceló nada: vuelve a entrar y hazlo otra vez.');
+          if (sesion) return lugar('error', sesion.titulo, el('p', {}, [document.createTextNode(`${sesion.texto} `), el('a', { href: sesion.enlace.href, texto: sesion.enlace.texto })]));
           const no = () => lugar('error', 'No se canceló la reposición', 'Tu reposición ya cambió o este navegador no permitió guardar. Recarga la página para verla como está.');
           const ev = A && A.guardaEventoAcreditacion({ numero, tipo: 'cancelar_reposicion', quien: 'persona', solicitante_id: persona.id, motivo: 'Cancelada por la persona en «Mis trámites».' });
           if (!ev) return no();
@@ -692,6 +697,12 @@
     const persona = APD.requiereSesion(datos);
     if (!persona) return;
     APD.pintaSesion(document.querySelector('[data-sesion]'), persona);
+    // Un enlace a una solicitud que no es suya o no existe se dice, igual en los dos casos (auditoría 2026-12-29, C7-05)
+    const pedido = new URLSearchParams(global.location.search).get('folio');
+    if (pedido && !datos.solicitud.some((s) => s.folio === pedido && s.solicitante_id === persona.id)) {
+      global.APD_AVISOS.noEncontrado({ que: 'esa solicitud', folio: pedido, hacer: [['Ir a «Mis trámites»', 'tramites.html']] });
+      return;
+    }
     // datos ya trae lo enviado en este navegador durante la prueba (APD.cargar)
     const op = APD.opciones(datos, persona, []);
 
