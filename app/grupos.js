@@ -226,7 +226,7 @@
     // La semana que falta se pide junto a las semanas (impide), no como el campo que la guarda, que no se ve; al agregar
     // personas no se pide
     $('[data-campo="fecha_inicio"]').removeAttribute('data-requerido');
-    $('[data-leyenda-no]').textContent = `No disponible: ya pasó, faltan menos de ${anticipacion} días o ya hay ${maxSimultaneos} grupos`;
+    $('[data-leyenda-no]').textContent = `No disponible: ya pasó, faltan menos de ${anticipacion} días${gExistente ? ',' : ' o'} ya hay ${maxSimultaneos} grupos${gExistente ? ' o alguien del grupo ya tiene curso' : ''}`;
     $('[data-campo="fecha_inicio"]').dataset.min = minimo;
     $('[data-campo="fecha_inicio"]').dataset.max = maximo;
     // El nombre de la semana: el del grupo que se armaría (APD.nombreGrupo, «Del 2 al 6 de noviembre»)
@@ -243,6 +243,7 @@
       if (r.clave === 'anticipacion') return `Faltan menos de ${anticipacion} días`;
       if (r.clave === 'simultaneos') return `Ya hay ${maxSimultaneos} grupos`;
       if (r.clave === 'inhabil') return 'Día inhábil';
+      if (r.clave === 'persona') return 'Alguien ya tiene curso';
       // «Falta más de un año» (o de los meses del parámetro meses_tope_inicio_grupo)
       if (r.clave === 'lejana') { const x = r.texto.split(' (')[0]; return x.charAt(0).toUpperCase() + x.slice(1); }
       return 'Sábado o domingo';
@@ -435,6 +436,7 @@
     let filas = [];
     let propuestas = new Set();
     let reflejan = [];
+    let conTexto = false;
     const CLAVE_ELEGIDAS = 'apd.grupos.armar';
     // Las elegidas se conservan en esta pestaña al recargar o al volver con «Atrás» aunque el navegador vuelva a cargar
     // la página (auditoría 2026-10-20, C4-04); al llegar de nuevo se empieza con la propuesta
@@ -457,10 +459,14 @@
     const SI_NO_INCLUYE = 'Si no quiere incluir a alguien en este grupo, quite su palomita.';
     /* Lo que dice «Agregar personas» arriba de la lista: van marcadas todas las que caben, como al armar un grupo (reporte
        de Liber del 22/12/2026: sólo salía marcada una, la que hacía falta para el mínimo, y no se entendía por qué) */
-    function textoAgregar(enEspera, renov) {
+    function textoAgregar(enEspera, van, encimadas) {
       const lugares = xG.lugar;
-      const van = propuestas.size;
+      const renov = curso()[1] === 'renovacion';
       const quite = SI_NO_INCLUYE;
+      if (encimadas) {
+        const caben = van === 0 ? 'No hay a quién agregar.' : van === 1 ? 'Ya está marcada 1.' : `Ya están marcadas ${van}.`;
+        return `${enEspera === 1 ? 'Espera 1 persona' : `Esperan ${enEspera} personas`} y ${encimadas === 1 ? 'una ya tiene' : `${encimadas} ya tienen`} otro curso esas fechas. ${encimadas === enEspera ? 'No hay a quién agregar.' : lugares < enEspera - encimadas ? `${lugares === 1 ? 'Cabe 1' : `Caben ${lugares}`}. ${caben}` : caben}`;
+      }
       if (pedidas.length) return `Ya ${van === 1 ? 'está marcada la persona que eligió' : `están marcadas las ${van} personas que eligió`}. ${enEspera > van ? 'Marque a quien más quiera agregar.' : quite}`;
       if (enEspera <= lugares) return enEspera === 1 ? `Cabe la persona que espera y ya está marcada. ${quite}` : `Caben las ${enEspera} personas que esperan y ya están marcadas. ${quite}`;
       return `Esperan ${enEspera} personas y ${lugares === 1 ? 'cabe 1' : `caben ${lugares}`}. ${van
@@ -476,6 +482,7 @@
       // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
       return `Van ${van} de las ${total} que esperan${curso()[1] === 'renovacion' ? ', primero las que ya vencieron' : ', las que más esperan'}. Quite o agregue a quien haga falta.`;
     }
+    const textoPropuesta = (...a) => (xG ? textoAgregar(...a) : textoVan(...a));
     function pintaEncimadas() {
       let cambio = false;
       for (const f of filas) {
@@ -490,7 +497,7 @@
       if (!cambio) return;
       for (const r of reflejan) r();
       const no = filas.filter((f) => f.k.disabled);
-      if (!xG && !pedidas.length) $('[data-propuesta]').textContent = textoVan(filas.length, [...propuestas].filter((x) => !no.some((f) => f.x.s.folio === x)).length, no.length);
+      if (conTexto) $('[data-propuesta]').textContent = textoPropuesta(filas.length, [...propuestas].filter((x) => !no.some((f) => f.x.s.folio === x)).length, no.length);
     }
     function construyePersonas() {
       filas = [];
@@ -519,8 +526,8 @@
         : !espera.length ? (propia ? 'Nadie de esa organización espera en este curso.' : 'Nadie espera en este curso por ahora.')
           // «Agregar personas» con el lenguaje de agregar (pedido de Liber del 21/12/2026): cuántos lugares le quedan, si
           // caben todas y quiénes ya van marcadas
-          : xG ? textoAgregar(espera.length, renov)
-            : textoVan(espera.length, propuestas.size, 0);
+          : textoPropuesta(espera.length, propuestas.size, espera.length - libres.length);
+      conTexto = !yaNo && Boolean(espera.length);
       const ya = $('[data-ya-estan]');
       ya.hidden = !xG;
       if (xG) {

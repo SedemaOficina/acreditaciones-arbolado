@@ -245,14 +245,17 @@
     /* Dos personas a la vez (auditoría 2026-12-29, E3-04): antes de guardar se vuelve a leer y, si lo que se veía ya cambió, no se
        guarda y se dice quién lo cambió y qué dice ahora. Lo escrito sigue ahí: guardar otra vez ya es a sabiendas. de(datos) da el
        valor que se compara; dice(valor), cómo se lee; pon(datos), lo que el formulario toma como visto. */
-    function sigueIgual({ entidad, id, de, dice, pon, vio }) {
+    function sigueIgual({ entidad, id, de, dice, pon, vio, quiere }) {
       return APD.cargar().then((d1) => {
         const ahora1 = de(d1);
         if (JSON.stringify(ahora1) === JSON.stringify(vio)) return null;
         const h = ultimoCambio(d1, entidad, id).pop();
         const [por, en] = h ? [h.por, h.en] : [ahora1 && ahora1.actualizada_por, ahora1 && ahora1.actualizada_en];
         pon(d1);
-        return Promise.reject(APD.rechazo('No se guardó: cambió mientras usted lo editaba', `${por ? `${por === quien.usuario ? 'Usted lo cambió en otra ventana' : `Lo cambió ${nombreDe(por)}`} el ${fechaCorta(en, { hora: true })}. ` : ''}Ahora dice: ${dice(ahora1)}. Si de todos modos quiere el suyo, guarde otra vez.`, null, 'conflicto'));
+        const autor = por ? `${por === quien.usuario ? 'Usted lo cambió en otra ventana' : `Lo cambió ${nombreDe(por)}`} el ${fechaCorta(en, { hora: true })}. ` : '';
+        // Ya quedó como lo quería: no hay nada que volver a guardar
+        if (quiere !== undefined && ahora1 === quiere) return Promise.reject(APD.rechazo(`No hizo falta guardarlo: ya ${dice(ahora1)}`, `${autor}Recargue la página para verlo en la lista.`, null, 'conflicto'));
+        return Promise.reject(APD.rechazo('No se guardó: cambió mientras usted lo editaba', `${autor}Ahora dice: ${dice(ahora1)}. Si de todos modos quiere el suyo, guarde otra vez.`, null, 'conflicto'));
       });
     }
     function guardaYComprueba(evento, aplicado, que, visto) {
@@ -468,7 +471,9 @@
     $('[data-cancelar-inhabil]').addEventListener('click', () => cierraEditor(true));
     const vuelveDia = (que, fecha) => { location.href = P.conHecho(`configuracion.html?hecho=${que}&fecha=${fecha}`); };
     const inhabil = (d, fecha) => { const x = (d.dia_inhabil || []).find((y) => String(y.fecha).slice(0, 10) === fecha); return x ? x.activo !== false : null; };
-    const verDia = (fecha) => ({ entidad: 'dia_inhabil', id: fecha, vio: inhabil(datos, fecha), de: (x) => inhabil(x, fecha), dice: (v) => (v ? 'es inhábil' : 'es hábil'), pon: () => {} });
+    const diaVisto = {};
+    const verDia = (fecha, quiere) => ({ entidad: 'dia_inhabil', id: fecha, quiere, vio: fecha in diaVisto ? diaVisto[fecha] : inhabil(datos, fecha), de: (x) => inhabil(x, fecha),
+      dice: (v) => (v ? 'es inhábil' : v === false ? 'es hábil, porque se desactivó' : 'es hábil'), pon: (x) => { diaVisto[fecha] = inhabil(x, fecha); } });
     $('[data-inhabiles]').addEventListener('click', (e) => {
       const b = e.target.closest('[data-dia]');
       if (!b) return;
@@ -478,7 +483,7 @@
         cierraEditor(); // al guardar, la página se vuelve a cargar: lo escrito en otro formulario ya se aceptó descartar
         const libera = APD.ocupa(b);
         guardaYComprueba({ tipo: 'dia_inhabil', fecha, activo: activar, motivo: '' },
-          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === fecha && (y.activo !== false) === activar), `el cambio del ${fechaCorta(fecha)}`, verDia(fecha))
+          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === fecha && (y.activo !== false) === activar), `el cambio del ${fechaCorta(fecha)}`, verDia(fecha, activar))
           .then(() => vuelveDia(activar ? 'inhabil' : 'desactivado', fecha), (err) => {
             libera();
             APD.pintaAviso($('[data-aviso-configuracion]'), 'error', 'No se guardó', err.message || APD.textoNoGuardo(`el cambio del ${fechaCorta(fecha)}`, 'usted'), true);
@@ -503,7 +508,7 @@
         const ya = (datos.dia_inhabil || []).find((x) => String(x.fecha).slice(0, 10) === iso);
         if (ya && ya.activo !== false) return falla('fecha', 'Ese día ya es inhábil.');
         return guardaYComprueba({ tipo: 'dia_inhabil', fecha: iso, activo: true, motivo: String(d.motivo_dia || '').trim(), fundamento: String(d.fundamento_dia || '').trim() },
-          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`, verDia(iso)).then(() => ({ iso }));
+          (x) => (x.dia_inhabil || []).some((y) => String(y.fecha).slice(0, 10) === iso && y.activo !== false), `el día ${fechaCorta(iso)}`, verDia(iso, true)).then(() => ({ iso }));
       },
       alFallar(e) { APD.muestraRechazo(e, formDia); },
       alEnviar(r) { alDia(formDia); vuelveDia('inhabil', r.iso); }
