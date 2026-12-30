@@ -4,6 +4,7 @@ Cada publicación en GitHub Pages (y en el artefacto de prueba) sube el número.
 
 | Versión | Publicada | Qué cambió |
 |---|---|---|
+| 0.192 | 30/12/26, 5:50 a.m. | Une #176: textos de «Configuración» (bloque 249) |
 | 0.191 | 30/12/26, 2:17 a.m. | Une #175: trabajo del personal (bloque 248, P292 y P293) |
 | 0.190 | 29/12/26, 4:25 p.m. | Une #174: base de datos y seguridad (bloque 247, P288 y P289) |
 | 0.189 | 29/12/26, 3:26 p.m. | Une #172: reducción anual de la cuota para el personal de la Secretaría (bloque 246, R81, P285 a P287) |
