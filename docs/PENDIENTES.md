@@ -83,7 +83,6 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 | P281 | Que la Dirección pueda ver juntos los cambios de correo que hizo el personal | Quien perdió su correo no lee el aviso que sale al anterior: si alguien del personal cambiara un correo sin la persona presente, sólo quedaría el registro. Propuesta (revisión de P242): una lista para la Dirección con cada cambio, quién lo hizo, cuándo, dónde y con qué motivo. Hoy eso se ve en la ficha de cada persona, en «Datos corregidos», y en la bitácora. | — | no |
 | P285 | Poner o quitar la reducción de la cuota después de dar la cita | Hoy se marca sólo al validar: si la respuesta llega después, la persona ya tiene indicada la cuota completa; y un «Sí» marcado por error no se puede quitar. Propuesta: que la administración pueda ponerla o quitarla en «Corregir un dato», con motivo, mientras la persona no haya pagado. | — | no |
 | P287 | Lineamientos: que la factura con reducción no se lea como un pago incompleto | El artículo 52 dice que el importe pagado no podrá ser menor al monto de la cuota. Propuesta: agregar «con la reducción que, en su caso, proceda conforme al artículo 51». | Anteproyecto 0.20: Art. 52. | no |
-| P292 | Una persona con dos cursos en las mismas fechas: impedirlo o solo avisar | Impedirlo. Es lo que ya hacen las pantallas y la base: quien tiene un curso esa semana no se puede elegir para otro y se dice en qué grupo está; tampoco se mueve la semana de un grupo si encima dos cursos. Si se prefiere solo avisar, se quita la regla persona_en_otro_curso y queda el aviso. | — | no |
 
 ## Finanzas y Gaceta Oficial (pago de derechos)
 
@@ -186,6 +185,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 
 | Tema | Cómo quedó | Fecha |
 |---|---|---|
+| Una persona con dos cursos en las mismas fechas: impedirlo o solo avisar | Impedirlo, por decisión de Liber del 30/12/2026. Quien tiene un curso esa semana no se puede elegir para otro y se dice en qué grupo está; tampoco se mueve la semana de un grupo si encima dos cursos. La base lo rechaza (persona_en_otro_curso). | 30/12/2026 |
 | Confirmar los mínimos y máximos de cada número de «Configuración» | Liber confirmó los propuestos («Sí, con los límites propuestos»). La base los comprueba y la pantalla los dice antes de guardar. | 29/12/2026 |
 | Señal de que la lista del menú lateral sigue hacia abajo | Una sombra en el borde de abajo de la lista, abierta o plegada, mientras haya más secciones por ver; se quita al llegar al final. | 26/12/2026 |
 | Formato exacto de la contraseña derivada que usa el esquema acceso (P30) | Leído el 24/12/2026 en el backend del SIA: scrypt con N = 2^14, r = 8, p = 1, la sal y la derivada en base64url y los parámetros junto al resultado. Los datos ficticios ya usan ese formato; las cuentas reales llevan sal de 16 bytes y derivada de 64. | 24/12/2026 |

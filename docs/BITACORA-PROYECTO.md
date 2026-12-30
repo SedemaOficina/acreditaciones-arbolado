@@ -4431,7 +4431,7 @@ Bloque 4 de la auditoría del 29/12/2026, elegido por Liber ese día.
 - **Día inhábil.** Al agregarlo, dice qué citas y grupos ya había ese día, con enlaces. La agenda conserva ese día mientras tenga
   citas por atender.
 - **Dos cursos a la vez.** Quien ya tiene curso esa semana no se propone ni se puede elegir, y se dice en qué grupo está. La base lo
-  rechaza (`persona_en_otro_curso`), también si dos personas inscriben al mismo tiempo. Falta la decisión de Liber (P292).
+  rechaza (`persona_en_otro_curso`), también si dos personas inscriben al mismo tiempo. Liber decidió impedirlo (P292).
 - **Factura.** Advierte si es a público en general y la persona la pidió a su nombre, o si el total no es el de su cuota (P293).
 - **Enlaces.** Los del contenido conservan el perfil de quien está usando la pantalla.
 - **Avisos de «se hizo».** Salen una sola vez y solo si se acaba de hacer. Al cancelar, se comprueba que la sesión sea la misma.

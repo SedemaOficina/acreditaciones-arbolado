@@ -1089,14 +1089,6 @@
       "recomendacion": "El formato de correo solo revisa la forma y deja pasar símbolos que ningún correo admite. Propuesta: aceptar antes de la arroba solo letras, números y los signos permitidos. Mientras, el proyecto lo resuelve por su cuenta (app/perfil-academico.js, correoPosible)."
     },
     {
-      "id": "P292",
-      "grupo": "liber",
-      "bloquea": "no",
-      "desde": "2026-12-30",
-      "titulo": "Una persona con dos cursos en las mismas fechas: impedirlo o solo avisar",
-      "recomendacion": "Impedirlo. Es lo que ya hacen las pantallas y la base: quien tiene un curso esa semana no se puede elegir para otro y se dice en qué grupo está; tampoco se mueve la semana de un grupo si encima dos cursos. Si se prefiere solo avisar, se quita la regla persona_en_otro_curso y queda el aviso."
-    },
-    {
       "id": "P293",
       "grupo": "finanzas",
       "bloquea": "no",
@@ -1106,6 +1098,12 @@
     }
   ],
   "resueltos": [
+    {
+      "id": "P292",
+      "titulo": "Una persona con dos cursos en las mismas fechas: impedirlo o solo avisar",
+      "como": "Impedirlo, por decisión de Liber del 30/12/2026. Quien tiene un curso esa semana no se puede elegir para otro y se dice en qué grupo está; tampoco se mueve la semana de un grupo si encima dos cursos. La base lo rechaza (persona_en_otro_curso).",
+      "fecha": "2026-12-30"
+    },
     {
       "id": "P289",
       "titulo": "Confirmar los mínimos y máximos de cada número de «Configuración»",

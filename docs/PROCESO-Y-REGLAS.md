@@ -398,7 +398,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base. Último cambio: 22/12/2026.*
 
-**R25.** Grupo específico (sólo personas de una organización) o combinado, con cualquier mezcla: por ejemplo, 20 de CFE, 3 de una alcaldía y 1 independiente. Si una organización no llega a 5, sus personas van a un grupo combinado. Nadie pasa del cupo máximo, aunque dos personas inscriban al mismo tiempo (decisión 2026-10-17, Liber). En la espera, sólo las instituciones de gobierno local (dependencias de la Ciudad y alcaldías) y federal se agrupan en bloque; empresas, particulares e instituciones educativas van una por una en el orden general (decisión 2026-10-23). Una persona no va a dos cursos en las mismas fechas: no se inscribe ni se mueve la semana de un grupo si se enciman (persona_en_otro_curso; 2026-12-30, P292).
+**R25.** Grupo específico (sólo personas de una organización) o combinado, con cualquier mezcla: por ejemplo, 20 de CFE, 3 de una alcaldía y 1 independiente. Si una organización no llega a 5, sus personas van a un grupo combinado. Nadie pasa del cupo máximo, aunque dos personas inscriban al mismo tiempo (decisión 2026-10-17, Liber). En la espera, sólo las instituciones de gobierno local (dependencias de la Ciudad y alcaldías) y federal se agrupan en bloque; empresas, particulares e instituciones educativas van una por una en el orden general (decisión 2026-10-23). Una persona no va a dos cursos en las mismas fechas: no se inscribe ni se mueve la semana de un grupo si se enciman (persona_en_otro_curso; decisión 2026-12-30, Liber, P292).
 
 *Origen: decisión. Vive en: Base · pantalla.*
 
