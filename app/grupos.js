@@ -539,7 +539,7 @@
       // La fila de cada persona y el bloque de su organización, los de APD_PERSONAL (R4-08)
       const fila = (x, conOrg) => {
         const k = el('input', { class: 'casilla-input plan-casilla', type: 'checkbox', value: x.s.folio, checked: marcadas.has(x.s.folio) });
-        const otro = el('span', { class: 'plan-persona-org', 'data-otro-curso': '', hidden: '' });
+        const otro = el('span', { class: 'plan-persona-curso', 'data-otro-curso': '', hidden: '' });
         filas.push({ x, k, otro });
         // El folio, columna de la tabla compacta de escritorio (en teléfono no se ve: la fila queda como antes)
         const f = P.filaEspera(x, k, conOrg);
