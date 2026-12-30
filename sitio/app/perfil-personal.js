@@ -8,17 +8,20 @@
   const $ = (s, r = document) => r.querySelector(s);
   // Al día con las decisiones del 15/12/2026 (bloque 149): la persona instructora ya no cancela ni entrega credenciales
   // repuestas; la administración del sistema puede hacerlo todo, también cancelar y cargar facturas
+  // Completas desde el 30/12/2026 (auditoría 2026-12-29, C5-11): lo mismo que la tabla de permisos de docs/PROCESO-Y-REGLAS.md
   const PUEDE = {
     revision_cotejo: ['Revisar las solicitudes y validarlas con la cita de cotejo documental', 'Atender las citas de cotejo documental: identidad, originales y pago',
-      'Armar los grupos e inscribir a las personas', 'Entregar la credencial y atender las reposiciones', 'Consultar trámites y acreditaciones'],
+      'Cambiar la fecha de una cita antes de su día', 'Corregir un dato que la persona registró mal', 'Cancelar una solicitud, con su causa',
+      'Armar los grupos e inscribir a las personas', 'Entregar la credencial y atender las reposiciones', 'Consultar trámites, grupos y acreditaciones'],
     instructor: ['Capturar la asistencia de sus grupos', 'Pasar lista el último día y aplicar el examen'],
-    capacitacion: ['Asignar la persona instructora y confirmar los grupos', 'Ajustar, con motivo, el cupo y la hora del examen de un grupo',
-      'Subir y publicar el material de estudio', 'Cambiar los horarios y lugares del curso y del examen'],
-    directivo: ['Consultar acreditaciones, trámites, grupos y configuración', 'Cancelar una acreditación, con motivo y fundamento'],
-    administracion: ['Todo lo de atención de trámites', 'Asignar la persona instructora y confirmar los grupos', 'Subir y publicar el material de estudio',
-      'Cancelar una acreditación, con motivo y fundamento', 'Cargar la factura del pago (PDF y XML)',
-      'Cambiar la configuración de nivel A y B, los cupos de cada curso, los días inhábiles y los catálogos'],
-    facturacion: ['Cargar la factura del pago (PDF y XML) desde su bandeja']
+    capacitacion: ['Asignar la persona instructora y confirmar los grupos', 'Cambiar la semana de un grupo por confirmar', 'Ajustar, con motivo, el cupo y la hora del examen de un grupo',
+      'Subir y publicar el material de estudio', 'Cambiar los horarios y lugares del curso y del examen', 'Consultar los grupos terminados y la configuración'],
+    directivo: ['Consultar acreditaciones, trámites, grupos y configuración', 'Cancelar una acreditación, con motivo y fundamento', 'Cancelar una solicitud, con su causa',
+      'Cambiar la fecha de una cita antes de su día', 'Reabrir una solicitud que se cerró por error', 'Regresar un cotejo documental o deshacer una entrega registrados por error',
+      'Desbloquear una cuenta cuando se aclaró la identidad de la persona'],
+    administracion: ['Todo lo que pueden hacer los demás perfiles', 'Cambiar la configuración: horarios, lugares, plazos y cupos de cada curso',
+      'Registrar la reducción de cuota del año, los días inhábiles y las fallas del sistema', 'Corregir, juntar y ocultar empresas y carreras en «Catálogos»'],
+    facturacion: ['Cargar la factura del pago (PDF y XML) desde su bandeja', 'Quitar una factura cargada por error, mientras la persona no tenga grupo']
   };
   function iniciar() {
     const P = global.APD_PERSONAL;

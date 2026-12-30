@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="formkit/modulos/modal/modal.css?v=1.10.4">
 <link rel="stylesheet" href="formkit/modulos/resultado/resultado.css?v=1.10.4">
 <link rel="stylesheet" href="formkit/modulos/version/version.css?v=1.10.4">
+<link rel="stylesheet" href="formkit/modulos/acordeon/acordeon.css?v=1.10.4">
 <link rel="stylesheet" href="formkit/modulos/estado/estado.css?v=1.10.4">
 <link rel="stylesheet" href="errores-y-avisos/avisos.css?v=0.191">
 <link rel="stylesheet" href="app/apd.css?v=0.191">
@@ -57,53 +58,62 @@
   <section class="tarjeta" aria-labelledby="t-configuracion">
     <h2 class="titulo-paso" id="t-configuracion">Configuración</h2>
     <p class="bajada" data-bajada-configuracion>Los horarios, lugares, plazos, cupos, reducción de cuota, examen y días inhábiles que usa el sistema. Un cambio aplica desde que se guarda: los grupos ya creados conservan sus reglas y las citas ya dadas, su hora.</p>
-    <p class="resumen-filtro" role="status" data-cuenta>Cargando la configuración…</p>
+    <p class="resumen-filtro" data-cuenta>Cargando la configuración…</p>
+    <!-- Los apartados se abren cerrados; el buscador abre los que tienen lo que se busca (auditoría 2026-12-29, C3-01) -->
+    <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar en la configuración" action="#" hidden>
+      <div class="campo" data-campo="buscar" data-uso="Encontrar un valor de la configuración; no se guarda.">
+        <label class="etiqueta" for="buscar">Buscar un valor</label>
+        <!-- autocomplete off: búsqueda del personal; no es un dato suyo. -->
+        <input class="control" id="buscar" name="buscar" type="search" maxlength="60" autocomplete="off" spellcheck="false">
+      </div>
+    </form>
+    <p class="resumen-filtro" role="status" data-encontrados></p>
   </section>
 
   <div data-temas></div>
 
   <!-- Cupos de cada curso (apd.curso; bloque 5, tarjeta del 13/12/2026: «Sí, en un bloque 5»): nivel B, sólo la
        administración, con motivo y fundamento (apd.curso_cambio). Los grupos ya creados conservan su cupo. -->
-  <section class="tarjeta" aria-labelledby="t-cupos-cursos" data-cupos-cursos hidden>
-    <h2 class="titulo-paso" id="t-cupos-cursos">Cupos de cada curso</h2>
+  <details class="tarjeta plegable config-grupo" data-grupo-config data-cupos-cursos hidden>
+    <summary class="plegable-titulo"><h2 class="titulo-paso" id="t-cupos-cursos">Cupos de cada curso</h2> <span class="config-grupo-cuenta" data-cuenta-grupo></span></summary>
     <p class="bajada">Cuántas personas, como mínimo y como máximo, lleva un grupo de cada curso. Se cambian con el acuerdo publicado en la Gaceta Oficial y aplican a los grupos que se creen desde ese día.</p>
     <ul class="lista-config" data-cursos></ul>
-  </section>
+  </details>
 
   <!-- Reducción anual de la cuota para el personal de la Secretaría (apd.reduccion_cuota; Liber, 29/12/2026: «es un valor que
        cambia cada año porque tengo que emitir un oficio») -->
-  <section class="tarjeta" aria-labelledby="t-reduccion-cuota" data-reduccion-cuota hidden>
-    <h2 class="titulo-paso" id="t-reduccion-cuota">Reducción de cuota para personal de la Secretaría</h2>
+  <details class="tarjeta plegable config-grupo" data-grupo-config data-reduccion-cuota hidden>
+    <summary class="plegable-titulo"><h2 class="titulo-paso" id="t-reduccion-cuota">Reducción de cuota para personal de la Secretaría</h2> <span class="config-grupo-cuenta" data-cuenta-grupo></span></summary>
     <p class="bajada">Cambia cada año, con el oficio que la autoriza. Se aplica a quien la tiene autorizada al darle su cita. Sin una vigente, se cobra la cuota completa.</p>
     <div data-reduccion-aviso></div>
     <ul class="lista-config" data-reducciones></ul>
     <div class="acciones-grupo" data-reduccion-agregar-marco hidden>
       <button type="button" class="btn btn-secundario" data-reduccion-agregar>Registrar la reducción de otro año</button>
     </div>
-  </section>
+  </details>
 
   <!-- Calendario de días inhábiles (apd.dia_inhabil; tarjeta del 13/12/2026: «Sí, calendario vacío») -->
-  <section class="tarjeta" aria-labelledby="t-calendario" data-calendario-inhabiles hidden>
-    <h2 class="titulo-paso" id="t-calendario">Días inhábiles</h2>
+  <details class="tarjeta plegable config-grupo" data-grupo-config data-calendario-inhabiles hidden>
+    <summary class="plegable-titulo"><h2 class="titulo-paso" id="t-calendario">Días inhábiles</h2> <span class="config-grupo-cuenta" data-cuenta-grupo></span></summary>
     <p class="bajada">Además de sábado y domingo. Un día inhábil no cuenta en los plazos en días hábiles, ni para citas ni para cursos. Se desactiva, no se borra.</p>
     <p class="resumen-filtro" data-inhabiles-cuenta></p>
     <ul class="lista-config" data-inhabiles></ul>
     <div class="acciones-grupo" data-inhabil-agregar-marco hidden>
       <button type="button" class="btn btn-secundario" data-inhabil-agregar>Agregar un día inhábil</button>
     </div>
-  </section>
+  </details>
 
   <!-- Fallas del sistema (apd.falla_sistema; P277, decisión de Liber del 28/12/2026): un día hábil más para corregir, sólo a
        quienes vencían ese día -->
-  <section class="tarjeta" aria-labelledby="t-fallas" data-fallas-sistema hidden>
-    <h2 class="titulo-paso" id="t-fallas">Fallas del sistema</h2>
+  <details class="tarjeta plegable config-grupo" data-grupo-config data-fallas-sistema hidden>
+    <summary class="plegable-titulo"><h2 class="titulo-paso" id="t-fallas">Fallas del sistema</h2> <span class="config-grupo-cuenta" data-cuenta-grupo></span></summary>
     <p class="bajada">Si el sistema falla, quienes tenían ese día como el último para corregir su solicitud reciben un día hábil más. Regístrela en cuanto el sistema vuelva.</p>
     <p class="resumen-filtro" data-fallas-ninguna hidden>Ninguna registrada.</p>
     <ul class="lista-config" data-fallas></ul>
     <div class="acciones-grupo" data-falla-agregar-marco hidden>
       <button type="button" class="btn btn-secundario" data-falla-agregar>Registrar una falla</button>
     </div>
-  </section>
+  </details>
 
   <!-- Cambiar un valor: un solo formulario; la página pone la clave, el nivel y el campo según el valor elegido
        y lo abre debajo de ese valor (25/12/2026) -->
@@ -178,7 +188,7 @@
       </div>
       <div class="campo" data-campo="cupo_maximo" data-requerido data-formato="texto" data-uso="Personas máximas en un grupo del curso (apd.curso.cupo_maximo).">
         <label class="etiqueta" for="cupo_maximo">Cupo máximo</label>
-        <p class="ayuda" id="ay-cupo_maximo">Cuántas personas, como máximo, lleva un grupo; no puede ser menor que el mínimo. Un grupo en integración puede subir hasta 4 más con motivo.</p>
+        <p class="ayuda" id="ay-cupo_maximo">Cuántas personas, como máximo, lleva un grupo; no puede ser menor que el mínimo. Un grupo en integración puede subir hasta <span data-cupo-extra>4</span> más con motivo.</p>
         <!-- autocomplete off: lo decide el personal. -->
         <input class="control control-corto" id="cupo_maximo" name="cupo_maximo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ay-cupo_maximo">
       </div>
