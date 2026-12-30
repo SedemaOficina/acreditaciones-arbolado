@@ -493,6 +493,14 @@ body > main, body > .marco-personal { flex: 1 0 auto; width: 100%; }
 .config-valor-desc, .config-valor-cambio { margin: 0; color: var(--gris); font-size: var(--t-sm); }
 .config-valor .btn-enlace { justify-self: start; min-height: var(--objetivo-min); }
 .config-nivel { font-size: var(--t-sm); color: var(--gris); border: var(--b-1) solid var(--linea); border-radius: var(--r-ctrl); padding: 0 var(--e-2); }
+.config-valor[hidden] { display: none; }
+/* Cada apartado, plegado (auditoría 2026-12-29, C3-01): el título del estándar «acordeon» con el del paso y, junto, cuántos valores tiene */
+.config-grupo { padding: 0; margin-block-end: var(--e-3); }
+.config-grupo > .plegable-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-3); }
+.config-grupo > .plegable-titulo > .titulo-paso { margin: 0; font-size: var(--t-md); }
+.config-grupo-cuenta { color: var(--gris); font-family: var(--fuente-cuerpo); font-size: var(--t-sm); font-weight: var(--peso-normal); }
+.config-grupo > :not(summary) { margin-inline: var(--e-4); }
+.config-grupo > :last-child { margin-block-end: var(--e-4); }
 /* En computadora, un valor por renglón con «Cambiar» a la derecha. Antes iban dos por renglón y se emparejaban valores
    que no tienen que ver («Lugar del curso» junto a «Hora del examen»), con huecos desiguales (revisión de acomodos,
    14/12/2026) */

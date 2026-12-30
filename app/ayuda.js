@@ -40,10 +40,10 @@
       [[AT], 'Consultar una acreditación', ['En «Consulta de acreditaciones», busque por nombre o número y presione «Ver».'], 'acreditaciones'],
       [[DI], 'Consultar un plazo o un horario', ['En «Configuración» están todos los valores que usa el sistema.'], 'configuracion'],
       [[CA, AD], 'Cambiar el material de estudio', ['En «Material de estudio», presione «Reemplazar archivo» o «Agregar un documento».', `Solo PDF, de hasta ${APD.tamano(n('tamano_maximo_material_bytes'))}.`], 'material'],
-      [[AD], 'Cambiar un plazo, un horario o un cupo', ['En «Configuración», presione «Cambiar» junto al valor.', 'Escriba el motivo. Los plazos y los cupos piden también la publicación en la Gaceta.', 'El cambio vale desde que se guarda.'], 'configuracion'],
-      [[AD], 'Registrar la reducción de cuota del año', ['En «Configuración», en «Reducción de cuota para personal de la Secretaría», presione «Registrar la reducción de otro año».', 'Escriba el porcentaje, las fechas y el oficio que la autoriza.', 'Sin una reducción vigente, se cobra la cuota completa.'], 'configuracion'],
-      [[AD], 'Registrar una falla del sistema', ['En «Configuración», en «Fallas del sistema», presione «Registrar una falla».', 'Escriba el día y qué falló. Quienes tenían ese día como el último para corregir reciben un día hábil más y un correo.', 'No se puede cambiar después.'], 'configuracion'],
-      [[CA], 'Cambiar el horario o el lugar del curso', ['En «Configuración», presione «Cambiar» junto al valor.', 'Escriba el motivo y guarde.'], 'configuracion'],
+      [[AD], 'Cambiar un plazo, un horario o un cupo', ['En «Configuración», busque el valor o abra su apartado y presione «Cambiar».', 'Escriba el motivo. Los plazos y los cupos piden también la publicación en la Gaceta.', 'El cambio vale desde que se guarda.'], 'configuracion'],
+      [[AD], 'Registrar la reducción de cuota del año', ['En «Configuración», abra «Reducción de cuota para personal de la Secretaría» y presione «Registrar la reducción de otro año».', 'Escriba el porcentaje, las fechas y el oficio que la autoriza.', 'Sin una reducción vigente, se cobra la cuota completa.'], 'configuracion'],
+      [[AD], 'Registrar una falla del sistema', ['En «Configuración», abra «Fallas del sistema» y presione «Registrar una falla».', 'Escriba el día y qué falló. Quienes tenían ese día como el último para corregir reciben un día hábil más y un correo.', 'No se puede cambiar después.'], 'configuracion'],
+      [[CA], 'Cambiar el horario o el lugar del curso', ['En «Configuración», busque el valor o abra su apartado y presione «Cambiar».', 'Escriba el motivo y guarde.'], 'configuracion'],
       [[AD], 'Juntar dos empresas o carreras repetidas', ['En «Catálogos», busque el nombre repetido.', 'Presione «Juntar con otra» y elija el nombre correcto.'], 'catalogos']
     ];
     const problemas = [
