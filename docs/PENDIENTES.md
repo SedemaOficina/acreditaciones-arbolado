@@ -7,7 +7,7 @@ pendiente tiene un número fijo que no se reutiliza; al resolverse pasa a «Resu
 La columna **Lineamientos** dice qué artículo del anteproyecto de lineamientos toca el pendiente
 (el texto vive fuera de este repositorio público; ver «Lineamientos» en `docs/DECISIONES.md`).
 
-Actualizado: 29/12/2026. **Bloquea** dice desde cuándo hace falta: *datos reales* = antes del
+Actualizado: 30/12/2026. **Bloquea** dice desde cuándo hace falta: *datos reales* = antes del
 primer dato real; *lanzamiento* = antes de abrir el sistema al público; *SIA* = antes de pasar al SIA; *etapa N* =
 antes de cerrar esa etapa; *no* = se puede avanzar.
 
@@ -97,6 +97,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 | P231 | Confirmar con Facturación cómo cancela y sustituye una factura ya emitida con datos equivocados, y quién paga la reposición de una credencial con error | Decisión D3 de Liber (20/12/2026): se incluye en el bloque 4 de «Corregir un dato» (factura sustituta ligada a la anterior; tercer motivo de reposición, «error en los datos», sin acta). Antes de programarlo: si Facturación hoy cancela y sustituye CFDI, en qué plazo, y si la reposición por error de la persona paga cuota y la de error de la Secretaría no. | Anteproyecto 0.15: art. 15 (reposición por error en los datos, sin acta; cuota entre corchetes) y art. 52, párrafo tercero (factura sustituta relacionada con la anterior; procedimiento y plazo entre corchetes). | datos reales |
 | P233 | Definir con Finanzas qué pasa con el pago de una solicitud que se cancela después de pagar | Hoy la plataforma dice que el pago queda con esa solicitud y no se usa en otra (lineamientos, art. 53: el pago ampara una solicitud; devoluciones marcadas [Verificar]). Confirmar si procede devolución, en qué plazo y con qué documento, o si puede aplicarse a una solicitud nueva. Auditoría C8, C8-11. | Anteproyecto 0.15: art. 53 (el pago ampara una sola solicitud; devoluciones entre corchetes), al que remite el art. 31. | datos reales |
 | P286 | Reporte mensual de las reducciones otorgadas para la Tesorería | El aviso de la Gaceta Oficial No. 1954 (25/09/2026) pide informar cada mes las reducciones. El sistema ya guarda la cuota, el porcentaje y lo que pagó cada persona; falta confirmar con Finanzas el formato y quién lo envía. | — | no |
+| P293 | Factura con el RFC genérico (XAXX010101000) de quien pidió la factura a su nombre | Hoy «Cargar factura» lo advierte antes de guardar y deja continuar. Falta que Finanzas diga si debe rechazarse. Recomendado: rechazarla cuando la persona entregó su constancia de situación fiscal, porque esa factura no le sirve. | — | no |
 
 ## Registro de Kobo (migración)
 
@@ -184,6 +185,7 @@ antes de cerrar esa etapa; *no* = se puede avanzar.
 
 | Tema | Cómo quedó | Fecha |
 |---|---|---|
+| Una persona con dos cursos en las mismas fechas: impedirlo o solo avisar | Impedirlo, por decisión de Liber del 30/12/2026. Quien tiene un curso esa semana no se puede elegir para otro y se dice en qué grupo está; tampoco se mueve la semana de un grupo si encima dos cursos. La base lo rechaza (persona_en_otro_curso). | 30/12/2026 |
 | Confirmar los mínimos y máximos de cada número de «Configuración» | Liber confirmó los propuestos («Sí, con los límites propuestos»). La base los comprueba y la pantalla los dice antes de guardar. | 29/12/2026 |
 | Señal de que la lista del menú lateral sigue hacia abajo | Una sombra en el borde de abajo de la lista, abierta o plegada, mientras haya más secciones por ver; se quita al llegar al final. | 26/12/2026 |
 | Formato exacto de la contraseña derivada que usa el esquema acceso (P30) | Leído el 24/12/2026 en el backend del SIA: scrypt con N = 2^14, r = 8, p = 1, la sal y la derivada en base64url y los parámetros junto al resultado. Los datos ficticios ya usan ese formato; las cuentas reales llevan sal de 16 bytes y derivada de 64. | 24/12/2026 |

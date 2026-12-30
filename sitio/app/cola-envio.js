@@ -17,7 +17,8 @@
   const SIN_RED = 'apd.prueba.sin_red'; // sólo la prueba: esta pestaña «sin conexión» (menú de pruebas, «En esta pantalla»)
   const REINTENTO = 30000;
   const { el } = APD;
-  const usuario = () => APD_PERSONAL.INSTRUCTORA.usuario;
+  const perfil = () => APD_PERSONAL.perfilQueLleva();
+  const usuario = () => APD_PERSONAL.quienEs(perfil()).usuario;
 
   const sinRedDePrueba = () => { try { return global.sessionStorage.getItem(SIN_RED) === '1'; } catch (e) { return false; } };
   const hayRed = () => global.navigator.onLine !== false && !sinRedDePrueba();
@@ -41,10 +42,21 @@
   const grupoDe = (datos, i) => {
     const g = datos.grupo.find((x) => x.id === i.evento.grupo_id);
     if (!g || g.estado !== 'en_curso') return { motivo: 'el curso ya no está en marcha' };
-    return g.instructor === i.por ? { g } : { motivo: 'el grupo ahora lo lleva otra persona' };
+    return g.instructor === i.por || i.perfil === 'administracion' ? { g } : { motivo: 'el grupo ahora lo lleva otra persona' };
   };
   /* La última asistencia guardada de ese día, para no poner encima algo que se marcó antes */
   const ultimaDelDia = (grupoId, dia) => APD_ARCHIVOS_PRUEBA.eventosGrupos().filter((e) => e.tipo === 'asistencia' && e.grupo_id === grupoId && e.dia === dia).sort((a, b) => String(a.en).localeCompare(String(b.en))).pop() || null;
+  /* Dos personas a la vez (auditoría 2026-12-29, E3-03): lo que otra guardó después de que ésta abrió la página (evento.vio, lo que
+     vio de cada quien) y que esta lista cambiaría. [inscripcion_id]; en el SIA lo compara la API y contesta 409 */
+  function encimaria(datos, e) {
+    if (!e.vio) return [];
+    return Object.keys(e.lista).filter((id) => {
+      const a = datos.asistencia.find((r) => r.inscripcion_id === id && r.dia === e.dia);
+      const hay = a ? a.asistio : null;
+      return hay !== e.vio[id] && hay !== e.lista[id];
+    });
+  }
+  const quienGuardo = (e) => (e.por === usuario() ? 'usted, en otra ventana,' : APD_PERSONAL.nombreDeCuenta(e.por));
   const ENVIA = {
     asistencia(i) {
       return APD.cargarAparte().then((datos) => {
@@ -53,6 +65,11 @@
         if (motivo) return no(motivo);
         const otra = ultimaDelDia(i.evento.grupo_id, i.evento.dia);
         if (otra && otra.en > i.en) return no(`esa asistencia se guardó otra vez a las ${APD.hora(otra.en)}; se conservó la más reciente`);
+        const distintas = encimaria(datos, i.evento);
+        if (distintas.length) {
+          return Promise.reject(Object.assign(new Error('conflicto'), { noProcede: true, conflicto: { otra, distintas, datos },
+            motivo: `${otra ? `${quienGuardo(otra)} ya la había guardado a las ${APD.hora(otra.en)}` : 'esa asistencia ya había cambiado'}, con ${APD.plural(distintas.length, 'respuesta distinta', 'respuestas distintas')}; se conservó la que estaba` }));
+        }
         return APD_PERSONAL.guardaGrupo(Object.assign({}, i.evento, { uid: i.uid, en: i.en, por: i.por }));
       });
     },
@@ -78,7 +95,7 @@
   /* ----- Guardar: directo si hay conexión; si no hay o se corta a la mitad, en este equipo -----
      { tipo, clave, titulo, evento } → { espera, hecho }. Rechaza si no se pudo guardar en ningún lado. */
   function guarda(que) {
-    const item = Object.assign({ uid: global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : `${Date.now()}-${Math.random()}`, en: new Date().toISOString(), por: usuario(), estado: 'espera' }, que);
+    const item = Object.assign({ uid: global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : `${Date.now()}-${Math.random()}`, en: new Date().toISOString(), por: usuario(), perfil: perfil(), estado: 'espera' }, que);
     const enEsteEquipo = () => {
       if (!escribe(lee().filter((i) => !(i.clave === item.clave && i.por === item.por)).concat([item]))) return Promise.reject(new Error('almacenamiento'));
       pinta();
@@ -194,5 +211,5 @@
     : ['Quitar la conexión', () => { conexionDePrueba(false); return 'Esta pestaña se quedó sin conexión. Siga trabajando y después vuelva a ponerla aquí mismo.'; }]];
   if (sinRedDePrueba()) APD.cargarAparte().then(() => setTimeout(() => { if (sinRedDePrueba()) global.dispatchEvent(new Event('offline')); }, 400)).catch(() => { /* la pantalla lo dice */ });
 
-  global.APD_COLA = { hayRed, guarda, envia, pendiente, quitaClave, ultimaDelDia, muestra, enfoca, accionesDePrueba, mios };
+  global.APD_COLA = { hayRed, guarda, envia, pendiente, quitaClave, ultimaDelDia, muestra, enfoca, accionesDePrueba, mios, quienGuardo };
 }(window));

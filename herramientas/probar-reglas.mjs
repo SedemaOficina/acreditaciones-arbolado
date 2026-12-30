@@ -84,6 +84,16 @@ const TRUNCA_ENVIADA = `
      SELECT set_config('apd.usuario_tipo', 'personal', true);
      CREATE TEMP TABLE caso AS SELECT id FROM apd.solicitud WHERE estado = 'enviada' AND perfil_academico = 'no_cumple' ORDER BY folio LIMIT 1;`;
 const LISTA_DICT = `(SELECT solicitud_id FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'dictaminador' ORDER BY folio LIMIT 1)`;
+/* La misma persona con dos solicitudes listas: una ya va al grupo de poda del 28/12 y la otra, de dictaminación, espera grupo;
+   deja en dos_cursos la segunda y crea su grupo con esa fecha de inicio (C7-06) */
+const DOS_CURSOS = (inicio) => `
+     CREATE TEMP TABLE dos_cursos AS SELECT ${LISTA_DICT} AS id;
+     SET LOCAL session_replication_role = replica;
+     UPDATE apd.solicitud SET solicitante_id = (SELECT s.solicitante_id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id
+       WHERE i.grupo_id = ${GRUPO_INTEGRACION} AND i.activa ORDER BY s.folio LIMIT 1) WHERE id = (SELECT id FROM dos_cursos);
+     SET LOCAL session_replication_role = origin;
+     INSERT INTO apd.grupo (id, tipo_acreditacion, modalidad, integracion, fecha_inicio)
+     SELECT '00000000-0000-4000-a000-000000000016', tipo_acreditacion, modalidad, 'combinado', '${inicio}' FROM apd.solicitud WHERE id = (SELECT id FROM dos_cursos);`;
 const DOC_PEQUENO = (sol, req, tam = 1000) =>
   `INSERT INTO apd.documento (solicitud_id, requisito, archivo_clave, nombre_original, tipo_mime, tamano_bytes, sha256)
    VALUES (${sol}, '${req}', 'prueba/' || gen_random_uuid(), 'x.pdf', 'application/pdf', ${tam}, repeat('a', 64));`;
@@ -825,6 +835,18 @@ const casos = [
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, '00000000-0000-4000-a000-000000000011' FROM apd.bandeja_demanda
       WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' AND organizacion LIKE 'Jardines%' LIMIT 1;`],
+  // Nadie va a dos cursos a la vez (auditoría 2026-12-29, C7-06): la solicitud de dictaminación pasa a ser de una persona del grupo
+  // de poda del 28/12
+  ['No se inscribe a quien ya tiene otro curso en esas fechas', { codigo: 'persona_en_otro_curso' }, null, `
+     ${DOS_CURSOS('2026-12-28')}
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT id, '00000000-0000-4000-a000-000000000016' FROM dos_cursos;`, 'admin'],
+  ['Con los cursos en semanas distintas, sí se inscribe', 'ok', null, `
+     ${DOS_CURSOS('2027-01-04')}
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT id, '00000000-0000-4000-a000-000000000016' FROM dos_cursos;`, 'admin'],
+  ['La semana del grupo no se mueve si encima dos cursos de la misma persona', { codigo: 'persona_en_otro_curso' }, null, `
+     ${DOS_CURSOS('2027-01-04')}
+     INSERT INTO apd.inscripcion (solicitud_id, grupo_id) SELECT id, '00000000-0000-4000-a000-000000000016' FROM dos_cursos;
+     UPDATE apd.grupo SET fecha_inicio = '2026-12-28' WHERE id = '00000000-0000-4000-a000-000000000016';`, 'admin'],
   ['Un grupo en curso ya no recibe personas', { codigo: 'grupo_cerrado' }, null, `
      INSERT INTO apd.inscripcion (solicitud_id, grupo_id)
      SELECT solicitud_id, ${GRUPO_EN_CURSO} FROM apd.bandeja_demanda WHERE tipo_acreditacion = 'poda' AND modalidad = 'nueva' LIMIT 1;`],

@@ -3410,6 +3410,20 @@ BEGIN
   END IF;
 END $$;
 
+-- Nadie va a dos cursos a la vez (auditoría 2026-12-29, C7-06): el folio del otro grupo activo de la persona cuyas fechas se
+-- enciman con ésas, o nulo. Quien llama bloquea antes a la persona: dos inscripciones a la vez se esperan.
+CREATE FUNCTION apd.curso_encimado(p_solicitante uuid, p_grupo uuid, p_inicio date, p_dias integer) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT o.folio
+    FROM apd.inscripcion i
+    JOIN apd.solicitud s ON s.id = i.solicitud_id
+    JOIN apd.grupo o ON o.id = i.grupo_id
+   WHERE s.solicitante_id = p_solicitante AND i.activa AND o.id <> p_grupo
+     AND o.estado IN ('en_integracion', 'confirmado', 'en_curso') AND o.fecha_inicio IS NOT NULL
+     AND o.fecha_inicio <= p_inicio + p_dias - 1 AND p_inicio <= o.fecha_inicio + o.dias_duracion - 1
+   ORDER BY o.folio LIMIT 1
+$$;
+COMMENT ON FUNCTION apd.curso_encimado(uuid, uuid, date, integer) IS 'El otro grupo activo de la persona que se encima con esas fechas (folio), o nulo.';
+
 -- La persona instructora la asigna o la cambia, y el grupo lo confirma, el área de Instructores y Capacitación (perfil
 -- «capacitación») o la Dirección (administración), que ya podía hacerlo todo: los perfiles del parámetro
 -- perfiles_asignan_instructor. Quien arma los grupos (revisión y cotejo) ya no lo hace (ajustes del equipo, 25/10/2026).
@@ -3532,6 +3546,7 @@ DECLARE
   permitidas text[];
   inscritos  integer;
   pendientes text;
+  encimadas  text;
 BEGIN
   IF (NEW.folio, NEW.tipo_acreditacion, NEW.modalidad, NEW.integracion, NEW.organizacion_id, NEW.cupo_minimo,
       NEW.dias_duracion, NEW.dias_minimos_asistencia, NEW.calificacion_minima, NEW.creado_en)
@@ -3615,6 +3630,19 @@ BEGIN
       PERFORM apd.error('ajuste_sin_motivo', 'Indique el motivo del cambio de semana');
     END IF;
     PERFORM apd.comprobar_inicio_grupo(NEW.fecha_inicio);
+  END IF;
+  -- Al mover la semana, nadie del grupo queda con otro curso en esas fechas (auditoría 2026-12-29, C7-06)
+  IF NEW.fecha_inicio IS DISTINCT FROM OLD.fecha_inicio AND NEW.fecha_inicio IS NOT NULL AND NEW.estado IN ('en_integracion', 'confirmado') THEN
+    PERFORM 1 FROM apd.solicitante WHERE id IN (SELECT s.solicitante_id FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id
+      WHERE i.grupo_id = NEW.id AND i.activa) ORDER BY id FOR NO KEY UPDATE;
+    SELECT string_agg(format('%s ya tiene el grupo %s', x.folio, x.otro), '; ' ORDER BY x.folio) INTO encimadas FROM (
+      SELECT s.folio, apd.curso_encimado(s.solicitante_id, NEW.id, NEW.fecha_inicio, NEW.dias_duracion) AS otro
+        FROM apd.inscripcion i JOIN apd.solicitud s ON s.id = i.solicitud_id
+       WHERE i.grupo_id = NEW.id AND i.activa) x
+     WHERE x.otro IS NOT NULL;
+    IF encimadas IS NOT NULL THEN
+      PERFORM apd.error('persona_en_otro_curso', format('En esas fechas hay personas con otro curso (%s): elija otra semana', encimadas));
+    END IF;
   END IF;
   -- Fines de semana, grupos al mismo tiempo y horario (sesión del 23/10/2026): al fijar o cambiar la fecha o la hora
   IF (NEW.fecha_inicio, NEW.hora_entrada) IS DISTINCT FROM (OLD.fecha_inicio, OLD.hora_entrada)
@@ -3798,6 +3826,7 @@ DECLARE
   g apd.grupo;
   s apd.solicitud;
   inscritos integer;
+  otro text;
 BEGIN
   -- El grupo se bloquea mientras se cuenta: dos personas del personal no pueden pasar del cupo a la vez
   SELECT * INTO g FROM apd.grupo WHERE id = NEW.grupo_id FOR UPDATE;
@@ -3825,6 +3854,15 @@ BEGIN
   SELECT count(*) INTO inscritos FROM apd.inscripcion WHERE grupo_id = g.id AND activa;
   IF inscritos >= g.cupo_maximo THEN
     PERFORM apd.error('cupo_maximo', format('El grupo está lleno: %s de %s', inscritos, g.cupo_maximo));
+  END IF;
+  -- Nadie va a dos cursos a la vez (auditoría 2026-12-29, C7-06). Se bloquea a la persona: otra inscripción suya, a la vez y
+  -- en otro grupo, espera y encuentra ésta
+  IF g.fecha_inicio IS NOT NULL THEN
+    PERFORM 1 FROM apd.solicitante WHERE id = s.solicitante_id FOR NO KEY UPDATE;
+    otro := apd.curso_encimado(s.solicitante_id, g.id, g.fecha_inicio, g.dias_duracion);
+    IF otro IS NOT NULL THEN
+      PERFORM apd.error('persona_en_otro_curso', format('La persona de la solicitud %s ya tiene otro curso en esas fechas: grupo %s', s.folio, otro));
+    END IF;
   END IF;
   NEW.activa := true;
   NEW.baja_en := NULL;

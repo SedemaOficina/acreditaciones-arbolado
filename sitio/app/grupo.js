@@ -109,7 +109,7 @@
     for (const t of [tituloP, tituloA]) t.classList.add('titulo-de-pestana');
     APD_ESCRITORIO.pestanas(pestanas);
   }
-  const vuelve = (folio, hecho) => { location.href = `${P.fichaGrupo(folio, perfil)}&hecho=${hecho}`; };
+  const vuelve = (folio, hecho) => { location.href = P.conHecho(`${P.fichaGrupo(folio, perfil)}&hecho=${hecho}`); };
   /* Un cambio que la base no aplicó (bloque 2): el aviso del formulario lo dice, con el enlace para ver el grupo como está */
   const noSeHizo = (titulo, motivo) => APD.rechazo(titulo, `${motivo.charAt(0).toLocaleUpperCase('es-MX')}${motivo.slice(1)}. Lo que escribió sigue aquí.`,
     { href: location.pathname.split('/').pop() + location.search, texto: 'Ver el grupo como está ahora' }, 'conflicto');
@@ -129,6 +129,7 @@
     if (instructor || terminado) $('.btn-atras').lastChild.textContent = instructor ? 'Mis grupos' : 'Grupos terminados';
     // El directivo consulta los grupos sin cambiarlos (respuesta de Liber del 26/10/2026)
     const soloLectura = P.gruposSoloLectura(datos, perfil);
+    const lleva = P.llevaElGrupo(g0, perfil, P.INSTRUCTORA.usuario);
     const ajeno = Boolean(g0) && instructor && g0.instructor !== P.INSTRUCTORA.usuario;
     if (!g0 || ajeno) {
       // El de otra persona contesta lo mismo que el que no existe (27/12/2026)
@@ -303,9 +304,10 @@
     } else if (sigue.clave === 'espera_inicio') {
       dice(`El curso empieza solo el ${fechaLarga(g.fecha_inicio)}`, x.recibe ? `Recibe personas hasta el ${fechaLarga(APD.sumaDias(g.fecha_inicio, -1))}; ${x.lugar === 1 ? 'queda 1 lugar' : `quedan ${x.lugar} lugares`}.` : `El grupo está lleno: ${g.cupo_maximo} personas.`);
     } else if (sigue.clave === 'curso' || sigue.clave === 'resultados') {
-      // La captura de la asistencia y el examen no son del directivo: el concentrado de asistencia ya está en la ficha
+      // La asistencia y el examen los captura quien lleva el grupo o la administración (R32): a los demás les basta el
+      // concentrado de asistencia de la ficha (auditoría 2026-12-29, F2-03)
       const examenHoy = hoy === x.ultimo;
-      const destino = soloLectura ? null : examenHoy ? enlace(`aplicar.html?folio=${encodeURIComponent(g.folio)}`, 'Aplicar el examen', 'primario') : enlace(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, 'Ver la asistencia', 'primario');
+      const destino = !lleva ? null : examenHoy ? enlace(P.enlaceDelPerfil(`aplicar.html?folio=${encodeURIComponent(g.folio)}`, perfil), 'Aplicar el examen', 'primario') : enlace(P.enlaceDelPerfil(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, perfil), 'Ver la asistencia', 'primario');
       if (sigue.pendientes) dice(`Falta el resultado de ${plural(sigue.pendientes, 'persona', 'personas')}`, 'Cuando estén todos, el grupo se cierra solo.', destino);
       else dice(examenHoy ? 'Hoy es el examen' : `${nombreInstr.charAt(0).toLocaleUpperCase('es-MX')}${nombreInstr.slice(1)} pasa lista cada día`, '', destino);
     }
@@ -315,7 +317,7 @@
     if (espera && sigue.clave !== 'personas') acciones.push(agregar());
     // La semana, en su pantalla corta de «Grupos»
     if (g.estado === 'en_integracion' && mueveSemana && sigue.clave !== 'semana' && !(sigue.clave === 'confirmar' && asigna)) acciones.push(enlace(enLista(2), 'Cambiar la semana'));
-    if (g.estado === 'en_curso' && !soloLectura && hoy === x.ultimo) acciones.push(enlace(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, 'Ver la asistencia'));
+    if (g.estado === 'en_curso' && lleva && hoy === x.ultimo) acciones.push(enlace(P.enlaceDelPerfil(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, perfil), 'Ver la asistencia'));
     // La lista de asistencia para imprimir y firmar (13/12/2026), con lo capturado hasta hoy; no es del directivo (sólo consulta)
     if (!soloLectura && g.fecha_inicio && ['confirmado', 'en_curso', 'concluido'].includes(g.estado)) {
       acciones.push(el('a', { class: 'btn btn-secundario', href: `documento.html?doc=asistencia&grupo=${encodeURIComponent(g.folio)}&perfil=${perfil}`, texto: 'Lista de asistencia para imprimir' }));

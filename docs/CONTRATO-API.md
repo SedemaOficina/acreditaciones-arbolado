@@ -700,8 +700,8 @@ Crear un grupo con su semana y sus personas. Bloque 5.
 - **Recibe:** formulario `grupo-crear`
 - **Guarda:** `grupo` (alta) · `inscripcion` (alta)
 - **Responde:** `grupo.completo`, `inscripcion.completa`
-- **Rechazos propios:** `grupo_incompleto`, `grupo_sin_semana`, `cupo_maximo`, `solicitud_no_lista`, `sin_factura_grupo`, `otro_curso`, `otra_organizacion`, `grupo_propio_sin_gobierno`, `combinado_con_lugares`, `inicio_muy_lejano`, `curso_en_fin_de_semana`, `grupos_simultaneos`, `curso_inactivo`, `grupos_sin_permiso`, `grupos_solo_lectura`, `instructor_sin_permiso`
-- Recibe además los folios elegidos. Todo o nada: si una persona ya no puede entrar, no se crea el grupo y se dice quién y por qué. La hora de entrada sale del parámetro.
+- **Rechazos propios:** `grupo_incompleto`, `grupo_sin_semana`, `cupo_maximo`, `solicitud_no_lista`, `sin_factura_grupo`, `otro_curso`, `persona_en_otro_curso`, `otra_organizacion`, `grupo_propio_sin_gobierno`, `combinado_con_lugares`, `inicio_muy_lejano`, `curso_en_fin_de_semana`, `grupos_simultaneos`, `curso_inactivo`, `grupos_sin_permiso`, `grupos_solo_lectura`, `instructor_sin_permiso`
+- Recibe además los folios elegidos. Todo o nada: si una persona ya no puede entrar, no se crea el grupo y se dice quién y por qué. Inscribe en orden de `solicitante_id`: así dos altas a la vez no se traban. La hora de entrada sale del parámetro.
 
 #### `GET /personal/grupos/:folio`
 
@@ -722,7 +722,7 @@ Agregar personas a un grupo. Bloque 5.
 - **Guarda:** `inscripcion` (alta)
 - **Responde:** `{ inscritas: [folio], rechazadas: [{ folio, codigo, mensaje }] }`. `inscripcion.completa`
 - **Correos:** G1
-- **Rechazos propios:** `cupo_maximo`, `solicitud_no_lista`, `sin_factura_grupo`, `otro_curso`, `otra_organizacion`, `grupo_por_iniciar`, `grupo_cerrado`, `grupos_sin_permiso`
+- **Rechazos propios:** `cupo_maximo`, `solicitud_no_lista`, `sin_factura_grupo`, `otro_curso`, `persona_en_otro_curso`, `otra_organizacion`, `grupo_por_iniciar`, `grupo_cerrado`, `grupos_sin_permiso`
 - Es la única escritura que puede quedar a medias a propósito: inscribe a quien se puede y dice a quién no y por qué (un punto de guardado por persona). Si no entró nadie, 409.
 
 #### `POST /personal/inscripciones/:id/baja`
@@ -747,7 +747,7 @@ Cambiar la semana de un grupo por confirmar. Bloque 5.
 - **Guarda:** `grupo` (cambia fecha_inicio, hora_entrada)
 - **Declara a la base:** `motivo`: obligatorio si la cambia Capacitación o administración
 - **Responde:** `grupo.completo`
-- **Rechazos propios:** `ajuste_sin_motivo`, `inicio_muy_lejano`, `curso_en_fin_de_semana`, `grupos_simultaneos`, `hora_fuera_de_horario`
+- **Rechazos propios:** `ajuste_sin_motivo`, `inicio_muy_lejano`, `curso_en_fin_de_semana`, `grupos_simultaneos`, `persona_en_otro_curso`, `hora_fuera_de_horario`
 
 #### `PUT /personal/grupos/:folio/instructor`
 
@@ -845,10 +845,11 @@ Guardar la asistencia de un día. Bloque 5.
 
 - **Quién:** Persona instructora; Administración del sistema
 - **Pantallas:** `asistencia`
+- **Comprueba que no haya cambiado:** asistencia de ese día: `asistio` y `capturada_por` de cada inscripción
 - **Guarda:** `asistencia` (alta; cambia asistio, capturada_por)
 - **Responde:** La lista como quedó y a quién ya no se le puede cambiar. `asistencia.basica`
 - **Rechazos propios:** `captura_de_personal`, `inscripcion_inactiva`, `grupo_no_en_curso`, `dia_inexistente`, `dia_futuro`, `asistencia_cerrada`
-- El instructor, solo los suyos. Puede llegar tarde, si se marcó sin conexión: sección 1, «Lo que llega tarde».
+- El instructor, solo los suyos; la administración, cualquiera. Si otra persona ya guardó ese día algo distinto, 409 `CONFLICTO` con la lista que quedó: la pantalla deja conservarla o guardar la propia. Puede llegar tarde, si se marcó sin conexión: sección 1, «Lo que llega tarde».
 
 ### Examen en línea
 
@@ -1239,8 +1240,9 @@ Agregar un día inhábil, o quitarlo (`activo: false`). Bloque 5.
 - **Quién:** Administración del sistema
 - **Pantallas:** `configuracion`
 - **Recibe:** formulario `config-inhabil`
+- **Comprueba que no haya cambiado:** día: si era inhábil
 - **Guarda:** `dia_inhabil` (alta; cambia motivo, fundamento, activo)
-- **Responde:** `dias.configuracion`
+- **Responde:** Además, las citas por atender y los grupos activos que ya había ese día, para moverlos. `dias.configuracion`
 - **Rechazos propios:** `dia_inhabil_de_administracion`
 
 #### `PUT /personal/configuracion/reducciones/:anio`
@@ -1413,7 +1415,7 @@ Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el 
 - **401** (1): `cuenta_bloqueada_intentos`
 - **403** (41): `ajuste_sin_permiso`, `avance_de_sistema`, `bloqueo_de_personal`, `cancelacion_sin_permiso`, `cancelar_sin_permiso`, `captura_de_personal`, `carga_de_personal`, `catalogo_sin_permiso`, `cierre_de_grupo`, `cierre_de_sistema`, `cita_de_personal`, `clasificacion_sin_permiso`, `confirmacion_sin_permiso`, `correccion_sin_permiso`, `cuota_de_personal`, `cupo_curso_sin_permiso`, `curso_sin_permiso`, `dato_de_la_secretaria`, `desbloqueo_sin_permiso`, `deshacer_entrega_sin_permiso`, `dia_inhabil_de_administracion`, `examen_sin_permiso`, `factura_de_facturacion`, `factura_de_personal`, `falla_de_administracion`, `foto_de_personal`, `grupos_sin_permiso`, `grupos_solo_lectura`, `instructor_sin_permiso`, `material_de_capacitacion`, `monto_de_personal`, `parametro_no_editable`, `parametro_sin_permiso`, `reabrir_sin_permiso`, `reduccion_de_administracion`, `regresar_cotejo_sin_permiso`, `reposicion_de_la_persona`, `reposicion_de_personal`, `reposicion_solo_consulta`, `requisito_sin_permiso`, `solicitud_de_la_persona`
 - **404** (1): `no_es_de_la_persona`
-- **409** (101): `acreditacion_ya_cancelada`, `acta_fuera_de_turno`, `anterior_no_corresponde`, `anterior_no_es_la_ultima`, `antes_de_inicio`, `asistencia_cerrada`, `baja_con_examen`, `bloqueo_por_identidad`, `calificacion_emitida`, `calificacion_fuera_de_plazo`, `cancelacion_no_vigente`, `cancelar_tras_cotejo`, `carga_fuera_de_turno`, `carrera_sin_clasificar`, `catalogo_nombre_en_uso`, `catalogo_ya_juntada`, `cita_abierta`, `cita_cerrada`, `cita_futura`, `cita_horario_lleno`, `cita_transicion`, `combinado_con_lugares`, `con_derecho_examen`, `correccion_con_grupo`, `correccion_factura_compartida`, `correccion_perfil_no_cumple`, `correccion_solo_observado`, `correo_cuenta_bloqueada`, `correo_registrado`, `correo_sin_cuenta`, `cotejo_sin_cita`, `cupo_fuera_de_integracion`, `cupo_maximo`, `cupo_minimo`, `curso_fijo`, `curso_inactivo`, `debe_renovar`, `devuelta_fuera_de_turno`, `dia_futuro`, `documento_sustituido`, `documentos_sin_aceptar`, `documentos_sin_cotejar`, `entrega_con_reposicion`, `entrega_de_cancelada`, `entrega_ya_registrada`, `factura_compartida`, `factura_de_otro_pago`, `factura_fuera_de_cita`, `factura_fuera_de_turno`, `factura_publico_una`, `factura_retirada`, `faltan_calificaciones`, `fecha_examen`, `foto_confirmada`, `foto_sin_confirmar`, `foto_sustituida`, `grupo_cerrado`, `grupo_no_en_curso`, `grupo_por_iniciar`, `grupo_propio_sin_gobierno`, `grupos_simultaneos`, `inscripcion_inactiva`, `otra_organizacion`, `otro_curso`, `pausa_vencida`, `perfil_no_cumple`, `poda_menos_de_dos_anios`, `reabrir_con_otra_activa`, `reabrir_destino`, `reabrir_fuera_de_plazo`, `reabrir_sin_destino`, `rechazo_sin_causa`, `reduccion_fuera_de_turno`, `reduccion_no_aplica`, `reduccion_repetida`, `reduccion_sin_vigencia`, `renovacion_anticipada`, `renovacion_cancelada`, `renovacion_de_cancelada`, `renovacion_vencida`, `reposicion_en_curso`, `reposicion_no_vigente`, `reposicion_sin_entrega`, `reprogramacion_agotada`, `revision_fuera_de_turno`, `revision_ya_registrada`, `sigue_inscrita`, `sin_derecho_examen`, `sin_factura_grupo`, `sin_fotografia`, `sin_instructor`, `sin_pase_de_lista`, `sin_poda_vigente`, `solicitud_activa`, `solicitud_cerrada`, `solicitud_no_aprobada`, `solicitud_no_lista`, `solicitudes_del_dia`, `solo_pase_de_lista`, `transicion_invalida`, `transicion_reposicion`
+- **409** (102): `acreditacion_ya_cancelada`, `acta_fuera_de_turno`, `anterior_no_corresponde`, `anterior_no_es_la_ultima`, `antes_de_inicio`, `asistencia_cerrada`, `baja_con_examen`, `bloqueo_por_identidad`, `calificacion_emitida`, `calificacion_fuera_de_plazo`, `cancelacion_no_vigente`, `cancelar_tras_cotejo`, `carga_fuera_de_turno`, `carrera_sin_clasificar`, `catalogo_nombre_en_uso`, `catalogo_ya_juntada`, `cita_abierta`, `cita_cerrada`, `cita_futura`, `cita_horario_lleno`, `cita_transicion`, `combinado_con_lugares`, `con_derecho_examen`, `correccion_con_grupo`, `correccion_factura_compartida`, `correccion_perfil_no_cumple`, `correccion_solo_observado`, `correo_cuenta_bloqueada`, `correo_registrado`, `correo_sin_cuenta`, `cotejo_sin_cita`, `cupo_fuera_de_integracion`, `cupo_maximo`, `cupo_minimo`, `curso_fijo`, `curso_inactivo`, `debe_renovar`, `devuelta_fuera_de_turno`, `dia_futuro`, `documento_sustituido`, `documentos_sin_aceptar`, `documentos_sin_cotejar`, `entrega_con_reposicion`, `entrega_de_cancelada`, `entrega_ya_registrada`, `factura_compartida`, `factura_de_otro_pago`, `factura_fuera_de_cita`, `factura_fuera_de_turno`, `factura_publico_una`, `factura_retirada`, `faltan_calificaciones`, `fecha_examen`, `foto_confirmada`, `foto_sin_confirmar`, `foto_sustituida`, `grupo_cerrado`, `grupo_no_en_curso`, `grupo_por_iniciar`, `grupo_propio_sin_gobierno`, `grupos_simultaneos`, `inscripcion_inactiva`, `otra_organizacion`, `otro_curso`, `pausa_vencida`, `perfil_no_cumple`, `persona_en_otro_curso`, `poda_menos_de_dos_anios`, `reabrir_con_otra_activa`, `reabrir_destino`, `reabrir_fuera_de_plazo`, `reabrir_sin_destino`, `rechazo_sin_causa`, `reduccion_fuera_de_turno`, `reduccion_no_aplica`, `reduccion_repetida`, `reduccion_sin_vigencia`, `renovacion_anticipada`, `renovacion_cancelada`, `renovacion_de_cancelada`, `renovacion_vencida`, `reposicion_en_curso`, `reposicion_no_vigente`, `reposicion_sin_entrega`, `reprogramacion_agotada`, `revision_fuera_de_turno`, `revision_ya_registrada`, `sigue_inscrita`, `sin_derecho_examen`, `sin_factura_grupo`, `sin_fotografia`, `sin_instructor`, `sin_pase_de_lista`, `sin_poda_vigente`, `solicitud_activa`, `solicitud_cerrada`, `solicitud_no_aprobada`, `solicitud_no_lista`, `solicitudes_del_dia`, `solo_pase_de_lista`, `transicion_invalida`, `transicion_reposicion`
 - **500** (34): `acreditacion_inmutable`, `acreditacion_no_corresponde`, `alta_fuera_de_borrador`, `alta_fuera_de_integracion`, `bitacora_directa`, `calificacion_no_se_escribe`, `campo_inmutable`, `cita_fuera_de_turno`, `cita_sin_cancelacion`, `cita_sin_reprogramar`, `contexto_invalido`, `disparador_ajeno`, `documento_inmutable`, `emision_con_otra_fecha`, `entrega_al_emitir`, `expediente_fijo`, `factura_inmutable`, `foto_en_plazo`, `foto_inmutable`, `foto_vigente`, `inasistencia_anulada`, `inscripcion_inmutable`, `migracion_sin_permiso`, `migrada_con_serie`, `migrada_futura`, `migrada_sin_numero`, `parametro_inexistente`, `resultado_no_corresponde`, `revision_sin_responsable`, `simulacion_prohibida`, `sin_acreditacion`, `sin_examen`, `sin_inscripcion`, `sin_revision`
 
 ## 7. Tareas programadas y lo que se agrega

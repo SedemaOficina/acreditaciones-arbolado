@@ -204,7 +204,7 @@
         });
       },
       alFallar(e) { APD.muestraRechazo(e, form); },
-      alEnviar(r) { alDia(); location.href = `catalogos.html?hecho=${r.accion}&catalogo=${r.cat}&id=${encodeURIComponent(r.id)}`; }
+      alEnviar(r) { alDia(); location.href = P.conHecho(`catalogos.html?hecho=${r.accion}&catalogo=${r.cat}&id=${encodeURIComponent(r.id)}`); }
     });
   }).catch(() => {
     $('[data-cuenta]').textContent = 'No se pudieron cargar los catálogos. Intente de nuevo más tarde.';

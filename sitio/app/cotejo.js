@@ -63,7 +63,7 @@
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'citas');
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) return APD_AVISOS.noEncontrado({ que: 'esa cita', folio, hacer: [['Ir a las citas', 'citas.html'], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
+    if (!s) return APD_AVISOS.noEncontrado({ que: 'esa cita', folio, hacer: [['Ir a las citas', P.conPerfil('citas.html', PERFIL_COTEJO)], ['Buscar en «Consulta de trámites»', P.conPerfil('ventanilla.html', PERFIL_COTEJO)]] });
     const p = datos.solicitante.find((x) => x.id === s.solicitante_id);
     if (p.estado === 'bloqueada' || s.cotejo_bloqueado) return falla('Esta cita no se atendió: no era la persona de la fotografía. La cuenta está bloqueada hasta que la Dirección lo aclare.');
     if (s.estado !== 'validada_en_linea' || !s.cita_en) {
@@ -114,7 +114,7 @@
     ]));
     $('[data-estado]').replaceChildren(retoma ? APD.estado('Cita en pausa', 'marcha') : APD.estado('Cita asignada', 'pend'));
     // Volver a la agenda del día de la cita, no al de hoy (auditoría 2026-10-18, B8)
-    for (const a of $$('a[data-volver], [data-hecho-acciones] a[href="citas.html"]')) a.href = `citas.html?dia=${P.diaDe(s.cita_en)}`;
+    for (const a of $$('a[data-volver], [data-hecho-acciones] a[href^="citas.html"]')) a.href = P.conPerfil(`citas.html?dia=${P.diaDe(s.cita_en)}`, PERFIL_COTEJO);
     const iniciales = `${(p.nombre || '').charAt(0)}${(p.primer_apellido || '').charAt(0)}`;
     const foto = el('div', { class: 'perfil-foto perfil-foto-chica' }, [el('span', { class: 'perfil-iniciales', 'aria-hidden': 'true', texto: iniciales })]);
     $('[data-iniciales]').textContent = iniciales;
@@ -546,7 +546,7 @@
                 : abiertaAhora && ms(abiertaAhora.programada_en) !== ms(s.cita_en) ? `tiene otra cita, el ${fechaCorta(abiertaAhora.programada_en, { hora: true })}`
                   : abiertaAhora && abiertaAhora.resultado === 'en_pausa' ? 'la cita está en pausa' : 'la cita ya se cerró';
               return mal(APD.rechazo('Esta cita ya se registró', `Mientras tenía abierta esta página se registró lo que pasó en ella (en otra pestaña o por otra persona): ${ahoraEs}. No se guardó lo suyo.`,
-                { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
+                { href: P.conPerfil(`cotejo.html?folio=${encodeURIComponent(folio)}`, PERFIL_COTEJO), texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
             }
             if (retoma && s2 && s2.cotejo_pausa) {
               nuevos = new Set(P.cargadosEnPausa(ahora, s2).map((x) => x.requisito));
@@ -592,7 +592,7 @@
                 P.retiraCotejo(s.folio, en);
                 quitaCsf();
                 return mal(APD.rechazo('Esta cita ya se registró', 'Otra pestaña registró lo que pasó en ella al mismo tiempo. No se guardó lo suyo.',
-                  { href: `cotejo.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
+                  { href: P.conPerfil(`cotejo.html?folio=${encodeURIComponent(folio)}`, PERFIL_COTEJO), texto: 'Abrir la cita otra vez' }, 'cita_cerrada'));
               });
             });
           }).catch(mal), 400);
@@ -638,7 +638,7 @@
         APD.cargar().then((nuevos) => {
           const dia = P.diaDe(s.cita_en);
           const sig = P.citas(nuevos).find((x) => x.pendiente && x.s.folio !== s.folio && P.diaDe(x.en) === dia && x.situacion !== 'en_pausa');
-          if (sig) $('[data-hecho-acciones]').append(el('a', { class: 'btn btn-primario', href: `cotejo.html?folio=${encodeURIComponent(sig.s.folio)}`,
+          if (sig) $('[data-hecho-acciones]').append(el('a', { class: 'btn btn-primario', href: P.conPerfil(`cotejo.html?folio=${encodeURIComponent(sig.s.folio)}`, PERFIL_COTEJO),
             texto: `Atender la siguiente: ${P.horaDe(sig.en)} · ${APD.nombreCompleto(sig.p)}` }));
         });
         const visor = $('[data-visor]');

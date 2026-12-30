@@ -42,10 +42,12 @@
 <main class="pagina pagina-amplia" id="contenido">
   <noscript><section class="sis sis-hoja sis-sin-js"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado"><h2 class="titulo-paso">El sistema necesita JavaScript</h2><p class="sis-texto">Actívelo en su navegador y vuelva a cargar la página.</p><div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">¿Sigue el problema?</strong><p>Escriba a soporte.sedema.cdmx@gmail.com.</p></div></div></div></section></noscript>
 
-  <section class="tarjeta" aria-labelledby="t-citas">
+  <section class="tarjeta" aria-labelledby="t-citas" data-agenda-plegada="true">
     <h2 class="titulo-paso" id="t-citas">Cotejo documental</h2>
     <p class="bajada">Citas del día en el <span data-sede></span>. Cuando la persona llegue, presione «Atender».</p>
 
+    <!-- En teléfono, la búsqueda y el paso a otra fecha quedan plegados: la primera cita se ve al abrir (auditoría 2026-12-29, C4-05) -->
+    <button type="button" class="btn btn-secundario btn-filtrar" aria-expanded="false" aria-controls="filtros agenda-flechas" data-filtrar>Buscar o ir a otra fecha</button>
     <!-- La búsqueda no se envía: sólo ordena la vista. -->
     <form id="filtros" class="filtros-bandeja" data-formkit role="search" aria-label="Buscar una cita" action="#">
       <div class="campo" data-campo="buscar" data-uso="Encontrar una cita; no se guarda.">
@@ -70,7 +72,7 @@
 
     <div class="agenda-dia">
       <h3 class="agenda-fecha"><span data-dia></span> <span class="agenda-cuando" data-cuando hidden></span></h3>
-      <div class="agenda-flechas" data-flechas>
+      <div class="agenda-flechas" id="agenda-flechas" data-flechas>
         <button type="button" class="btn btn-secundario btn-chico" data-ir="-1"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-izq"></use></svg>Día anterior</button>
         <button type="button" class="btn btn-secundario btn-chico" data-ir="1">Día siguiente<svg class="icono icono-sm" aria-hidden="true"><use href="#i-flecha-der"></use></svg></button>
         <!-- «Hoy» (decisión de Liber del 16/12/2026): regresa al día actual desde cualquier otro; inactivo si ya se ve hoy. -->
@@ -80,6 +82,7 @@
         <span class="agenda-ir"><button type="button" class="btn btn-secundario btn-chico" data-ir-fecha><svg class="icono icono-sm" aria-hidden="true"><use href="#i-fecha"></use></svg>Ir a una fecha</button><input class="control-calendario-nativo" type="date" id="ir-dia" tabindex="-1" aria-hidden="true" autocomplete="off"></span>
       </div>
     </div>
+    <p class="agenda-inhabil" data-dia-inhabil hidden></p>
     <!-- El día y su cuenta se anuncian una vez por acción desde app/citas.js (auditoría 2026-10-20, RI-04): no son regiones vivas -->
     <p class="resumen-filtro" data-cuenta>Cargando las citas…</p>
 

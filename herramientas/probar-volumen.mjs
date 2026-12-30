@@ -135,11 +135,15 @@ for (const [tam, vp] of [['teléfono', { width: 390, height: 844 }], ['escritori
     const nPor = filasHoy.filter((x) => /^Por atender/.test(x)).length;
     comprueba(nPausa === 1 && (await texto('[data-cuenta]')).trim() === `${filasHoy.length} citas: ${nPor} por atender, 1 en pausa.`,
       t(`C4-08: «${(await texto('[data-cuenta]')).trim()}» con ${nPor} filas «Por atender» y ${nPausa} en pausa`));
+    // En teléfono, la búsqueda y «Mostrar» se abren con su botón (auditoría 2026-12-29, C4-05)
+    const abreFiltros = async () => { if (await pg.isVisible('[data-filtrar][aria-expanded="false"]')) await pg.click('[data-filtrar]'); };
+    await abreFiltros();
     await pg.selectOption('#ver', 'por-atender');
     await pg.waitForFunction(() => /sin resultado/.test(document.querySelector('[data-cuenta]').textContent));
     comprueba((await situaciones()).length === nPor + nPausa, t(`C1-07: con «Por atender» quedan las ${nPor + nPausa} citas de hoy sin resultado`));
     const pausa = d.solicitud.find((s) => s.cotejo_pausa && s.cita_en && s.cita_en.slice(0, 10) < hoy);
     await ir('citas.html', '[data-filas] tr');
+    await abreFiltros();
     await pg.fill('#buscar', pausa.folio);
     const filaPausa = pg.locator(`[data-filas] tr[data-folio="${pausa.folio}"]`);
     comprueba(/Pausa vencida/.test(await filaPausa.textContent()) && (await filaPausa.locator('a').count()) === 0, t('citas: la pausa de ayer sale vencida y sin «Retomar»'));

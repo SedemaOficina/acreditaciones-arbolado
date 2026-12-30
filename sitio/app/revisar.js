@@ -30,7 +30,8 @@
   const form = document.getElementById('formulario');
   const folio = new URLSearchParams(location.search).get('folio') || '';
   /* La bandeja, con los filtros con que se dejó (auditoría 2026-10-20, C4-01; los guarda app/revision.js en esta pestaña) */
-  const bandeja = (() => { try { const f = sessionStorage.getItem('apd.bandeja.filtros') || ''; return /^(\?[\w=&-]*)?$/.test(f) ? `revision.html${f}` : 'revision.html'; } catch (e) { return 'revision.html'; } })();
+  const PERFIL = P.perfilDePrueba();
+  const bandeja = P.conPerfil((() => { try { const f = sessionStorage.getItem('apd.bandeja.filtros') || ''; return /^(\?[\w=&-]*)?$/.test(f) ? `revision.html${f}` : 'revision.html'; } catch (e) { return 'revision.html'; } })(), PERFIL);
   for (const a of $$('a[href="revision.html"]')) a.href = bandeja;
 
   const NIVELES = {
@@ -73,13 +74,13 @@
     const mia = r.revisor === P.quienEs(P.perfilDePrueba()).usuario;
     APD_AVISOS.yaLoAtendio({ titulo: mia ? 'Usted ya revisó esta solicitud en otra ventana' : `${P.nombreDeCuenta(r.revisor)} ya revisó esta solicitud`,
       texto: `${HIZO[r.resultado] || 'La revisó'} a las ${APD.hora(r.registrada_en)}. Lo que marcó aquí no se guardó.`,
-      hacer: [['Ver la solicitud', `ventanilla.html?persona=${encodeURIComponent(r.persona)}`], ['Volver a pendientes', bandeja]] });
+      hacer: [['Ver la solicitud', P.conPerfil(`ventanilla.html?persona=${encodeURIComponent(r.persona)}`, PERFIL)], ['Volver a pendientes', bandeja]] });
   }
 
   APD.cargar().then((datos) => {
     P.pintaSesion($('[data-sesion-personal]'), 'revision');
     const s = datos.solicitud.find((x) => x.folio === folio);
-    if (!s) return APD_AVISOS.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Volver a pendientes', bandeja], ['Buscar en «Consulta de trámites»', 'ventanilla.html']] });
+    if (!s) return APD_AVISOS.noEncontrado({ que: 'esa solicitud', folio, hacer: [['Volver a pendientes', bandeja], ['Buscar en «Consulta de trámites»', P.conPerfil('ventanilla.html', PERFIL)]] });
     // Una solicitud se revisa mientras está enviada: si la persona la reenvió después de una revisión, se revisa otra vez
     // La última revisión que se aplicó (no una que se guardó en otra pestaña y la base no aplicó: F2 M1)
     const ya = P.revisiones(datos)[folio];
@@ -585,7 +586,7 @@
             const resultado = document.getElementById('resultado').value;
             // Lo guardado de ahora, justo antes de guardar: ¿sigue siendo la vuelta que se abrió?
             const s2 = ahora.solicitud.find((x) => x.folio === folio);
-            const otraVez = { href: `revisar.html?folio=${encodeURIComponent(folio)}`, texto: 'Abrir la solicitud otra vez' };
+            const otraVez = { href: P.conPerfil(`revisar.html?folio=${encodeURIComponent(folio)}`, PERFIL), texto: 'Abrir la solicitud otra vez' };
             if (!s2 || s2.estado !== 'enviada') {
               return mal(Object.assign(APD.rechazo('No se guardó su revisión', `Ya se registró otra revisión de esta solicitud (en otra pestaña o por otra persona): ahora está «${s2 ? APD.nombrePersonal(s2.estado) : 'sin datos'}».`,
                 { href: bandeja, texto: 'Volver a la bandeja' }, 'revision_fuera_de_turno'), { quien: ultimaRevision(ahora) }));
@@ -659,7 +660,7 @@
         const siguiente = P.porRevisar(datos).find((x) => x.folio !== folio);
         const acciones = $('[data-hecho-acciones]');
         if (siguiente && !acciones.querySelector('[data-siguiente]')) {
-          acciones.prepend(el('a', { class: 'btn btn-primario', 'data-siguiente': '', href: `revisar.html?folio=${encodeURIComponent(siguiente.folio)}`, texto: 'Revisar la siguiente' }));
+          acciones.prepend(el('a', { class: 'btn btn-primario', 'data-siguiente': '', href: P.conPerfil(`revisar.html?folio=${encodeURIComponent(siguiente.folio)}`, PERFIL), texto: 'Revisar la siguiente' }));
           acciones.before(el('p', { class: 'texto-gris', texto: `Siguiente en la bandeja: ${siguiente.folio}, en espera desde el ${fechaCorta(siguiente.estado_desde)}.` }));
         }
         FormKit.resultado($('section[data-resultado]') /* no [data-hecho]: el módulo «pasos» lo pone en los botones de su barra */, Object.assign({ quien: P.REVISORA.nombre }, desenlace));

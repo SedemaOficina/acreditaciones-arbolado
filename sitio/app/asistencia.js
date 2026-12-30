@@ -23,23 +23,35 @@
   /* Fechas (decisión 16 b, 20/10/2026): el día del curso en el título y en los avisos, con fecha larga («martes 13 de
      octubre de 2026»); en las listas y los enlaces de días, dd/mm/aaaa. Sin «13/10» sin año (C5-01). */
 
+  // La captura la persona instructora en sus grupos o la administración en cualquiera (R32; 26/12/2026)
+  const perfil = P.perfilQueLleva();
+  const YO = P.quienEs(perfil).usuario;
+  const suPagina = (folio, dia, pagina = 'asistencia') => P.enlaceDelPerfil(`${pagina}.html?folio=${encodeURIComponent(folio)}${dia ? `&dia=${dia}` : ''}`, perfil);
+
   // Sin grupo, se elige en «Mis grupos» (decisión de Liber del 22/12/2026)
-  if (!params.get('folio')) { location.replace('mis-grupos.html'); return; }
+  if (!params.get('folio')) { location.replace(perfil === 'instructor' ? 'mis-grupos.html' : P.enlaceDelPerfil('grupos.html', perfil)); return; }
 
   // Lo que haya quedado sin enviar por un corte se envía antes de leer los datos (P218)
   COLA.muestra($('[data-cola]'));
   APD.cargar().then(() => COLA.envia()).then(() => APD.cargar()).then((datos) => {
-    P.pintaSesion($('[data-sesion-personal]'), 'mis-grupos', 'instructor');
+    P.pintaSesion($('[data-sesion-personal]'), perfil === 'instructor' ? 'mis-grupos' : 'grupos', perfil);
+    if (perfil !== 'instructor') {
+      // La administración llega desde la ficha del grupo y ahí regresa
+      $('.btn-atras').href = P.fichaGrupo(params.get('folio') || '', perfil);
+      $('.btn-atras').lastChild.textContent = 'Volver al grupo';
+      $('[data-sin-grupo] a.btn').href = P.enlaceDelPerfil('grupos.html', perfil);
+      $('[data-sin-grupo] a.btn').textContent = 'Ir a «Grupos»';
+    }
     const hoy = APD.hoy(datos);
     const pedido = params.get('folio');
     // El instructor sólo abre y opera sus propios grupos, también con ?folio= (decisión 12 de la auditoría del 2026-10-19,
     // Liber; E1-01). En el SIA, la API lo vuelve a comparar con la cuenta de la sesión.
     const enCurso = datos.grupo.find((g) => g.estado === 'en_curso' && g.folio === pedido) || null;
-    const g0 = enCurso && enCurso.instructor === P.INSTRUCTORA.usuario ? enCurso : null;
+    const g0 = P.llevaElGrupo(enCurso, perfil, YO) ? enCurso : null;
     if (!g0) {
       // El que no existe y el de otra persona contestan lo mismo; uno suyo que no está en curso, por qué (27/12/2026)
-      const suyo = datos.grupo.find((x) => x.folio === pedido && x.instructor === P.INSTRUCTORA.usuario);
-      if (!suyo) { APD_AVISOS.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [['Ir a «Mis grupos»', 'mis-grupos.html']] }); return; }
+      const suyo = datos.grupo.find((x) => x.folio === pedido && P.llevaElGrupo(x, perfil, YO));
+      if (!suyo) { APD_AVISOS.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [perfil === 'instructor' ? ['Ir a «Mis grupos»', 'mis-grupos.html'] : ['Ir a «Grupos»', P.enlaceDelPerfil('grupos.html', perfil)]] }); return; }
       $('[data-sin-grupo]').hidden = false;
       $('[data-sin-grupo-texto]').textContent = `El grupo ${pedido} no está en curso: la asistencia se captura solo mientras el curso está en marcha.`;
       return;
@@ -98,7 +110,7 @@
       // tono y no tiene uno de bloqueo sin anuncio (nota del revisor independiente sobre el estándar, informe-ri, sección 4).
       // Con un enlace a cada día que falta (auditoría 2026-10-20, C1-05): «Corregir otro día» queda plegado y abajo
       const enlaces = sinCapturar.flatMap((n, i) => [i ? document.createTextNode(' · ') : null,
-        el('a', { href: `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${n}`, texto: `Capturar el día ${n} (${fechaLarga(diaDe(n))})` })]).filter(Boolean);
+        el('a', { href: suPagina(g.folio, n), texto: `Capturar el día ${n} (${fechaLarga(diaDe(n))})` })]).filter(Boolean);
       const falta = FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'bloqueo', titulo: `Falta capturar ${lista}`,
         texto: el('p', {}, [document.createTextNode('Un día sin capturar cuenta como falta para todas las personas del grupo: podrían quedarse sin derecho a examen. '), ...enlaces]) });
       falta.removeAttribute('role');
@@ -108,7 +120,7 @@
     /* El último día: su asistencia es el pase de lista del examen, en «Aplicación de examen» (P94). Se dice aquí
        cuando es hoy y, si ya se pasó lista, cuánto quedó: cuenta como la asistencia de ese día (reporte de Liber del
        24/10/2026). La renovación (curso de un día) sólo tiene ese día: se va directo a «Aplicar» con un botón. */
-    const aplicarHref = `aplicar.html?folio=${encodeURIComponent(g.folio)}`;
+    const aplicarHref = suPagina(g.folio, null, 'aplicar');
     const nombreFinal = APD.diaFinal(c) === 'Examen' ? 'examen' : APD.diaFinal(c).toLowerCase();
     const enLista = personas.map((f) => capturada(f.i.id, ultimoDia)).filter((v) => v !== null);
     const notas = [];
@@ -137,11 +149,11 @@
     const otros = capturables.filter((n) => n !== dia && diaDe(n) <= hoy);
     $('[data-otro-dia]').hidden = !otros.length;
     $('[data-dias]').replaceChildren(...otros.map((n) => el('li', {}, [
-      el('a', { href: `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${n}`, texto: `Día ${n} · ${fechaCorta(diaDe(n))}` }),
+      el('a', { href: suPagina(g.folio, n), texto: `Día ${n} · ${fechaCorta(diaDe(n))}` }),
       document.createTextNode(listo(n) ? ' · capturado' : ' · sin capturar')
     ])));
     if (dia && dia !== deHoy && deHoy) {
-      $('[data-dias]').prepend(el('li', {}, [el('a', { href: `asistencia.html?folio=${encodeURIComponent(g.folio)}`, texto: `Volver al día de hoy (día ${deHoy})` })]));
+      $('[data-dias]').prepend(el('li', {}, [el('a', { href: suPagina(g.folio), texto: `Volver al día de hoy (día ${deHoy})` })]));
     }
 
     /* Versión de prueba: recorrer todos los días del curso, el examen incluido */
@@ -150,7 +162,7 @@
       for (let n = 1; n <= ultimoDia; n++) {
         const examen = n === ultimoDia;
         const texto = `Día ${n} · ${fechaCorta(diaDe(n))}${examen ? ` · ${APD.diaFinal(c).toLowerCase()}${listo(n) ? ' · lista pasada' : ''}` : listo(n) ? ' · capturado' : ''}`;
-        const href = examen ? `aplicar.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${n}`;
+        const href = examen ? suPagina(g.folio, null, 'aplicar') : suPagina(g.folio, n);
         enlaces.push(n === dia ? el('strong', { 'aria-current': 'page', texto }) : el('a', { href, texto }));
       }
       $('[data-recorrido]').hidden = false;
@@ -168,7 +180,7 @@
           : { texto: `El día ${ultimoDia} (${nombreFinal}) es el ${fechaLarga(diaDe(ultimoDia))}: ese día se pasa lista en «Aplicación de examen».` };
       }
       // El día de hoy, sin ?dia (F3 B1: al corregir un día anterior se vuelve al de hoy, sin «(simulado)»)
-      if (llego) return { boton: [m === deHoy ? `asistencia.html?folio=${encodeURIComponent(g.folio)}` : `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${m}`, `Seguir con el día ${m}${m === deHoy ? ' (hoy)' : ''}`] };
+      if (llego) return { boton: [m === deHoy ? suPagina(g.folio) : suPagina(g.folio, m), `Seguir con el día ${m}${m === deHoy ? ' (hoy)' : ''}`] };
       return { texto: `El día ${m} se captura el ${fechaLarga(diaDe(m))}.` };
     }
     if (params.get('hecho') === 'asistencia' && dia) {
@@ -277,7 +289,7 @@
     /* Lo marcado queda en este equipo mientras no se guarde (P218): si se va la luz o se recarga, sigue aquí. Lo que ya se
        guardó y espera la conexión también se ve marcado. Si después se guardó otra lista de ese día, vale ésa. */
     const claveDia = `asistencia:${g.id}:${dia}`;
-    const claveMarcas = `apd.marcas.${P.INSTRUCTORA.usuario}.${claveDia}`;
+    const claveMarcas = `apd.marcas.${YO}.${claveDia}`;
     const borraMarcas = () => { try { localStorage.removeItem(claveMarcas); } catch (e) { /* sin almacenamiento: no quedó nada */ } };
     function guardaMarcas() {
       const l = Object.fromEntries(personas.filter((f) => !cerrada(f) && marcado(f)).map((f) => [f.i.id, marcado(f) === 'si']));
@@ -291,6 +303,8 @@
       if (otra && otra.en > m.en) { borraMarcas(); return null; }
       return m;
     }
+    // Lo que había guardado al abrir la página: al guardar se compara con lo que haya entonces
+    const visto = Object.fromEntries(personas.map((f) => [f.i.id, capturada(f.i.id, dia)]));
     const enEspera = COLA.pendiente(claveDia);
     const delEquipo = marcasDelEquipo();
     const delDia = Object.assign({}, enEspera ? enEspera.evento.lista : {}, delEquipo ? delEquipo.lista : {});
@@ -372,7 +386,7 @@
       const libera = APD.ocupa($('[data-guardar]'));
       if (!libera) return;
       // Un día que aún no llega sólo se captura en la prueba: va marcado «simulada» (C 3.4)
-      const evento = Object.assign({ tipo: 'asistencia', grupo_id: g.id, dia, lista, por: P.INSTRUCTORA.usuario }, futuro ? { simulada: true, fecha_dia: diaDe(dia) } : {});
+      const evento = Object.assign({ tipo: 'asistencia', grupo_id: g.id, dia, lista, vio: Object.fromEntries(Object.keys(lista).map((id) => [id, visto[id]])), por: YO }, futuro ? { simulada: true, fecha_dia: diaDe(dia) } : {});
       COLA.guarda({ tipo: 'asistencia', clave: claveDia, titulo: `Asistencia del día ${dia}, grupo ${g.folio}`, evento }).then(({ espera }) => {
         sinGuardar = false;
         borraMarcas();
@@ -383,15 +397,42 @@
         guardada(cerradas);
       }).catch((e) => {
         libera();
+        if (e && e.conflicto) { pintaConflicto(aviso, e.conflicto, lista); return; }
         APD.pintaAviso(aviso, 'error', 'No se pudo guardar la asistencia', e && e.noProcede ? `${e.motivo.charAt(0).toUpperCase()}${e.motivo.slice(1)}.` : 'Lo marcado sigue aquí; intente de nuevo.', true);
       });
     });
+    /* Otra persona guardó este día mientras se marcaba (auditoría 2026-12-29, E3-03): se dice quién, a qué hora y en quiénes no
+       coincide, y no se guarda nada hasta decidir. Lo marcado sigue en la lista. */
+    const A_LA_VISTA = 5;
+    function pintaConflicto(aviso, { otra, distintas, datos: d1 }, lista) {
+      const de = (v) => (v === true ? 'Sí' : v === false ? 'No' : 'sin marcar');
+      const ahora = (id) => { const a = d1.asistencia.find((r) => r.inscripcion_id === id && r.dia === dia); return a ? a.asistio : null; };
+      const filas = personas.filter((f) => distintas.includes(f.i.id)).map((f, i) => el('li', { hidden: i >= A_LA_VISTA ? '' : null,
+        texto: `${f.quien}: está guardado «${de(ahora(f.i.id))}» y usted marcó «${de(lista[f.i.id])}».` }));
+      const mia = el('button', { type: 'button', class: 'btn btn-secundario', 'data-guardar-mia': '', texto: 'Guardar la mía' });
+      // Ya vio lo que hay: lo suyo lo sustituye. Si alguien vuelve a guardar mientras tanto, se le avisa otra vez
+      mia.addEventListener('click', () => { for (const f of personas) visto[f.i.id] = ahora(f.i.id); $('[data-guardar]').click(); });
+      const queda = el('button', { type: 'button', class: 'btn btn-secundario', 'data-dejar-guardada': '', texto: 'Dejar la que está' });
+      queda.addEventListener('click', () => { borraMarcas(); sinGuardar = false; location.replace(suPagina(g.folio, dia)); });
+      const hijos = [el('p', { texto: `${otra ? `La guardó ${COLA.quienGuardo(otra).replace(/,$/, '')} a las ${APD.hora(otra.en)}` : 'Cambió mientras usted marcaba'}. No coincide en ${plural(distintas.length, 'persona', 'personas')}:` }), el('ul', { class: 'cola-lista' }, filas)];
+      if (filas.length > A_LA_VISTA) {
+        const mas = el('button', { type: 'button', class: 'btn-enlace', texto: `Ver las ${filas.length}` });
+        mas.addEventListener('click', () => { filas.forEach((x) => { x.hidden = false; }); mas.remove(); filas[A_LA_VISTA].tabIndex = -1; filas[A_LA_VISTA].focus(); });
+        hijos.push(el('p', {}, [mas]));
+      }
+      hijos.push(el('div', { class: 'acciones-grupo' }, [mia, queda]));
+      APD.pintaAviso(aviso, 'advertencia', 'No se guardó: otra persona ya guardó este día', hijos, true);
+    }
     function guardada(cerradas) {
       const extra = cerradas ? `&cerradas=${cerradas}` : '';
-      location.href = `asistencia.html?folio=${encodeURIComponent(g.folio)}&dia=${dia}&hecho=asistencia&guardado=${dia}${extra}`;
+      location.href = P.conHecho(`${suPagina(g.folio, dia)}&hecho=asistencia&guardado=${dia}${extra}`);
     }
     // Volvió la conexión y se envió la de este día: sigue como si se acabara de guardar, salvo que ya se esté cambiando algo
-    document.addEventListener('apd:cola', (e) => { if (!sinGuardar && e.detail.enviados.some((i) => i.clave === claveDia)) guardada(0); });
+    document.addEventListener('apd:cola', (e) => {
+      const enviada = e.detail.enviados.find((i) => i.clave === claveDia);
+      if (!enviada) return;
+      if (sinGuardar) Object.assign(visto, enviada.evento.lista); else guardada(0);
+    });
     // Menú de pruebas, «En esta pantalla»
     window.APD_PRUEBAS_AQUI = COLA.accionesDePrueba;
   }).catch(() => {

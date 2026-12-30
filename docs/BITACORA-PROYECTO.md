@@ -4418,3 +4418,25 @@ Bloque 3 de la auditoría del 29/12/2026, aprobado por Liber ese día.
 - `npm run auditar`: sus 549 avisos eran falsos (texto para el lector de pantalla, enlaces con espacio suficiente, vistas de la
   entrada y el menú de pruebas). Ya no los cuenta, revisa cuatro pantallas a la vez y sale con error si halla algo. Hoy: 147 pantallas, 682 botones, sin hallazgos;
   con fallas puestas a propósito en una copia, las halla.
+
+## 2026-12-30 · Bloque 248 · Trabajo del personal
+
+Bloque 4 de la auditoría del 29/12/2026, elegido por Liber ese día.
+
+- **Dos personas a la vez.** En asistencia, «Configuración» y «Corregir un dato», antes de guardar se vuelve a leer lo guardado. Si ya
+  no es lo que se veía, no se guarda: la pantalla dice quién lo cambió, cuándo y qué dice ahora. Lo escrito sigue ahí y guardar otra
+  vez ya es a sabiendas. En asistencia se enseña en qué personas no coincide.
+- **Asistencia y examen, con la administración.** Se abren para cualquier grupo y guardan con su nombre; antes usaban el de la persona
+  instructora. Los demás perfiles ven la asistencia en la ficha del grupo.
+- **Día inhábil.** Al agregarlo, dice qué citas y grupos ya había ese día, con enlaces. La agenda conserva ese día mientras tenga
+  citas por atender.
+- **Dos cursos a la vez.** Quien ya tiene curso esa semana no se propone ni se puede elegir, y se dice en qué grupo está. La base lo
+  rechaza (`persona_en_otro_curso`), también si dos personas inscriben al mismo tiempo. Liber decidió impedirlo (P292).
+- **Factura.** Advierte si es a público en general y la persona la pidió a su nombre, o si el total no es el de su cuota (P293).
+- **Enlaces.** Los del contenido conservan el perfil de quien está usando la pantalla.
+- **Avisos de «se hizo».** Salen una sola vez y solo si se acaba de hacer. Al cancelar, se comprueba que la sesión sea la misma.
+- **Listas.** «Revisión documental» y «Credenciales» conservan la búsqueda al volver. En teléfono, la búsqueda y las otras fechas de la
+  agenda quedan bajo un botón y la primera cita se ve al abrir.
+- Un folio o una persona que no existe se dice; al cancelar una acreditación, el resultado nombra la renovación que también se canceló.
+- Contrato de la API: `vio` en la asistencia y en los días inhábiles, y el rechazo nuevo. Correos y lineamientos, sin cambios.
+- Pruebas: `SOLO=personal4`, tres casos en `probar-reglas` y uno en `probar-concurrencia` (2g).

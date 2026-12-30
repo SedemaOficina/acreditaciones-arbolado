@@ -649,7 +649,8 @@
         const ese = otros.filter((o) => o.fecha_inicio <= dia && dia <= fechaExamen(o, cursoDe(o))).length;
         if (ese >= maximo) return true;
       }
-      return false;
+      // Nadie del grupo tiene otro curso esas fechas (la base: persona_en_otro_curso; C7-06)
+      return d.grupo.includes(g) && global.APD.personasEncimadas(d, g, inicio).length > 0;
     }
     function recibe(g) { return g.estado === 'en_integracion' || (g.estado === 'confirmado' && hoy < g.fecha_inicio); }
     function inscribe(g, folios, en) {
@@ -658,6 +659,8 @@
         if (!s || s.estado !== 'lista_para_curso' || !s.factura_id || !recibe(g) || s.tipo_acreditacion !== g.tipo_acreditacion || s.modalidad !== g.modalidad) continue;
         if (g.integracion === 'especifico' && (s.organizacion_id || null) !== g.organizacion_id) continue;
         if (activas(g.id).length >= g.cupo_maximo) continue;
+        // Ni si ya tiene otro curso esas fechas (la base: persona_en_otro_curso; auditoría 2026-12-29, C7-06)
+        if (g.fecha_inicio && global.APD.cursoEncimado(d, s.solicitante_id, g.fecha_inicio, global.APD.ultimoDia(d, g), g.id)) continue;
         // No se inscribe antes de que la persona llegara a la espera
         const cuando = t.mayor(en, s.lista_para_curso_en || s.estado_desde);
         d.inscripcion.push({ id: `prueba:${g.id}:${s.id}:${en}`, solicitud_id: s.id, grupo_id: g.id, activa: true, inscrita_en: cuando, baja_en: null, motivo_baja: null, de_prueba: true });
