@@ -11930,6 +11930,9 @@ async function configuracionTextos(navegador) {
       const banco = [await vistos(), await abiertos(), await texto26(page, '[data-encontrados]')];
       await page.fill('#buscar', 'días inhabiles');
       const inhabil = await vistos();
+      await page.fill('#buscar', 'horario del curso');
+      const horario = await page.$$eval('[data-tema="curso_examen"] .config-valor:not([hidden])', (l) => l.map((x) => x.dataset.clave));
+      comprueba(['curso_hora_entrada', 'curso_hora_salida', 'examen_hora'].every((k) => horario.includes(k)), t(`${ancho} px: «horario del curso» encuentra las horas del curso y del examen (${horario.join(', ')})`));
       await page.fill('#buscar', 'zapato');
       const nada = [await vistos(), await texto26(page, '[data-encontrados]')];
       await page.fill('#buscar', '');
@@ -11941,11 +11944,13 @@ async function configuracionTextos(navegador) {
       await page.fill('#buscar', 'lugar del curso');
       await page.click('[data-cambiar="curso_lugar"]');
       await page.fill('#buscar', 'banco');
-      const amedias = await page.isVisible('#valor');
+      const cuenta = await texto26(page, '[data-encontrados]');
+      await page.fill('#buscar', 'zapato');
+      const amedias = await page.isVisible('#valor') && cuenta === banco[2] && /Ningún valor coincide/.test(await texto26(page, '[data-encontrados]'));
       await page.fill('#valor', 'Salón de prueba'); await page.fill('#motivo', 'Prueba del buscador');
       await Promise.all([page.waitForNavigation(), page.click('#form-parametro [data-accion="enviar"]')]);
       await page.waitForSelector('[data-resultado]:not([hidden])');
-      comprueba(amedias && await page.isVisible('[data-valor="curso_lugar"]'), t(`${ancho} px: el valor que se está cambiando no se esconde, y al guardarlo su apartado queda abierto`));
+      comprueba(amedias && await page.isVisible('[data-valor="curso_lugar"]'), t(`${ancho} px: el valor que se está cambiando no se esconde ni se cuenta como resultado, y al guardarlo su apartado queda abierto`));
       // Todo abierto: nada interno, los perfiles por su nombre y cada «Qué es» distinto
       const lee = () => page.evaluate(() => { document.querySelectorAll('main details').forEach((d) => { d.open = true; }); return document.querySelector('main').innerText; });
       const todo = await lee();
