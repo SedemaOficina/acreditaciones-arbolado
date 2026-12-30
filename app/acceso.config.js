@@ -20,6 +20,7 @@
   // Dónde empieza cada perfil: el mismo inicio que en el menú de pruebas
   const INICIO = { revision_cotejo: 'revision.html', administracion: 'revision.html?perfil=administracion', capacitacion: 'grupos.html?perfil=capacitacion',
     instructor: 'mis-grupos.html', directivo: 'acreditaciones.html?perfil=directivo', facturacion: 'facturacion.html' };
+  global.APD_INICIO = INICIO;
 
   /* ----- El servidor simulado ----- */
   const rechaza = (mensaje, campo) => Object.assign(new Error(mensaje), { errores: [campo ? { campo, mensaje } : { mensaje }] });

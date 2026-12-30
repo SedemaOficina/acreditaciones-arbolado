@@ -27,10 +27,13 @@
   const $ = (s, c = document) => c.querySelector(s);
 
   /* Perfil ficticio de quien aplica el examen (no es una persona real): el mismo de «Asistencia» (app/personal.js) */
-  const INSTRUCTOR = APD_PERSONAL.INSTRUCTORA;
+  const P = APD_PERSONAL;
+  const perfil = P.perfilQueLleva(); // o la administración, que puede aplicar el de cualquier grupo (R32)
+  const INSTRUCTOR = P.quienEs(perfil);
+  const aGrupos = perfil === 'instructor' ? ['Ir a «Mis grupos»', 'mis-grupos.html'] : ['Ir a «Grupos»', P.enlaceDelPerfil('grupos.html', perfil)];
 
   /* Cabecera del perfil «instructor» (app/personal.js) */
-  const pintaSesion = (contenedor) => APD_PERSONAL.pintaSesion(contenedor, 'mis-grupos', 'instructor');
+  const pintaSesion = (contenedor) => P.pintaSesion(contenedor, perfil === 'instructor' ? 'mis-grupos' : 'grupos', perfil);
   const decimal = (n) => Number(n).toFixed(1);
   const minutos = (ms) => { const m = Math.ceil(ms / 60000); return m === 1 ? 'queda 1 minuto' : `quedan ${m} minutos`; };
   const veces = (n) => (n === 1 ? '1 vez' : `${n} veces`);
@@ -41,22 +44,29 @@
      papeleta, dd/mm/aaaa */
 
   const pedido = new URLSearchParams(location.search).get('folio');
-  if (!pedido) { location.replace('mis-grupos.html'); return; }
+  if (!pedido) { location.replace(aGrupos[1]); return; }
 
   // Lo que haya quedado sin enviar por un corte se envía antes de leer los datos (P218)
   COLA.muestra($('[data-cola]'));
   APD.cargar().then(() => COLA.envia()).then(() => APD.cargar()).then((datos) => {
     pintaSesion($('[data-sesion-personal]'));
+    if (perfil !== 'instructor') {
+      // La administración llega desde la ficha del grupo y ahí regresa
+      $('.btn-atras').href = P.fichaGrupo(pedido, perfil);
+      $('.btn-atras').lastChild.textContent = 'Volver al grupo';
+      $('[data-sin-grupo] a.btn').href = aGrupos[1];
+      $('[data-sin-grupo] a.btn').textContent = aGrupos[0];
+    }
     /* Un enlace a un grupo que no está en curso o no existe no abre otro: se dice (auditoría 2026-10-18, B4). El instructor
        sólo abre y opera sus propios grupos (decisión 12 de la auditoría del 2026-10-19, Liber; E1-01). En el SIA, la API lo
        compara con la sesión. */
     const hoy = APD.hoy(datos);
     const enCurso = G.grupos(datos).find((x) => x.folio === pedido) || null;
-    const g = enCurso && enCurso.instructor === INSTRUCTOR.usuario ? enCurso : null;
+    const g = P.llevaElGrupo(enCurso, perfil, INSTRUCTOR.usuario) ? enCurso : null;
     if (!g) {
       // El que no existe y el de otra persona contestan lo mismo; uno suyo que no está en curso, por qué (27/12/2026)
-      const suyo = datos.grupo.find((x) => x.folio === pedido && x.instructor === INSTRUCTOR.usuario);
-      if (!suyo) { APD_AVISOS.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [['Ir a «Mis grupos»', 'mis-grupos.html']] }); return; }
+      const suyo = datos.grupo.find((x) => x.folio === pedido && P.llevaElGrupo(x, perfil, INSTRUCTOR.usuario));
+      if (!suyo) { APD_AVISOS.noEncontrado({ que: 'ese grupo', folio: pedido, hacer: [aGrupos] }); return; }
       $('[data-sin-grupo]').hidden = false;
       $('[data-sin-grupo-texto]').textContent = `El grupo ${pedido} no está en curso: el examen se aplica el último día de un curso en marcha.`;
       return;
@@ -79,7 +89,7 @@
     if (conHuecos) {
       avisosFila.push(FormKit.aviso(el('div', { class: 'aviso' }), { tono: 'bloqueo', titulo: 'Faltan días del curso por capturar en «Asistencia»',
         texto: el('p', {}, [document.createTextNode(prueba ? 'Versión de prueba: aquí se cuentan como asistidos. ' : 'Sin esos días, el sistema los cuenta como falta y nadie tendría derecho a examen. '),
-          el('a', { href: `asistencia.html?folio=${encodeURIComponent(g.folio)}`, texto: 'Capturar la asistencia' })]) }));
+          el('a', { href: P.enlaceDelPerfil(`asistencia.html?folio=${encodeURIComponent(g.folio)}`, perfil), texto: 'Capturar la asistencia' })]) }));
     }
     const c = G.curso(datos, g);
     // Preguntas y minutos de la configuración (bloque 5); en la prueba, no más que las del banco ficticio

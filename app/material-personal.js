@@ -164,7 +164,7 @@
     }
     $('[data-agregar]').addEventListener('click', (e) => abre('nuevo', null, e.currentTarget));
     $('[data-cancelar]').addEventListener('click', cierra);
-    const vuelve = (que, clave) => { location.href = `material-personal.html?hecho=${que}&doc=${encodeURIComponent(clave)}`; };
+    const vuelve = (que, clave) => { location.href = P.conHecho(`material-personal.html?hecho=${que}&doc=${encodeURIComponent(clave)}`); };
     // Un cambio lleva sólo lo que cambia: archivos-prueba.js lo combina con lo guardado del documento (C4)
     const guardaCambio = (m, cambios) => A.guardaMaterial(Object.assign({ id: m.id, actualizado_en: ahora(), actualizado_por: quien.usuario }, cambios));
     /* El navegador no guardó (sin IndexedDB, bloqueado o lleno): se dice arriba de la lista y el botón se libera (auditoría

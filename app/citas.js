@@ -57,7 +57,7 @@
         const futura = P.diaDe(c.en) > hoy;
         const verbo = futura ? 'Ver la cita' : ['pendiente', 'sin_registrar'].includes(c.situacion) ? 'Atender' : 'Retomar';
         const accion = c.pendiente
-          ? el('a', { class: 'btn btn-secundario btn-chico', href: `cotejo.html?folio=${encodeURIComponent(s.folio)}`,
+          ? el('a', { class: 'btn btn-secundario btn-chico', href: P.conPerfil(`cotejo.html?folio=${encodeURIComponent(s.folio)}`, P.perfilDePrueba()),
             'aria-label': futura ? `Ver la cita de ${APD.nombreCompleto(p)}: se atiende el ${APD.fechaCorta(c.en)}` : `${verbo} la cita de ${APD.nombreCompleto(p)}`, texto: verbo })
           : el('span', { class: 'texto-gris', texto: '—' });
         const hora = el('td', { texto: P.horaDe(c.en) });
@@ -139,6 +139,11 @@
     const nav = (performance.getEntriesByType('navigation')[0] || {}).type;
     try { const b = sessionStorage.getItem(CLAVE_BUSQUEDA); if (b && ['back_forward', 'reload'].includes(nav)) document.getElementById('buscar').value = b; } catch (e) { /* sin almacenamiento */ }
   }
+  /* En teléfono, buscar e ir a otra fecha quedan bajo un botón (C4-05); si ya hay algo buscado o filtrado, empieza abierto */
+  const plegable = $('[data-agenda-plegada]');
+  const abreFiltros = (abrir) => { plegable.dataset.agendaPlegada = String(!abrir); $('[data-filtrar]').setAttribute('aria-expanded', String(abrir)); };
+  $('[data-filtrar]').addEventListener('click', () => abreFiltros(plegable.dataset.agendaPlegada === 'true'));
+  if (document.getElementById('ver').value || document.getElementById('buscar').value) abreFiltros(true);
   let esperaBusqueda = null;
   /* Mientras se escribe, se filtra cuando se deja de teclear 150 ms (auditoría 2026-10-20, D4-04; propuesta del revisor):
      así cada tecla responde enseguida y la agenda se vuelve a pintar una vez, no en cada letra. El anuncio sigue llegando
@@ -201,6 +206,10 @@
     const cuando = q ? '' : cuandoEs(dia);
     pon($('[data-cuando]'), cuando);
     $('[data-cuando]').hidden = !cuando;
+    // Un día inhábil con citas por atender se dice en su encabezado, con lo que toca hacer (C8-02)
+    const porMover = q || APD.esHabil(dia) ? 0 : filas.filter((f) => f.dia === dia && f.c.pendiente).length;
+    pon($('[data-dia-inhabil]'), porMover ? `Este día es inhábil: reprograme ${porMover === 1 ? 'su cita' : `sus ${porMover} citas`} en «Consulta de trámites».` : '');
+    $('[data-dia-inhabil]').hidden = !porMover;
     $('[data-semana]').hidden = Boolean(q);
     for (const b of document.querySelectorAll('[data-semana] [data-ir-dia]')) {
       if (b.dataset.irDia === dia && !q) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
@@ -237,21 +246,24 @@
     return d < hoy ? 'Día pasado' : '';
   }
   /* Hoy y los cinco días hábiles siguientes, con las citas por atender de cada uno (decisión de Liber del 16/12/2026): para ver la
-     semana sin pasar día por día. Un día sin citas también se muestra, para que se vea el hueco. */
+     semana sin pasar día por día. Un día sin citas también se muestra, para que se vea el hueco. Un día inhábil sólo se muestra si
+     tiene citas por atender: hay que reprogramarlas (auditoría 2026-12-29, C8-02) */
   const DIA_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   function pintaSemana(citas) {
     const lista = [hoy];
-    for (let d = hoy; lista.length < 6;) { d = APD.sumaDias(d, 1); if (APD.esHabil(d)) lista.push(d); }
+    const conCitas = new Set(citas.filter((c) => c.pendiente).map((c) => P.diaDe(c.en)));
+    for (let d = hoy, habiles = 0; habiles < 5;) { d = APD.sumaDias(d, 1); const habil = APD.esHabil(d); if (habil) habiles += 1; if (habil || conCitas.has(d)) lista.push(d); }
     const botonesDia = lista.map((d) => {
       const n = citas.filter((c) => c.pendiente && P.diaDe(c.en) === d).length;
       const f = new Date(`${d}T12:00:00Z`);
       const nombre = d === hoy ? 'Hoy' : DIA_CORTO[f.getUTCDay()];
       const b = el('button', { type: 'button', class: `agenda-semana-dia${n ? '' : ' agenda-semana-vacio'}`, 'data-ir-dia': d,
-        'aria-label': `${d === hoy ? 'Hoy, ' : ''}${APD.fechaLarga(d)}: ${n === 0 ? 'sin citas por atender' : n === 1 ? '1 cita por atender' : `${n} citas por atender`}` }, [
+        'aria-label': `${d === hoy ? 'Hoy, ' : ''}${APD.fechaLarga(d)}${APD.esHabil(d) ? '' : ', día inhábil'}: ${n === 0 ? 'sin citas por atender' : n === 1 ? '1 cita por atender' : `${n} citas por atender`}` }, [
         el('span', { class: 'agenda-semana-nombre', texto: `${nombre} ${f.getUTCDate()} ${MES_CORTO[f.getUTCMonth()]}` }),
-        el('span', { class: 'agenda-semana-n', texto: n === 0 ? 'Sin citas' : n === 1 ? '1 cita' : `${n} citas` })
-      ]);
+        el('span', { class: 'agenda-semana-n', texto: n === 0 ? 'Sin citas' : n === 1 ? '1 cita' : `${n} citas` }),
+        n && !APD.esHabil(d) ? el('span', { class: 'agenda-semana-inhabil', texto: 'Inhábil' }) : null
+      ].filter(Boolean));
       b.addEventListener('click', () => { document.getElementById('buscar').value = ''; dia = d; pinta('dia'); });
       return b;
     });

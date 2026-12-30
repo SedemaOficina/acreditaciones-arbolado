@@ -13,7 +13,7 @@
   const numero = params.get('numero') || '';
   const perfil = P.perfilDePrueba();
   const conPerfil = perfil !== 'revision_cotejo' ? `&perfil=${perfil}` : '';
-  const aqui = (hecho) => `acreditacion.html?numero=${encodeURIComponent(numero)}${conPerfil}${hecho ? `&hecho=${hecho}` : ''}`;
+  const aqui = (hecho) => { const h = `acreditacion.html?numero=${encodeURIComponent(numero)}${conPerfil}`; return hecho ? P.conHecho(`${h}&hecho=${hecho}`) : h; };
   const ORIGEN = { sistema: 'Emitida en este sistema', kobo: 'Registro anterior de la Secretaría (Kobo)', papel: 'Registro anterior de la Secretaría (papel)' };
 
   /* El correo que sale al cancelar la acreditación (A8; Liber, 14/12/2026; app/correos.js) */
@@ -37,8 +37,12 @@
       history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
       return;
     }
-    if (params.get('hecho') !== 'cancelada') return;
-    APD.pintaAviso($('[data-hecho]'), 'info', 'Acreditación cancelada', '«Verificar» ya la muestra como «Cancelada», sin el motivo. La persona la ve cancelada en «Mis trámites», con el motivo y el fundamento.', true);
+    if (params.get('hecho') !== 'cancelada' || !a.cancelada_en) return;
+    // Su renovación, emitida o en trámite, se canceló con ella: se dice cuál (auditoría 2026-12-29, C8-04)
+    const renovada = datos.acreditacion.find((x) => x.cancelada_en === a.cancelada_en && x.solicitante_id === a.solicitante_id && x.tipo_acreditacion === a.tipo_acreditacion && APD.iniciaEn(x) > APD.iniciaEn(a));
+    const enTramite = datos.solicitud.find((s) => s.acreditacion_anterior_id === a.id && s.modalidad === 'renovacion' && s.estado === 'cancelada' && s.estado_desde === a.cancelada_en);
+    const con = renovada ? `También se canceló su renovación, la ${renovada.numero}. ` : enTramite ? `También se canceló su renovación en trámite, folio ${enTramite.folio}. ` : '';
+    APD.pintaAviso($('[data-hecho]'), 'info', con ? 'Acreditación y renovación canceladas' : 'Acreditación cancelada', `${con}«Verificar» ya ${con && renovada ? 'las muestra' : 'la muestra'} como «Cancelada», sin el motivo. La persona lo ve en «Mis trámites», con el motivo y el fundamento.`, true);
     correoDeLaCancelacion(datos, a);
     params.delete('hecho');
     history.replaceState(null, '', `${location.pathname}?${params.toString()}`);

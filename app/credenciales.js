@@ -11,6 +11,17 @@
   const perfil = P.perfilDePrueba();
   const form = document.getElementById('filtros');
   const buscar = document.getElementById('buscar');
+  /* La búsqueda se conserva en esta pestaña al volver con «Atrás» o al recargar, no en la dirección: puede llevar un nombre o una
+     CURP (auditoría 2026-12-29, C4-04; como «Facturación») */
+  const CLAVE_BUSQUEDA = 'apd.credenciales.buscar';
+  try {
+    const b = sessionStorage.getItem(CLAVE_BUSQUEDA);
+    if (b && ['back_forward', 'reload'].includes((performance.getEntriesByType('navigation')[0] || {}).type)) document.getElementById('buscar').value = b;
+  } catch (e) { /* sin almacenamiento */ }
+  function guardaBusqueda() {
+    const v = document.getElementById('buscar').value;
+    try { if (norm(v)) sessionStorage.setItem(CLAVE_BUSQUEDA, v); else sessionStorage.removeItem(CLAVE_BUSQUEDA); } catch (e) { /* sin almacenamiento */ }
+  }
   let filtra = () => {};
   form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); filtra(1); }, true);
   FormKit.iniciar(form, {});
@@ -48,6 +59,7 @@
     let anuncio = null;
     filtra = (espera) => {
       const q = norm(buscar.value);
+      guardaBusqueda();
       const ven = filas.filter((f) => !q || f.texto.includes(q));
       for (const f of filas) f.tr.hidden = !ven.includes(f);
       const vacia = tabla.querySelector('[data-tabla-vacia]');

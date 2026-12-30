@@ -387,6 +387,7 @@
       if (r) { diga(`El ${fechaLarga(d)} no se puede: ${r.texto}.`); return false; }
       inicio = d;
       if (porPersona) sinGuardar = true;
+      if (corto !== 'semana') pintaEncimadas();
       if (mesDe(P.lunesDe(d)) !== mes && mesDe(d) !== mes) mes = mesDe(d);
       $('[data-campo="fecha_inicio"] .err')?.remove();
       fi.removeAttribute('aria-invalid');
@@ -433,6 +434,7 @@
     /* ----- Las personas ----- */
     let filas = [];
     let propuestas = new Set();
+    let reflejan = [];
     const CLAVE_ELEGIDAS = 'apd.grupos.armar';
     // Las elegidas se conservan en esta pestaña al recargar o al volver con «Atrás» aunque el navegador vuelva a cargar
     // la página (auditoría 2026-10-20, C4-04); al llegar de nuevo se empieza con la propuesta
@@ -465,18 +467,45 @@
         ? `Ya ${van === 1 ? 'está marcada' : `están marcadas ${van}`}${renov ? ', primero las que ya vencieron' : van === 1 ? ', de las que más esperan' : ', las que más esperan'}. Quite o agregue a quien haga falta.`
         : 'Marque a quien quiera agregar.'}`;
     }
+    /* Quien ya tiene otro curso en esas fechas no se propone ni se puede marcar, y se dice cuál (auditoría 2026-12-29, C7-06; la base:
+       persona_en_otro_curso). Cambia con la semana elegida */
+    const encimado = (x) => { const d = gExistente && corto === 'personas' ? gExistente.fecha_inicio : inicio; return d ? APD.cursoEncimado(datos, x.s.solicitante_id, d, finDe(d), excepto) : null; };
+    function textoVan(total, van, encimadas) {
+      if (encimadas) return `${van === 1 ? 'Va 1' : `Van ${van}`} de las ${total} que esperan; ${encimadas === 1 ? 'una ya tiene' : `${encimadas} ya tienen`} otro curso esas fechas. ${SI_NO_INCLUYE}`;
+      if (van === total) return `${van === 1 ? 'Va la persona que espera' : `Van las ${van} personas que esperan`}. ${SI_NO_INCLUYE}`;
+      // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
+      return `Van ${van} de las ${total} que esperan${curso()[1] === 'renovacion' ? ', primero las que ya vencieron' : ', las que más esperan'}. Quite o agregue a quien haga falta.`;
+    }
+    function pintaEncimadas() {
+      let cambio = false;
+      for (const f of filas) {
+        const otro = encimado(f.x);
+        if (Boolean(otro) !== f.k.disabled) cambio = true;
+        if (otro && f.k.checked) { f.k.checked = false; f.quitada = true; }
+        if (!otro && f.quitada) { f.k.checked = true; f.quitada = false; }
+        f.k.disabled = Boolean(otro);
+        f.otro.hidden = !otro;
+        f.otro.replaceChildren(...(otro ? [estado(`Ya tiene curso esas fechas: grupo ${otro.folio}`, 'pend')] : []));
+      }
+      if (!cambio) return;
+      for (const r of reflejan) r();
+      const no = filas.filter((f) => f.k.disabled);
+      if (!xG && !pedidas.length) $('[data-propuesta]').textContent = textoVan(filas.length, [...propuestas].filter((x) => !no.some((f) => f.x.s.folio === x)).length, no.length);
+    }
     function construyePersonas() {
       filas = [];
+      reflejan = [];
       const espera = esperaDe();
+      const libres = espera.filter((x) => !encimado(x));
       const renov = curso()[1] === 'renovacion';
       const deUrl = espera.filter((x) => pedidas.includes(x.s.folio));
       const yaNo = pedidas.length - deUrl.length;
-      const propuesta = pedidas.length ? deUrl
-        : xG ? P.lasQueMasEsperan(espera, Math.max(0, xG.lugar), propia ? () => true : null)
+      const propuesta = pedidas.length ? deUrl.filter((x) => libres.includes(x))
+        : xG ? P.lasQueMasEsperan(libres, Math.max(0, xG.lugar), propia ? () => true : null)
           : enEsperaTramite
             // La persona del trámite va siempre entre las propuestas, y con ella las que más esperan hasta el cupo
-            ? [enEsperaTramite, ...P.lasQueMasEsperan(espera.filter((x) => x.s.folio !== enEsperaTramite.s.folio), cc.cupo_maximo - 1)]
-            : P.lasQueMasEsperan(espera, cc.cupo_maximo, propia ? () => true : null);
+            ? [enEsperaTramite, ...P.lasQueMasEsperan(libres.filter((x) => x.s.folio !== enEsperaTramite.s.folio), cc.cupo_maximo - 1)]
+            : P.lasQueMasEsperan(libres, cc.cupo_maximo, propia ? () => true : null);
       propuestas = new Set(propuesta.map((x) => x.s.folio));
       const marcadas = recordadas || propuestas;
       // A quién se deja para después, sólo si no caben todas
@@ -491,9 +520,7 @@
           // «Agregar personas» con el lenguaje de agregar (pedido de Liber del 21/12/2026): cuántos lugares le quedan, si
           // caben todas y quiénes ya van marcadas
           : xG ? textoAgregar(espera.length, renov)
-            : propuestas.size === espera.length ? `${propuestas.size === 1 ? 'Va la persona que espera' : `Van las ${propuestas.size} personas que esperan`}. ${SI_NO_INCLUYE}`
-              // En renovación, primero las que ya vencieron (decisión 11 b, auditoría 2026-10-20, C1-03)
-              : `Van ${propuestas.size} de las ${espera.length} que esperan${renov ? ', primero las que ya vencieron' : ', las que más esperan'}. Quite o agregue a quien haga falta.`;
+            : textoVan(espera.length, propuestas.size, 0);
       const ya = $('[data-ya-estan]');
       ya.hidden = !xG;
       if (xG) {
@@ -505,10 +532,11 @@
       // La fila de cada persona y el bloque de su organización, los de APD_PERSONAL (R4-08)
       const fila = (x, conOrg) => {
         const k = el('input', { class: 'casilla-input plan-casilla', type: 'checkbox', value: x.s.folio, checked: marcadas.has(x.s.folio) });
-        filas.push({ x, k });
+        const otro = el('span', { class: 'plan-persona-org', 'data-otro-curso': '', hidden: '' });
+        filas.push({ x, k, otro });
         // El folio, columna de la tabla compacta de escritorio (en teléfono no se ve: la fila queda como antes)
         const f = P.filaEspera(x, k, conOrg);
-        f.append(el('span', { class: 'plan-persona-folio mono', texto: x.s.folio }));
+        f.append(el('span', { class: 'plan-persona-folio mono', texto: x.s.folio }), otro);
         return f;
       };
       const orgDe = (x) => x.organizacion || 'Independiente';
@@ -539,6 +567,7 @@
         }
         const propias = b.xs.map((x) => fila(x, false));
         const { bloque, refleja } = P.bloqueEspera(b, `pb-${i}`, propias, filas.filter((f) => b.xs.includes(f.x)).map((f) => f.k), situacionBloque(b), () => cambioPersonas(true));
+        reflejan.push(refleja);
         refleja();
         return el('li', { 'data-org': orgDe(b.xs[0]), 'data-gobierno': '' }, [bloque]);
       });
@@ -556,6 +585,7 @@
       ])]) : null;
       $('[data-personas]').replaceChildren(...(items.length ? [...aLaVista, plegadas].filter(Boolean) : []));
       $('[data-error-personas]').hidden = true;
+      pintaEncimadas();
     }
     function cambioPersonas(porPersona) {
       if (porPersona) sinGuardar = true;
@@ -648,7 +678,7 @@
       if (!libera) return;
       agrega(suyo.g, folios).then(({ n, no }) => {
         sinGuardar = false;
-        location.href = `${ficha(suyo.g.folio)}&hecho=agregadas&n=${n}${no.length ? `&no=${no.map(encodeURIComponent).join(',')}` : ''}`;
+        location.href = P.conHecho(`${ficha(suyo.g.folio)}&hecho=agregadas&n=${n}${no.length ? `&no=${no.map(encodeURIComponent).join(',')}` : ''}`);
       }).catch((e) => {
         libera();
         APD.pintaAviso(cajaSuGrupo, 'error', `No se agregó a nadie a «${suyo.calculado}»`, e && e.motivo ? `${mayus(e.motivo.replace(/^No se agregó a nadie: /, ''))}. Vuelva a cargar la página para ver la espera de ahora.` : 'No se pudo guardar; intente de nuevo.', true);
@@ -780,7 +810,7 @@
       sinGuardar = false;
       try { sessionStorage.removeItem(CLAVE_ELEGIDAS); } catch (e) { /* sin almacenamiento */ }
       const hecho = !gExistente ? 'creado' : corto === 'semana' ? 'semana' : 'agregadas';
-      location.replace(`${ficha(g.folio)}&hecho=${hecho}&n=${entraron.length}${fuera.length ? `&no=${fuera.map(encodeURIComponent).join(',')}` : ''}`);
+      location.replace(P.conHecho(`${ficha(g.folio)}&hecho=${hecho}&n=${entraron.length}${fuera.length ? `&no=${fuera.map(encodeURIComponent).join(',')}` : ''}`));
     }
 
     construyePersonas();
@@ -911,6 +941,8 @@
       if (!s.factura_id) return [quien, 'todavía no tiene su factura'];
       const z = P.grupo(d, g);
       if (z.n >= g.cupo_maximo) return [quien, `el grupo se llenó (${z.n} de ${g.cupo_maximo})`];
+      const enc = g.fecha_inicio && APD.cursoEncimado(d, s.solicitante_id, g.fecha_inicio, APD.ultimoDia(d, g), g.id);
+      if (enc) return [quien, `ya tiene otro curso en esas fechas (${enc.folio})`];
       if (!z.recibe) return [quien, `el grupo ya no recibe personas («${z.situacion.texto}»)`];
       if (g.integracion === 'especifico' && (s.organizacion_id || null) !== g.organizacion_id) return [quien, 'no es de la organización del grupo'];
       return [quien, 'no se pudo agregar'];
