@@ -22,7 +22,7 @@
       "restricciones": [
         "CONSTRAINT parametro_pk PRIMARY KEY (clave)",
         "CONSTRAINT parametro_nivel_ck CHECK (nivel IN ('A', 'B', 'C'))",
-        "CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'archivos', 'mantenimiento', 'sistema', 'otros'))",
+        "CONSTRAINT parametro_tema_ck CHECK (tema IN ('curso_examen', 'cotejo', 'grupos', 'plazos', 'examen', 'sede_informes', 'pago', 'credencial', 'archivos', 'mantenimiento', 'sistema', 'otros'))",
         "CONSTRAINT parametro_tipo_ck CHECK (tipo IN ('entero', 'hora', 'hora_opcional', 'rfc_opcional', 'periodo_opcional', 'texto', 'lista'))",
         "CONSTRAINT parametro_rango_ck CHECK ((tipo = 'entero') = (minimo IS NOT NULL AND maximo IS NOT NULL) AND minimo <= maximo)"
       ]

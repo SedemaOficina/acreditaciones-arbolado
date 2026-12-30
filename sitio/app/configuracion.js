@@ -20,15 +20,17 @@
   const perfil = P.perfilDePrueba('administracion');
   const quien = P.quienEs(perfil);
   const TEMAS = [
-    ['curso_examen', 'Curso y examen', 'Dónde y a qué hora. Capacitación también los cambia.'],
+    ['curso_examen', 'Curso y examen', 'Los horarios y los lugares. Capacitación también los cambia.'],
     ['cotejo', 'Citas de cotejo documental', 'El horario en que se dan las citas.'],
-    ['sede_informes', 'Sede e informes', 'Lo que la persona lee para llegar, pagar, recoger su credencial y pedir informes, y quién firma la credencial.'],
+    ['sede_informes', 'Sede e informes', 'Lo que la persona lee para llegar y para pedir informes.'],
+    ['pago', 'Pago y factura', 'La cuenta donde se paga y quién emite la factura.'],
+    ['credencial', 'Credencial', 'Quién la firma y cuándo se recoge.'],
     ['grupos', 'Grupos', 'Cuándo puede empezar un grupo y cuántos van a la vez.'],
-    ['plazos', 'Plazos de los lineamientos', 'Plazos y umbrales que fijan los lineamientos: se cambian con el acuerdo publicado en la Gaceta Oficial.'],
-    ['examen', 'Examen', 'Cuántas preguntas y minutos tiene cada examen, con el aval del área técnica, y lo que pasa si se corta la luz o la red.'],
-    ['mantenimiento', 'Mantenimiento', 'Cuándo se apaga el sistema para actualizarlo. Se avisa en todas las pantallas desde una hora antes.'],
-    ['archivos', 'Archivos', 'Lo más que puede pesar un archivo y cuántos días se guarda la fotografía anterior de una cuenta.'],
-    ['sistema', 'Solo consulta', 'Permisos, seguridad y requisitos de ley: los cambia una versión nueva del sistema, no esta pantalla.']
+    ['plazos', 'Plazos de los lineamientos', 'Se cambian con el acuerdo publicado en la Gaceta Oficial.'],
+    ['examen', 'Preguntas y minutos del examen', 'Se cambian con el aval del área técnica y el acuerdo publicado en la Gaceta Oficial.'],
+    ['mantenimiento', 'Mantenimiento', 'Cuándo se apaga el sistema para actualizarlo.'],
+    ['archivos', 'Archivos', 'Cuánto pueden pesar y cuánto se guardan.'],
+    ['sistema', 'Solo consulta', 'Permisos, seguridad y requisitos de ley. Los cambia una versión nueva del sistema.']
   ];
 
   /* Cómo saldrá la firma en la credencial: con nombre y cargo, o pendiente mientras falte alguno */
@@ -45,12 +47,16 @@
     if (p.tipo === 'hora_opcional' && !v) return 'Sin hora aparte';
     if (p.tipo === 'rfc_opcional' && !String(v).trim()) return 'Sin revisar';
     if (p.tipo === 'periodo_opcional') { const m = v.match(/^(\S{10}) (\S{5})-(\S{5})$/); return m ? `${fechaCorta(m[1])}, de ${m[2].replace(/^0/, '')} a ${m[3].replace(/^0/, '')}` : 'Ninguno'; }
-    if (/^\[pendiente/i.test(v)) return 'Pendiente';
+    if (porCompletar(p)) return 'Pendiente';
     if (p.tipo === 'hora' || p.tipo === 'hora_opcional') return v.replace(/^0(\d):/, '$1:');
     if (/_bytes$/.test(p.clave)) return APD.tamano(Number(v));
-    if (p.tipo === 'lista') return v.split(',').join(', ');
-    return v;
+    // Los perfiles, por su nombre y no por su clave (auditoría 2026-12-29, C5-04)
+    if (p.tipo === 'lista') return v.split(',').map((x) => (P.PERFILES[x.trim()] || { perfil: x.trim() }).perfil).join(', ');
+    return APD.limpia(v);
   }
+  /* Lo que le falta a un valor: '' si está completo; si no, qué falta («referencias para llegar») */
+  const falta = (p) => { const m = String(p.valor == null ? '' : p.valor).match(/\[pendiente:?\s*([^\]]*)\]/i); return m ? m[1].trim() || 'el valor' : ''; };
+  const porCompletar = (p) => /^\[pendiente/i.test(String(p.valor));
   const reduccionTexto = (r) => `${r.porcentaje} %, del ${fechaCorta(r.vigente_desde)} al ${fechaCorta(r.vigente_hasta)}`;
   const ultimoCambio = (datos, entidad, id) => (datos.configuracion_historial || []).filter((h) => h.entidad === entidad && h.id === id);
   const nombreDe = (usuario) => (Object.values(P.PERFILES || {}).find((x) => x.usuario === usuario) || {}).nombre || usuario;
@@ -64,9 +70,9 @@
     const parametros = (datos.parametro || []).filter((p) => p.tema);
     const editables = parametros.filter((p) => !APD.puedeCambiar(p, perfil));
     // El directivo y los demás perfiles sólo consultan (plan, §6)
-    $('[data-cuenta]').textContent = editables.length
-      ? `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil puede cambiar ${editables.length === 1 ? '1' : editables.length}; los demás, solo consultarlos.`
-      : `${parametros.length} valores en ${TEMAS.length} apartados. Con su perfil solo puede consultarlos.`;
+    $('[data-cuenta]').textContent = !editables.length ? 'Con su perfil solo puede consultarlos.'
+      : perfil === 'administracion' ? 'Puede cambiar todos, menos los de «Solo consulta».'
+        : 'Con su perfil puede cambiar los horarios y lugares del curso y del examen; los demás, solo consultarlos.';
 
     /* Lo que un día inhábil deja por mover: sus citas y sus grupos, con su enlace (auditoría 2026-12-29, C8-02) */
     function pintaPorMover(dia) {
@@ -82,6 +88,7 @@
 
     /* Lo que se acaba de hacer (después de guardar, la página se vuelve a cargar con ?hecho) */
     const hecho = params.get('hecho');
+    const [claveHecha, cursoHecho] = [params.get('clave'), params.get('curso')]; // para abrir su apartado al final
     if (hecho) {
       const p = parametros.find((x) => x.clave === params.get('clave'));
       const cc = hecho === 'cupo_curso' ? (datos.curso || []).find((x) => `${x.tipo_acreditacion}/${x.modalidad}` === params.get('curso')) : null;
@@ -127,11 +134,12 @@
     $('[data-temas]').replaceChildren(...TEMAS.map(([tema, titulo, bajada]) => {
       const lista = parametros.filter((p) => p.tema === tema);
       if (!lista.length) return document.createComment(` ${tema}: sin valores `);
-      const idT = `t-tema-${tema}`;
-      return el('section', { class: 'tarjeta', 'aria-labelledby': idT, 'data-tema': tema }, [
-        el('h2', { class: 'titulo-paso', id: idT, texto: titulo }),
+      const pendientes = lista.filter((p) => falta(p)).length;
+      return el('details', { class: 'tarjeta plegable config-grupo', 'data-grupo-config': '', 'data-tema': tema }, [
+        el('summary', { class: 'plegable-titulo' }, [el('h2', { class: 'titulo-paso', texto: titulo }), document.createTextNode(' '),
+          el('span', { class: 'config-grupo-cuenta', texto: `${APD.plural(lista.length, 'valor', 'valores')}${pendientes ? ` · ${pendientes} por completar` : ''}` })]),
         el('p', { class: 'bajada', texto: bajada }),
-        tema === 'sede_informes' ? firmaEnCredencial(datos) : document.createComment(' sin firma '),
+        tema === 'credencial' ? firmaEnCredencial(datos) : document.createComment(' sin firma '),
         el('ul', { class: 'lista-config' }, lista.map((p) => {
           const cambios = ultimoCambio(datos, 'parametro', p.clave);
           const ultimo = cambios[cambios.length - 1];
@@ -142,9 +150,11 @@
               p.nivel === 'B' ? el('span', { class: 'config-nivel', texto: 'Lineamientos: con acuerdo de la Gaceta' }) : null
             ]),
             el('p', { class: 'config-valor-actual', 'data-valor': p.clave, texto: legible(p) }),
-            // Textos mínimos (13/12/2026): la descripción, plegada; «Sin cambios desde la instalación» ya no se escribe
-            el('details', { class: 'config-valor-mas' }, [el('summary', { texto: 'Qué es' }),
-              el('p', { class: 'config-valor-desc', texto: p.descripcion.replace(/\s*\([^)]*\)\.?$/, '.').replace(/\s*\[pendiente[^\]]*\]/gi, '') })]),
+            falta(p) && !porCompletar(p) ? el('p', { class: 'config-valor-desc', 'data-falta': '', texto: `Falta: ${falta(p)}.` }) : null,
+            // Textos mínimos (13/12/2026): la descripción, plegada. Se escribe para el personal en db/apd/04 (C5-04) y cada
+            // «Qué es» dice de qué valor es a quien usa lector de pantalla (B4-01)
+            el('details', { class: 'config-valor-mas' }, [el('summary', {}, ['Qué es', el('span', { class: 'solo-lector', texto: `: ${p.nombre}` })]),
+              el('p', { class: 'config-valor-desc', texto: p.descripcion })]),
             el('p', { class: 'config-valor-cambio', hidden: !(ultimo || p.actualizado_por) }, [document.createTextNode(ultimo
               ? `Último cambio: ${fechaCorta(ultimo.en)}, ${nombreDe(ultimo.por)}. Motivo: ${ultimo.motivo}${ultimo.fundamento ? ` Fundamento: ${ultimo.fundamento}` : ''}`
               : p.actualizado_por ? `Último cambio: ${fechaCorta(p.actualizado_en)}, ${nombreDe(p.actualizado_por)}.` : '')]),
@@ -160,6 +170,7 @@
       - P.CURSOS.findIndex(([t, m]) => t === b.tipo_acreditacion && m === b.modalidad));
     const idCurso = (c) => `${c.tipo_acreditacion}/${c.modalidad}`;
     $('[data-cupos-cursos]').hidden = !cursos.length;
+    $('[data-cupos-cursos] [data-cuenta-grupo]').textContent = APD.plural(cursos.length, 'curso', 'cursos');
     $('[data-cursos]').replaceChildren(...cursos.map((c) => {
       const cambios = ultimoCambio(datos, 'curso', idCurso(c));
       const ultimo = cambios[cambios.length - 1];
@@ -183,6 +194,7 @@
     const hoy = APD.hoy(datos);
     const vigente = APD.reduccionVigente(datos);
     $('[data-reduccion-cuota]').hidden = false;
+    $('[data-reduccion-cuota] [data-cuenta-grupo]').textContent = vigente ? `${vigente.porcentaje} % vigente` : 'Ninguna vigente';
     $('[data-reducciones]').hidden = !reducciones.length;
     const vence = vigente && APD.diaDe(vigente.vigente_hasta);
     const recuerda = !vigente ? 'Hoy no hay una vigente: el personal de la Secretaría paga la cuota completa.'
@@ -207,6 +219,7 @@
     const dias = (datos.dia_inhabil || []).slice().sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     const activos = dias.filter((x) => x.activo !== false);
     $('[data-calendario-inhabiles]').hidden = false;
+    $('[data-calendario-inhabiles] [data-cuenta-grupo]').textContent = activos.length ? APD.plural(activos.length, 'día', 'días') : 'Ninguno';
     $('[data-inhabiles-cuenta]').textContent = activos.length
       ? `${activos.length === 1 ? '1 día inhábil' : `${activos.length} días inhábiles`} además de sábado y domingo.`
       : 'Ninguno por ahora: solo sábado y domingo son inhábiles.';
@@ -225,6 +238,7 @@
     /* Las fallas del sistema: las ven todos; las registra la administración. No se cambian: ya se avisó el plazo nuevo */
     const fallas = (datos.falla_sistema || []).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
     $('[data-fallas-sistema]').hidden = false;
+    $('[data-fallas-sistema] [data-cuenta-grupo]').textContent = fallas.length ? APD.plural(fallas.length, 'registrada', 'registradas') : 'Ninguna';
     $('[data-fallas-ninguna]').hidden = Boolean(fallas.length);
     $('[data-fallas]').hidden = !fallas.length;
     $('[data-fallas]').replaceChildren(...fallas.map((x) => el('li', { class: 'config-valor', 'data-falla': APD.diaDe(x.fecha) }, [
@@ -235,6 +249,49 @@
       el('p', { class: 'config-valor-cambio', texto: `Registrada el ${fechaCorta(x.registrada_en)}, ${nombreDe(x.registrada_por)}.` })
     ])));
     $('[data-falla-agregar-marco]').hidden = !admin;
+
+    /* Los apartados se abren cerrados, salvo el que se acaba de cambiar, el único que Capacitación cambia y, para la
+       administración, la reducción por vencer. El buscador abre los que tienen lo buscado (nombre, valor, descripción o título
+       del apartado); al borrarlo, quedan como estaban (auditoría 2026-12-29, C3-01) */
+    const grupos = [...document.querySelectorAll('[data-grupo-config]')].filter((g) => !g.hidden);
+    const abreGrupoDe = (x) => { const g = x && x.closest('[data-grupo-config]'); if (g) g.open = true; };
+    if (perfil === 'capacitacion') abreGrupoDe($('[data-tema="curso_examen"]'));
+    if (admin && recuerda) abreGrupoDe($('[data-reduccion-cuota]'));
+    if (hecho) {
+      abreGrupoDe({ parametro: () => document.querySelector(`[data-clave="${CSS.escape(claveHecha || '')}"]`), cupo_curso: () => document.querySelector(`[data-curso="${CSS.escape(cursoHecho || '')}"]`),
+        reduccion: () => $('[data-reducciones]'), inhabil: () => $('[data-inhabiles]'), desactivado: () => $('[data-inhabiles]'), falla: () => $('[data-fallas]') }[hecho]?.());
+    }
+    const llano = (t) => ` ${APD.normalizaBusqueda(t).replace(/[^A-Z0-9]+/g, ' ').trim()}`;
+    const indice = grupos.map((g) => ({ g, titulo: llano([$('h2', g), $('.bajada', g)].map((x) => x.textContent).join(' ')),
+      filas: [...g.querySelectorAll('.config-valor')].map((li) => ({ li, texto: llano([...li.children].map((x) => x.textContent).join(' ')) })) }));
+    let estaban = null; // cuáles estaban abiertos antes de buscar
+    $('#filtros').hidden = false;
+    $('#filtros').addEventListener('submit', (e) => e.preventDefault());
+    $('#buscar').addEventListener('input', (e) => {
+      // Cada palabra, por su inicio y sin acentos ni plural: «cita» no encuentra «capacitación». «De», «del» o «la» no cuentan
+      const todas = llano(e.target.value).trim().split(' ').filter(Boolean);
+      const conSentido = todas.filter((w) => !/^(DE|DEL|LA|LAS|EL|LOS|Y|O|A|AL|EN|PARA|POR|CON|QUE|UN|UNA)$/.test(w));
+      const palabras = (conSentido.length ? conSentido : todas).map((w) => (w.length > 3 ? w.replace(/S$/, '') : w));
+      const esta = (texto) => palabras.every((w) => texto.includes(` ${w}`));
+      if (palabras.length && !estaban) estaban = new Set(grupos.filter((g) => g.open));
+      let n = 0;
+      for (const { g, titulo, filas } of indice) {
+        const porTitulo = esta(titulo);
+        let coinciden = 0;
+        for (const { li, texto } of filas) {
+          // El valor que se está cambiando no se esconde, pero solo cuenta si coincide
+          const coincide = porTitulo || esta(texto);
+          li.hidden = !(coincide || li.querySelector('.config-editor:not([hidden])'));
+          if (coincide) coinciden += 1;
+        }
+        const editando = Boolean(g.querySelector('.config-editor:not([hidden])'));
+        g.hidden = !(porTitulo || coinciden || editando);
+        g.open = palabras.length ? !g.hidden : editando || Boolean(estaban ? estaban.has(g) : g.open);
+        n += coinciden || (porTitulo ? 1 : 0);
+      }
+      if (!palabras.length) estaban = null;
+      $('[data-encontrados]').textContent = !palabras.length ? '' : n ? APD.plural(n, 'resultado', 'resultados') : 'Ningún valor coincide. Pruebe con otra palabra.';
+    });
 
     const noGuardo = (que) => () => Promise.reject(APD.noGuardo('No se guardó', que, 'usted'));
     const falla = (campo, mensaje) => Promise.reject(Object.assign(new Error(mensaje), { errores: [{ campo, mensaje }] }));
@@ -287,7 +344,7 @@
       FormKit.confirma(boton, { titulo: '¿Descartar el cambio?', texto: `No ha guardado lo que escribió en «${nombreAbierto}».`,
         si: 'Descartar cambio', no: 'Seguir editando', peligro: true }).then((si) => {
         if (si) { sigue(); return; }
-        if (ultimoCampo) { ultimoCampo.focus({ preventScroll: true }); ultimoCampo.scrollIntoView({ block: 'center' }); }
+        if (ultimoCampo) { abreGrupoDe(ultimoCampo); ultimoCampo.focus({ preventScroll: true }); ultimoCampo.scrollIntoView({ block: 'center' }); }
       });
     }
     function cierraEditor(conFoco) {
@@ -333,7 +390,7 @@
       ponValor('forma', periodo ? 'periodo' : 'valor');
       ponValor('mant_dia', m ? `${m[3]}/${m[2]}/${m[1]}` : ''); ponValor('mant_desde', m ? m[4] : ''); ponValor('mant_hasta', m ? m[5] : '');
       // Un tamaño se escribe en MB y se guarda en bytes
-      ponValor('valor', APD.enMB(p) ? String(Number(p.valor) / 1048576) : p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
+      ponValor('valor', APD.enMB(p) ? String(Number(p.valor) / 1048576) : porCompletar(p) ? '' : p.valor); ponValor('motivo', ''); ponValor('fundamento', '');
       $('[data-editor-titulo]').textContent = `Cambiar «${p.nombre}»`;
       $('[data-editor-bajada]').textContent = `${VIVOS.includes(p.clave) ? TOMAN_NUEVO : p.tema === 'curso_examen' || p.tema === 'grupos' ? 'Aplica a los grupos que se creen desde hoy; los ya creados conservan sus reglas.' : 'Aplica desde que lo guarde.'}`;
       $('[data-valor-etiqueta]').textContent = p.tipo.startsWith('hora') ? 'Hora nueva' : APD.enMB(p) ? 'Tamaño nuevo, en MB' : 'Valor nuevo';
@@ -393,6 +450,7 @@
       cursoActual = c;
       ponValor('curso', idCurso(c)); ponValor('cupo_minimo', String(c.cupo_minimo)); ponValor('cupo_maximo', String(c.cupo_maximo));
       ponValor('motivo_cupo', ''); ponValor('fundamento_cupo', '');
+      $('[data-cupo-extra]').textContent = String(APD.parametro(datos, 'cupo_ajuste_maximo'));
       $('[data-cupo-titulo]').textContent = `Cambiar los cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`;
       $('[data-cupo-bajada]').textContent = `Aplica a los grupos que se creen desde que lo guarde; los ya creados conservan su cupo.`;
       abreEditor($('[data-editor-cupo]'), b, b.closest('.config-valor'), `Cupos de ${APD.cursoLargo(c.tipo_acreditacion, c.modalidad)}`);

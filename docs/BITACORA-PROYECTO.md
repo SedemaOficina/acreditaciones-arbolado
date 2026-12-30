@@ -4440,3 +4440,17 @@ Bloque 4 de la auditoría del 29/12/2026, elegido por Liber ese día.
 - Un folio o una persona que no existe se dice; al cancelar una acreditación, el resultado nombra la renovación que también se canceló.
 - Contrato de la API: `vio` en la asistencia y en los días inhábiles, y el rechazo nuevo. Correos y lineamientos, sin cambios.
 - Pruebas: `SOLO=personal4`, tres casos en `probar-reglas` y uno en `probar-concurrencia` (2g).
+
+## 2026-12-30 · Bloque 249 · Textos de «Configuración»
+
+Bloque 5 de la auditoría del 29/12/2026 (C5-04, C3-01, C5-11 y B4-01), elegido por Liber ese día.
+
+- **Textos.** Los 63 valores dicen qué son y a quién afectan. Se quitaron claves, números de pendiente, fechas de decisiones y
+  nombres de variables; su origen está en `docs/DECISIONES.md`. Nueve nombres más claros. Los perfiles se leen por su nombre.
+- **Apartados.** Quince, cerrados al abrir, con cuántos valores tienen y cuántos faltan por completar. Dos nuevos: «Pago y factura»
+  y «Credencial». Capacitación encuentra abierto «Curso y examen»; la administración, la reducción de cuota si está por vencer.
+- **Buscador.** Por nombre, valor o explicación, sin acentos. No esconde el valor que se está cambiando.
+- **«Qué es».** El lector de pantalla dice de qué valor es cada uno.
+- **«Mi perfil».** Lo que puede hacer cada perfil, completo según la tabla de permisos; se quitó una nota interna.
+- La base acepta los temas `pago` y `credencial` (`parametro_tema_ck`). Ningún valor, permiso, correo ni regla cambió.
+- Pruebas: `SOLO=configuracion6`. Las anteriores de «Configuración» abren solas los apartados.

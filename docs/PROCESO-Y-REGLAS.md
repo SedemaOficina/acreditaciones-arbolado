@@ -215,7 +215,7 @@ renueva (R63).
 
 | Nivel | Qué es | Quién lo cambia | Ejemplos |
 |---|---|---|---|
-| **A.** Operación | Lo que los lineamientos dejan a la Secretaría dar a conocer en la plataforma | Administración, con motivo. Capacitación, sólo horarios y lugares del curso y del examen | Horario y lugar del curso y del examen, horario de citas y citas por horario, sede e informes, instrucciones de pago, lugar de entrega, RFC emisor de las facturas, lugares extra al ajustar un cupo |
+| **A.** Operación | Lo que los lineamientos dejan a la Secretaría dar a conocer en la plataforma | Administración, con motivo. Capacitación, sólo horarios y lugares del curso y del examen | Horario y lugar del curso y del examen, horario de citas y citas por horario, sede e informes, instrucciones de pago, cuándo se recoge la credencial, RFC emisor de las facturas, lugares extra al ajustar un cupo |
 | **B.** Plazos y umbrales | Lo que fijan los lineamientos | Sólo administración, con motivo y el acuerdo de la Gaceta que lo funda | Plazos de revisión, corrección, cita y reapertura; 2 oportunidades de corrección; una reprogramación; ventana de renovación; años de poda y 30 días de tolerancia; cupos; preguntas y minutos del examen; quien firma la credencial |
 | **C.** No se abre | Reglas de fondo y de seguridad | Nadie desde la plataforma: sólo una versión nueva del sistema | Edad mínima, bloqueo de la cuenta, los perfiles que cancelan, reabren, corrigen datos, asignan instructor o atienden en el Vivero; vigencia de un año y escala de calificación |
 
@@ -554,7 +554,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 
-**R72.** Configuración desde la plataforma (decisiones del 13/12/2026), pantalla «Configuración», en tres niveles: A, operación; B, plazos y umbrales, con el acuerdo de la Gaceta que los funda; C, no se abre. Qué incluye cada nivel y quién lo cambia está en la tabla «Niveles de la configuración» de este documento. Cada número tiene un mínimo y un máximo, que la pantalla dice y la base comprueba (Liber, 29/12/2026). La calificación mínima, la duración y la asistencia de cada curso, los requisitos y los catálogos los cambia sólo la administración, con motivo (Liber, 29/12/2026). Todo cambio aplica hacia adelante y queda en la bitácora con su motivo.
+**R72.** Configuración desde la plataforma (decisiones del 13/12/2026), pantalla «Configuración», en tres niveles: A, operación; B, plazos y umbrales, con el acuerdo de la Gaceta que los funda; C, no se abre. Qué incluye cada nivel y quién lo cambia está en la tabla «Niveles de la configuración» de este documento. Cada número tiene un mínimo y un máximo, que la pantalla dice y la base comprueba (Liber, 29/12/2026). La calificación mínima, la duración y la asistencia de cada curso, los requisitos y los catálogos los cambia sólo la administración, con motivo (Liber, 29/12/2026). Todo cambio aplica hacia adelante y queda en la bitácora con su motivo. Los valores van por apartado, cerrados al abrir la pantalla, con un buscador; cada uno explica en «Qué es» para qué sirve, sin claves internas (30/12/2026).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 

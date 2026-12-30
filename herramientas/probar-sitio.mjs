@@ -10471,10 +10471,12 @@ function revisaAxe26(t) {
     comprueba(!v.length, t(`${que}: axe sin violaciones${v.length ? ': ' + v.join(', ') : ''}`));
   };
 }
-async function contexto26(navegador, ancho, alto, sesion) {
+async function contexto26(navegador, ancho, alto, sesion, plegada) {
   const movil = ancho < 600;
   const c = await navegador.newContext({ timezoneId: ZONA, locale: 'es-MX', viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, reducedMotion: 'reduce' });
   if (sesion) await c.addInitScript((id) => { try { if (!sessionStorage.getItem('prueba.sesion')) { localStorage.setItem('apd.sesion', JSON.stringify({ id })); sessionStorage.setItem('prueba.sesion', '1'); } } catch (e) { /* sin almacenamiento */ } }, sesion);
+  // Los apartados de «Configuración» se abren cerrados (30/12/2026): aquí nacen abiertos, para tocar cualquier valor. Lo plegado lo prueba configuracionTextos
+  if (!plegada) await c.addInitScript(() => new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.matches?.('[data-grupo-config]')) n.open = true; else n.querySelectorAll?.('[data-grupo-config]').forEach((g) => { g.open = true; }); }).observe(document, { childList: true, subtree: true }));
   const page = await c.newPage();
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
@@ -11788,8 +11790,8 @@ async function configuracionBloque3(navegador) {
         menu: [...document.querySelectorAll('[data-sesion-personal] a')].map((a) => (a.querySelector('.menu-nombre')?.firstChild || a).textContent.trim()),
         actual: (document.querySelector('[data-sesion-personal] a[aria-current="page"] .menu-nombre')?.firstChild || {}).textContent?.trim()
       }));
-      comprueba(vista.temas.length === 9 && vista.cambiar === 50 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
-        t(`${ancho} px: administración ve los 9 apartados y puede cambiar 50 valores (con el mantenimiento programado, los datos de la cuenta para pagar, el RFC emisor de la factura, los días que se guarda la fotografía anterior, las citas de cotejo por horario, las reprogramaciones de la cita, los días para reabrir, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
+      comprueba(vista.temas.length === 11 && vista.cambiar === 50 && vista.c === 0 && vista.editor && vista.menu.includes('Configuración') && vista.actual === 'Configuración',
+        t(`${ancho} px: administración ve los 11 apartados y puede cambiar 50 valores (con el mantenimiento programado, los datos de la cuenta para pagar, el RFC emisor de la factura, los días que se guarda la fotografía anterior, las citas de cotejo por horario, las reprogramaciones de la cita, los días para reabrir, las preguntas y minutos de los dos exámenes y quien firma la credencial); los de sólo consulta no tienen «Cambiar»; el formulario nace oculto (${vista.temas.length}, ${vista.cambiar}, ${vista.c})`));
       if (process.env.AXE) {
         // Por el protocolo del navegador (la política de contenido no deja scripts en línea), las reglas de «accesibilidad»
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
@@ -11900,6 +11902,79 @@ async function configuracionBloque3(navegador) {
     } finally { await c.close(); }
   }
 }
+/* ── «Configuración»: textos, apartados plegados y buscador (auditoría 2026-12-29, bloque 5: C5-04, C3-01, C5-11 y B4-01;
+   SOLO=configuracion6) ── Ningún nombre interno en pantalla con todo abierto; los apartados se abren cerrados; el buscador abre
+   solo lo que coincide y, al borrarlo, quedan como estaban; cada «Qué es» dice de qué valor es. */
+async function configuracionTextos(navegador) {
+  const t = (m) => `[configuración, textos] ${m}`;
+  // Claves con guion bajo, pendientes por número, marcas «[pendiente», fechas de la base, niveles A-B-C y quién decidió
+  const INTERNO = /\bLiber\b|\bP\d{1,3}\b|\b[a-z]+_[a-z_]+|\[pendiente|\d{4}-\d{2}-\d{2}|\bnivel [ABC]\b/g;
+  for (const [ancho, alto] of [[390, 844], [1280, 900]]) {
+    const { c, page, errores } = await contexto26(navegador, ancho, alto, null, true);
+    const va = async (u) => { await page.goto(BASE + u); await page.waitForSelector('#filtros:not([hidden])'); };
+    const abiertos = () => page.$$eval('[data-grupo-config][open]:not([hidden]) h2', (l) => l.map((x) => x.textContent));
+    const vistos = () => page.$$eval('[data-grupo-config]:not([hidden]) h2', (l) => l.map((x) => x.textContent));
+    try {
+      await va('configuracion.html');
+      const alAbrir = await abiertos();
+      const grupos = (await vistos()).length;
+      comprueba(grupos === 15 && alAbrir.every((x) => /^Reducción de cuota/.test(x)), t(`${ancho} px: los 15 apartados se abren cerrados, salvo la reducción por vencer (${alAbrir.join(', ')})`));
+      if (process.env.AXE) {
+        if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(readFileSync(process.env.AXE, 'utf8'));
+        const v = await page.evaluate(async () => (window.scrollTo(0, 0), await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations
+          .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.map((m) => m.html.slice(0, 100)).join(' || ')}`));
+        comprueba(!v.length, t(`${ancho} px: axe sin fallas con los apartados cerrados${v.length ? `: ${v.join(', ')}` : ''}`));
+      }
+      // El buscador: sin acentos, por el inicio de cada palabra; sin coincidencias lo dice; al borrarlo, todo como estaba
+      await page.fill('#buscar', 'BANCO');
+      const banco = [await vistos(), await abiertos(), await texto26(page, '[data-encontrados]')];
+      await page.fill('#buscar', 'días inhabiles');
+      const inhabil = await vistos();
+      await page.fill('#buscar', 'horario del curso');
+      const horario = await page.$$eval('[data-tema="curso_examen"] .config-valor:not([hidden])', (l) => l.map((x) => x.dataset.clave));
+      comprueba(['curso_hora_entrada', 'curso_hora_salida', 'examen_hora'].every((k) => horario.includes(k)), t(`${ancho} px: «horario del curso» encuentra las horas del curso y del examen (${horario.join(', ')})`));
+      await page.fill('#buscar', 'zapato');
+      const nada = [await vistos(), await texto26(page, '[data-encontrados]')];
+      await page.fill('#buscar', '');
+      const despues = [(await vistos()).length, await abiertos(), await page.locator('.config-valor[hidden]').count()];
+      comprueba(banco[0].join() === 'Pago y factura' && banco[1].length === 1 && /^\d+ resultados$/.test(banco[2]) && inhabil.includes('Días inhábiles')
+        && !nada[0].length && /Ningún valor coincide/.test(nada[1]) && despues[0] === grupos && despues[1].join() === alAbrir.join() && !despues[2],
+        t(`${ancho} px: el buscador abre solo lo que coincide y al borrarlo todo queda como estaba (${JSON.stringify([banco, nada, despues])})`));
+      // Un valor a medio cambiar no se esconde al buscar otro; al guardar, su apartado queda abierto
+      await page.fill('#buscar', 'lugar del curso');
+      await page.click('[data-cambiar="curso_lugar"]');
+      await page.fill('#buscar', 'banco');
+      const cuenta = await texto26(page, '[data-encontrados]');
+      await page.fill('#buscar', 'zapato');
+      const amedias = await page.isVisible('#valor') && cuenta === banco[2] && /Ningún valor coincide/.test(await texto26(page, '[data-encontrados]'));
+      await page.fill('#valor', 'Salón de prueba'); await page.fill('#motivo', 'Prueba del buscador');
+      await Promise.all([page.waitForNavigation(), page.click('#form-parametro [data-accion="enviar"]')]);
+      await page.waitForSelector('[data-resultado]:not([hidden])');
+      comprueba(amedias && await page.isVisible('[data-valor="curso_lugar"]'), t(`${ancho} px: el valor que se está cambiando no se esconde ni se cuenta como resultado, y al guardarlo su apartado queda abierto`));
+      // Todo abierto: nada interno, los perfiles por su nombre y cada «Qué es» distinto
+      const lee = () => page.evaluate(() => { document.querySelectorAll('main details').forEach((d) => { d.open = true; }); return document.querySelector('main').innerText; });
+      const todo = await lee();
+      const que = await page.$$eval('.config-valor-mas summary', (l) => l.map((x) => x.textContent));
+      const interno = todo.match(INTERNO);
+      comprueba(todo.length > 9000 && !interno, t(`${ancho} px: ningún nombre interno en pantalla${interno ? `: ${interno.join(', ')}` : ''}`));
+      comprueba(que.length > 50 && new Set(que).size === que.length && que.includes('Qué es: Lugar del curso'), t(`${ancho} px: cada «Qué es» dice de qué valor es (${que.length})`));
+      comprueba(/Coordinador\(a\) de capacitación, Administración del sistema/.test(todo), t(`${ancho} px: los perfiles se leen por su nombre`));
+      await va('configuracion.html?perfil=capacitacion');
+      comprueba((await abiertos()).join() === 'Curso y examen', t(`${ancho} px: capacitación encuentra abierto lo que puede cambiar`));
+      // «Mi perfil» dice lo que cada perfil puede hacer, también sin nombres internos
+      const perfiles = {};
+      for (const [p, dice] of [['administracion', /Catálogos/], ['directivo', /Reabrir una solicitud/], ['revision_cotejo', /Corregir un dato/], ['capacitacion', /material de estudio/], ['instructor', /asistencia/]]) {
+        await page.goto(BASE + `perfil-personal.html?perfil=${p}`);
+        await page.waitForSelector('[data-puede] li');
+        const x = await page.innerText('main');
+        if (!dice.test(x) || x.match(INTERNO)) perfiles[p] = x.match(INTERNO) || 'incompleto';
+      }
+      comprueba(!Object.keys(perfiles).length, t(`${ancho} px: «Mi perfil» dice lo que hace cada perfil, sin nombres internos (${JSON.stringify(perfiles)})`));
+      comprueba(!errores.length, t(`${ancho} px: sin errores en la consola${errores.length ? `: ${errores.join(' | ')}` : ''}`));
+    } finally { await c.close(); }
+  }
+}
+
 /* ── «Configuración»: avisa antes de perder un cambio sin guardar (P257; SOLO=configuracion3) ──
    Con algo escrito, abrir otro valor pregunta; «Seguir editando» lo conserva y «Descartar cambio» abre el otro. Salir de la
    página pregunta con el navegador. Sin cambios, tras «Cancelar» o después de guardar, no se pregunta. */
@@ -12266,10 +12341,10 @@ async function configuracionBloque5(navegador) {
         texto: document.querySelector('[data-cupo-curso="poda/nueva"]').textContent,
         examen: [...document.querySelectorAll('[data-tema="examen"] [data-cambiar]')].map((b) => b.dataset.cambiar).sort().join(),
         oculto: document.querySelector('[data-editor-cupo]').hidden,
-        firma: document.querySelector('[data-tema="sede_informes"] [data-firma-credencial]')?.textContent || ''
+        firma: document.querySelector('[data-tema="credencial"] [data-firma-credencial]')?.textContent || ''
       }));
       comprueba(/^Falta el nombre o el cargo de quien firma/.test(vista.firma),
-        t(`${ancho} px: con nombre y cargo pendientes, «Sede e informes» dice que falta quien firma la credencial`));
+        t(`${ancho} px: con nombre y cargo pendientes, «Credencial» dice que falta quien firma la credencial`));
       comprueba(vista.cursos.length === 4 && vista.texto === 'De 5 a 25 personas' && vista.oculto
         && vista.examen === 'examen_dictaminador_minutos,examen_dictaminador_preguntas,examen_poda_minutos,examen_poda_preguntas,tope_pausa_min',
         t(`${ancho} px: los 4 cursos con sus cupos; el examen con preguntas y minutos de cada uno; el formulario nace oculto (${vista.examen})`));
@@ -14771,6 +14846,7 @@ try {
   }
   if (toca('configuracion', 'configuracion4')) await parte('configuración, bloque 4', () => configuracionBloque4(navegador));
   if (toca('configuracion', 'configuracion5')) await parte('configuración, bloque 5', () => configuracionBloque5(navegador));
+  if (toca('configuracion', 'configuracion6')) await parte('configuración, textos y buscador', () => configuracionTextos(navegador));
   // Reducción anual de la cuota para el personal de la Secretaría (29/12/2026)
   if (toca('configuracion', 'reduccion')) await parte('reducción anual de la cuota', () => reduccionCuota(navegador));
   // Falla del sistema el último día para corregir (P277, 28/12/2026)
