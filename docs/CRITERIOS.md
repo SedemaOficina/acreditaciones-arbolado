@@ -5,7 +5,7 @@ reglas (R) están en [`PROCESO-Y-REGLAS.md`](PROCESO-Y-REGLAS.md) y los pendient
 
 **Estado:**
 
-- **En prueba:** funciona en la versión de prueba 0.162, con datos ficticios, y una prueba automática lo comprueba. Pasa a
+- **En prueba:** funciona en la versión de prueba (la del archivo `VERSION`), con datos ficticios, y una prueba automática lo comprueba. Pasa a
   «Cumple» cuando se repita en el SIA con el servidor.
 - **Parcial:** una parte está en prueba; se dice qué falta.
 - **Falta:** no está construido o depende de una decisión.

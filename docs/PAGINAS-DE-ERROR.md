@@ -84,12 +84,8 @@ hora final que no sea posterior a la inicial. Solo avisa: no apaga nada.
 ## 5. Lo que pone el servidor web del SIA
 
 `404.html` y `mantenimiento.html` son un solo archivo cada una, sin nada que pedir aparte, para que abran con el sistema
-apagado. El paquete lleva este fragmento, por integrar con el SIA (P275):
-
-```
-error_page 404 /<sitio>/404.html;
-error_page 500 502 503 504 /<sitio>/mantenimiento.html;
-```
+apagado. Las pone `servidor-web/apd.conf`, por integrar con el SIA (P275 y P295). Llevan sus propias cabeceras
+(`apd-cabeceras-errores.conf`): con las de las demás páginas se verían sin formato.
 
 Las dos hablan de tú también en una dirección del personal: el estándar 1.0 arma una sola versión de cada una (P278). La carpeta
 del sistema va escrita (`raiz`, en `herramientas/construir-sitio.mjs`): al empaquetar para el SIA hay que cambiarla.

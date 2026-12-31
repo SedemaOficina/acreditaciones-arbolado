@@ -70,7 +70,8 @@ No se guarda: se calcula con la fecha del día (`apd.estado_acreditacion`, `apd.
 - Cancelar la anterior cancela también la renovada `por_iniciar`; cancelar sólo ésta deja la anterior hasta su fecha.
 - Dictaminador: sigue vigente hasta su propia fecha aunque la de poda venza antes.
 - La verificación pública (`apd.verificacion_publica`) sólo muestra número, nombre, tipo, fechas y «Vigente»,
-  «No vigente», «Por iniciar» (con `vigente_desde`) o «Cancelada» (con el día de la cancelación, sin el motivo ni el fundamento).
+  «Por iniciar» (con `vigente_desde`), «Vencida» o «Cancelada» (con el día de la cancelación, sin el motivo ni el fundamento). La
+  vista devuelve `No vigente` para la vencida y la pantalla la llama «Vencida» (decisión del 21/10/2026).
 
 ## Cancelación de una acreditación (P120, sesión de trabajo del 23/10/2026)
 
@@ -155,9 +156,9 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
 
 ## Días hábiles y espera de grupo (sesión de trabajo del 23/10/2026)
 
-- Sábados y domingos son inhábiles (P150): `apd.es_habil(día)`; los plazos en días hábiles se cuentan con
-  `apd.suma_dias_habiles(desde, n)` y `apd.dias_habiles_entre(desde, hasta)`, sin ellos. El calendario de festivos de la
-  Gaceta está pendiente (P150) y se agrega en `apd.es_habil`.
+- Sábados, domingos y los días activos de `apd.dia_inhabil` son inhábiles (P150): `apd.es_habil(día)`; los plazos en días hábiles se cuentan con
+  `apd.suma_dias_habiles(desde, n)` y `apd.dias_habiles_entre(desde, hasta)`, sin ellos. Ese calendario se
+  entrega vacío y sólo lo llena la administración, en «Configuración» (13/12/2026).
 - Fallas del sistema (28/12/2026; R17): `apd.falla_sistema` guarda el día y el motivo. La registra sólo la administración
   (`falla_de_administracion`), de hoy o de un día anterior (`falla_futura`) que sea hábil (`falla_en_inhabil`), una vez por día.
   La base pone el plazo nuevo, que es el día hábil siguiente al registro, y cuántas solicitudes amplía; cada una queda en la
@@ -278,8 +279,9 @@ primera, ve lo que hizo y, si ya no corresponde, recibe el error de su regla con
 Para el backend: si una transacción de revisión cambia la cita antes que los documentos y otra decide un documento al
 mismo tiempo, PostgreSQL puede encontrar un interbloqueo y abortar una de las dos (`40P01`, sin código `apd:`); la base
 queda bien, pero la persona del personal debe recibir «La solicitud cambió: recargue». Se evita empezando cada
-transacción que decide sobre una solicitud con `SELECT 1 FROM apd.solicitud WHERE id = $1 FOR UPDATE`, o reintentándola
-una vez ante `40P01`.
+transacción que decide sobre una solicitud con `SELECT 1 FROM apd.solicitud WHERE id = $1 FOR UPDATE`. Regla para toda
+escritura, que recoge el contrato (`docs/CONTRATO-API.md`, sección 2): los candados se piden siempre en el orden solicitud,
+cita, grupo; ante `40P01` se reintenta una vez la transacción completa y, si vuelve a pasar, se contesta 409 `CONFLICTO`.
 
 ## Corregir un dato (decisiones D1-D3 de Liber del 20/12/2026)
 
@@ -345,7 +347,7 @@ basta con que `instalar.sql` deje la base sin esas piezas (no hay migración).
 ## Plazos de P02 (P199 y P205, decisión de Liber del 26/10/2026)
 
 Parámetros editables (su cambio queda en la bitácora, `cambio_parametro`), en días hábiles de lunes a viernes
-(`apd.suma_dias_habiles`; sin calendario de festivos todavía):
+(`apd.suma_dias_habiles`), sin los del calendario de días inhábiles:
 
 | Parámetro | Valor | Uso |
 |---|---|---|
@@ -434,6 +436,33 @@ toda la base; si no, exigir PostgreSQL 15 o mayor). La instalación lo avisa (WA
    en el momento del respaldo, que la huella de la bitácora es la misma, que los disparadores siguen activos y que
    `probar-reglas.mjs` pasa completo sobre la restaurada. El resultado se anota en la bitácora del proyecto.
 5. `herramientas/probar-base.sh` hace todo esto en cada corrida (paso 7), con la huella en otra carpeta.
+
+**Lo que ese respaldo no trae.** `pg_dump` guarda el esquema y los datos, no las cuentas del servidor: la cuenta `apd_api` y sus
+ajustes se vuelven a crear con `db/apd/05-apd-rol-y-permisos.sql`, y su contraseña la pone quien administra. Los permisos sobre las
+tablas sí vienen en el respaldo, pero solo se restauran si la cuenta ya existe: primero la cuenta y después `pg_restore`.
+
+**Los archivos** (documentos, fotografías, actas de reposición y material de estudio) viven fuera de la base, que solo guarda su
+clave y su huella. Por eso (auditoría 2026-12-29):
+
+1. Los archivos se respaldan completos y con la misma frecuencia que la base. Dónde y cada cuándo lo acuerda el SIA (P28; pregunta
+   13 de `docs/DECISIONES-SIA.md`).
+2. Los dos respaldos son del mismo momento: primero la base y enseguida los archivos. Así no falta ninguno de los que la base
+   nombra; si sobra uno recién llegado, no hace daño. Se guardan y se restauran como pareja, con la misma fecha.
+3. Un archivo que la base todavía nombra no se borra del almacén. El que se borra (una fotografía sustituida, uno que ningún formulario usó)
+   se quita después de tomar el respaldo del día.
+4. La restauración de prueba de cada mes incluye los archivos y se da por buena cuando cada renglón de esta lista tiene su
+   archivo con la misma suma:
+
+   ```sql
+   SELECT 'documento' AS tabla, id, archivo_clave AS clave, sha256 FROM apd.documento
+   UNION ALL SELECT 'fotografia', id, archivo_clave, sha256 FROM apd.fotografia
+   UNION ALL SELECT 'reposicion', id, acta_archivo_clave, acta_sha256 FROM apd.reposicion WHERE acta_archivo_clave IS NOT NULL
+   UNION ALL SELECT 'material_estudio', id, archivo_clave, sha256 FROM apd.material_estudio
+   ORDER BY 1, 2;
+   ```
+
+   Un archivo que falta o cuya suma no coincide se anota con su tabla y su id. El XML de las facturas está en la base y su suma la
+   comprueba ella (`xml_sha256`).
 
 La cadena de huellas dentro de la bitácora, para notar un renglón alterado aun sin respaldo, queda para antes de usar datos
 reales (decisión 5). Mientras, quien es dueño del esquema puede apagar los disparadores de la bitácora: esa cuenta no debe

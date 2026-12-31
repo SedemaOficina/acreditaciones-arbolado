@@ -17,7 +17,7 @@ corchetes no consta en ningún documento del proyecto y falta confirmarlo.
 | **Fuera de alcance** | Acreditación de supervisor (no la habrá), inscripción hecha por las organizaciones (el trámite es individual) y registro asistido por el personal |
 | **Cambios normativos** | Un solo instrumento: los lineamientos, que emite la Secretaría. Lo que se aparta de la NADF-001-RNAT-2015 (numerales 5.4 y 5.5) está señalado en el anteproyecto para la Dirección Jurídica |
 | **Estado** | Construcción. Etapas 0 a 2 hechas, salvo la carga del padrón de Kobo (P20, P22) y las revisiones en dispositivos reales (P33 a P36); sigue la etapa 3, el servidor |
-| **Versión** | 0.162, de prueba. La primera instalación en el SIA será la 1 |
+| **Versión** | De prueba: la del archivo `VERSION`. La primera instalación en el SIA será la 1 |
 
 ## Proceso
 

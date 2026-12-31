@@ -33,6 +33,8 @@ principio (la vigente está en los archivos privados del Proyecto).
 | `docs/REGLAS.md` | Qué impone la base: estados, vigencia, grupos, folios, bitácora |
 | `docs/MODELO-DE-DATOS.md` | Tablas y campos (generado) |
 | `docs/CONTRATO-API.md` | Qué le pide cada pantalla al servidor y qué contesta (generado con `npm run contrato` desde `docs/contrato-api.json`) |
+| `docs/permisos.json` | A qué llamadas del contrato corresponde cada fila de la tabla de permisos de `PROCESO-Y-REGLAS.md`. `npm run comprobar-documentos` la compara celda por celda |
+| `servidor-web/` | Fragmento para el servidor web del SIA, con sus cabeceras (P295). `npm run probar-cabeceras` abre todas las páginas con él; necesita nginx |
 | `docs/FICHA.md` | Ficha del proyecto: problema, dueño, indicadores, medición y lo que falta para lanzar |
 | `docs/CRITERIOS.md` | Criterios de aceptación, con su prueba y su estado |
 | `docs/GUIA-PROYECTOS-SIA.md` | Guía del SIA, copia del día de inicio (14/10/2026). La vigente está en los archivos privados del Proyecto y manda sobre ésta: por ejemplo, ya hay servicio de correo |

@@ -94,6 +94,8 @@ jobs:
           git diff --exit-code -- docs/PENDIENTES.md docs/tablero-pendientes.html
       - name: Contrato de la API al día con la base, los formularios y las pantallas
         run: node herramientas/generar-contrato.mjs --verificar
+      - name: Documentos al día (permisos por perfil, avisos, cabeceras, versiones y licencias; menos de un segundo)
+        run: bash herramientas/en-github.sh comprobar-documentos node herramientas/comprobar-documentos.mjs
       - name: probar-esquemas (validación del servidor desde el HTML)
         run: |
           bash herramientas/en-github.sh probar-esquemas node herramientas/probar-esquemas.mjs "$ESTANDAR"

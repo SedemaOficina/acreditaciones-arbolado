@@ -15,9 +15,11 @@
    de salir»); sólo cuando no hay PDF (los ficticios) se arma una muestra con lo leído del XML. La
    resolución de cancelación es un modelo (la redacta la Dirección Jurídica). Las citas normativas son las verificadas
    contra el texto vigente: artículo 111 de la Ley Ambiental de la Ciudad de México y numeral 5.5 de la NADF-001-RNAT-2015;
-   los artículos de los Lineamientos son los del anteproyecto 0.11 y pueden cambiar. */
+   los artículos de los Lineamientos son los del anteproyecto y pueden cambiar; su versión se escribe una sola vez, en LINEAMIENTOS. */
 (function () {
   'use strict';
+  // La versión de trabajo del anteproyecto de Lineamientos que citan los documentos: solo se escribe aquí
+  const LINEAMIENTOS = '0.20';
   const { el, fechaCorta, fechaLarga } = APD;
   const $ = (s, r) => (r || document).querySelector(s);
   const params = new URLSearchParams(location.search);
@@ -325,7 +327,7 @@
       ] });
   }
 
-  /* 8 · Credencial (art. 14 y Anexo 3 del anteproyecto 0.11): anverso y reverso, del tamaño de una tarjeta. No lleva
+  /* 8 · Credencial (art. 14 y Anexo 3 del anteproyecto): anverso y reverso, del tamaño de una tarjeta. No lleva
      huella ni antigüedad (decisión del 23/10/2026, P49), ni CURP ni datos de contacto. La fotografía se toma en la entrega
      (art. 46); en la prueba se usa la de la cuenta, si se cargó en este navegador. */
   const LEYENDA_NORMA = (tipo) => `La presente credencial es única, personal e intransferible y acredita la realización de trabajos de ${tipo === 'poda' ? 'poda y derribo' : 'dictaminación'} de arbolado en la Ciudad de México, conforme a los requisitos y especificaciones establecidos en la norma ambiental NADF-001-RNAT-2015. No es válida si presenta tachaduras o enmendaduras.`;
@@ -388,11 +390,11 @@
         sit === 'cancelada' ? el('p', { class: 'doc-marca', texto: 'Esta acreditación está cancelada: la credencial ya no es válida.' }) : null,
         el('div', { class: 'cred-par' }, [anverso, reverso]),
         parrafo('Tamaño real de una tarjeta (8.6 × 5.4 cm). Al imprimir, elige «tamaño real» o «escala 100 %». El código QR abre «Verificar una acreditación» con este número.', 'texto-gris doc-solo-pantalla'),
-        el('p', { class: 'doc-nota', texto: 'Contenido conforme al artículo 14 y al Anexo 3 del anteproyecto de Lineamientos (versión de trabajo 0.11). La redacción final de las leyendas la define la Dirección Jurídica.' })
+        el('p', { class: 'doc-nota', texto: `Contenido conforme al artículo 14 y al Anexo 3 del anteproyecto de Lineamientos (versión de trabajo ${LINEAMIENTOS}). La redacción final de las leyendas la define la Dirección Jurídica.` })
       ] });
   }
 
-  /* 9 · Comprobante de recepción de la credencial (art. 46 del anteproyecto 0.11) */
+  /* 9 · Comprobante de recepción de la credencial (art. 46 del anteproyecto) */
   function recepcion(datos, c) {
     const a = c.a;
     return hoja(datos, { titulo: 'COMPROBANTE DE RECEPCIÓN', subtitulo: 'DE LA CREDENCIAL', folioDoc: a.numero, asunto: `Entrega de la credencial ${a.numero}.`,
@@ -408,11 +410,11 @@
         ]),
         parrafo('Recibo en este acto la credencial que me acredita, personal e intransferible. Me identifiqué con mi identificación oficial vigente y se tomó la fotografía que lleva la credencial.'),
         el('div', { class: 'doc-firmas' }, [firma(nombre(c.persona), 'Recibe'), firma('Nombre y firma', 'Entrega, por la Secretaría')]),
-        el('p', { class: 'doc-nota', texto: 'Este comprobante se integra al expediente de la persona (art. 46 del anteproyecto de Lineamientos, versión de trabajo 0.11).' })
+        el('p', { class: 'doc-nota', texto: `Este comprobante se integra al expediente de la persona (art. 46 del anteproyecto de Lineamientos, versión de trabajo ${LINEAMIENTOS}).` })
       ] });
   }
 
-  /* 10 · Resolución de cancelación: MODELO para la Dirección Jurídica (arts. 63 a 66 del anteproyecto 0.11) */
+  /* 10 · Resolución de cancelación: MODELO para la Dirección Jurídica (arts. 63 a 66 del anteproyecto) */
   function cancelacion(datos, c) {
     const a = c.a;
     return hoja(datos, { titulo: 'RESOLUCIÓN DE CANCELACIÓN', subtitulo: 'MODELO · PROYECTO PARA LA DIRECCIÓN JURÍDICA', clase: 'doc-muestra', folioDoc: a.numero,
@@ -427,7 +429,7 @@
         ]),
         seccion('Motivo', parrafo(a.cancelacion_motivo || 'Sin motivo registrado.', 'con-renglones')),
         seccion('Fundamento', [parrafo(a.cancelacion_fundamento || 'Sin fundamento registrado.', 'con-renglones'),
-          el('p', {}, [document.createTextNode('Procedimiento: artículos 63 a 66 de los Lineamientos (anteproyecto, versión de trabajo 0.11). '), pendiente('Ley de Procedimiento Administrativo de la Ciudad de México: Art. __, fracc. __')])]),
+          el('p', {}, [document.createTextNode(`Procedimiento: artículos 63 a 66 de los Lineamientos (anteproyecto, versión de trabajo ${LINEAMIENTOS}). `), pendiente('Ley de Procedimiento Administrativo de la Ciudad de México: Art. __, fracc. __')])]),
         seccion('Efectos', parrafo('A partir de la notificación, «Verificar una acreditación» la muestra como «Cancelada». La persona no puede trabajar en el arbolado urbano con ella.')),
         el('div', { class: 'doc-firmas' }, [firma(TITULAR, 'Secretaría del Medio Ambiente')])
       ] });

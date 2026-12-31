@@ -1,22 +1,22 @@
 # Contrato entre las pantallas y el servidor (API de `apd`)
 
 Generado por `herramientas/generar-contrato.mjs` (`npm run contrato`) desde `docs/contrato-api.json` y
-`herramientas/plantillas/contrato/CONTRATO-API.md`: se edita ahí, no aquí. Versión 0.1 (aprobado), 26/12/2026.
+`herramientas/plantillas/contrato/CONTRATO-API.md`: se edita ahí, no aquí. Versión 0.2 (aprobado), 31/12/2026.
 
 **Qué es.** Lo que cada pantalla le pide al servidor y lo que el servidor le contesta. Es el bloque 1 de la mudanza al SIA:
 define la conexión, no construye el servidor. Con esto, las pantallas y el servidor se pueden hacer por separado y embonar.
 
-**Qué abarca.** 103 llamadas: 43 para leer y 60 para guardar. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
+**Qué abarca.** 104 llamadas: 43 para leer y 61 para guardar. Cubre las pantallas del sitio, sus formularios y las acciones que hoy simula la versión de
 prueba. La herramienta lo compara con la base, los formularios y las pantallas en cada prueba de GitHub: si alguno
 cambia y el contrato no, la prueba falla y dice qué falta.
 
-**Qué no trae.** Direcciones, límites ni detalles del servidor del SIA. Lo que depende del SIA está en la sección 9.
+**Qué no trae.** Direcciones ni detalles del servidor del SIA. Los límites de la sección 2 son los que propone este sistema. Lo que depende del SIA está en la sección 9.
 
 | Grupo | Llamadas |
 |---|---|
 | Sin cuenta | 3 |
 | Cuenta y entrada de la persona | 6 |
-| Trámite de la persona | 17 |
+| Trámite de la persona | 18 |
 | Archivos | 6 |
 | Personal: inicio, revisión y cita de cotejo | 8 |
 | Personal: atención a una persona | 7 |
@@ -50,6 +50,9 @@ Las rutas de este documento van después de la dirección de la API del proyecto
   núcleo del estándar, `vio` es lo que la pantalla tenía a la vista al decidir, y `archivos` cita los ya subidos:
   `[{ campo, id }]`.
 - Todo lo que guarda lleva la cabecera `Idempotency-Key`. El estándar ya la manda; los botones propios también deben mandarla.
+- La clave vale solo para la sesión que la mandó y para esa llamada con ese contenido. La misma clave desde otra sesión es una
+  llamada distinta y nunca recibe la respuesta de la primera; desde la misma sesión con otra llamada u otro contenido, 409
+  `CLAVE_DISTINTA`. En las llamadas sin sesión, una repetida recibe solo la respuesta general, sin datos de nadie. Se guardan 24 horas.
 - El servidor vuelve a validar `datos` con `db/esquemas-formularios/<formulario>.json` y el `validar.mjs` del estándar.
 - Fechas `AAAA-MM-DD`; momentos con zona horaria; montos como texto con dos decimales, para no perder centavos.
 
@@ -68,10 +71,43 @@ Las rutas de este documento van después de la dirección de la API del proyecto
 
 1. Abre una transacción y declara el contexto que piden las reglas: `apd.usuario`, `apd.usuario_tipo`, `apd.perfil`,
    `apd.solicitante_id` y, si la ruta lo dice, `apd.motivo`, `apd.fundamento` y `apd.pedida_en`.
-2. Bloquea la fila que decide (la solicitud, la cita, el grupo) y la compara con `vio`. Si cambió, 409 `CONFLICTO`, con el
-   enlace para volver a abrirla.
+2. Bloquea las filas que deciden y las compara con `vio`. Si cambiaron, 409 `CONFLICTO`, con el enlace para volver a abrirlas. Los
+   candados se piden siempre en este orden: **solicitud, cita, grupo**. Si son varias solicitudes, por su id, de menor a mayor.
 3. Guarda, encola los correos en la misma transacción y confirma. Si algo falla, tampoco sale ningún correo.
 4. Contesta con lo que quedó. Una clave repetida recibe la primera respuesta, sin guardar otra vez.
+5. Si PostgreSQL cancela la transacción porque se cruzó con otra (`40P01`), la repite completa una sola vez, desde el paso 1. Si
+   vuelve a pasar, 409 `CONFLICTO`. Ningún otro error se reintenta.
+
+### Límites
+
+Cada llamada dice cuál le toca. Las cifras son la propuesta de este sistema y se confirman con el SIA (P294): si su servidor web ya
+pone un límite más corto, manda el suyo. Al llegar a uno, 429 `DEMASIADOS_INTENTOS` con `Retry-After`; la pantalla conserva lo
+escrito y dice cuándo volver a intentar.
+
+| Para | Por conexión | Por cuenta o código | Por sesión | Por qué |
+|---|---|---|---|---|
+| Verificar una acreditación | 30 por minuto | — | — | Una inspección en campo consulta varias seguidas; nadie necesita recorrer el padrón |
+| Crear una cuenta | 10 por hora | 3 por hora con la misma CURP o el mismo correo | — | Desde la red del Vivero se registran varias personas; cada intento manda un correo |
+| Escribir un código | 30 cada 15 minutos | 5 por código: al quinto error el código deja de servir y se pide otro | — | Un código de 6 números no admite más intentos |
+| Pedir el código de contraseña olvidada | 10 por hora | 3 por hora | — | Cada petición manda un correo |
+| Entrar | 30 cada 15 minutos | los de la base: `intentos_maximos` (5) y la pausa que le sigue | — | El de la cuenta ya existe en la base; el de la conexión lo complementa |
+| Guardar algo con la sesión de la persona | — | — | 30 por hora | Un trámite completo usa menos de diez. La base conserva además su tope de solicitudes por día (`solicitudes_por_dia`) |
+| Subir un archivo | 10 por hora sin cuenta (la fotografía de «Crea tu cuenta») | — | 60 por hora; en espera, 20 archivos o 100 MB sin usar por sesión, lo que ocurra primero | Una solicitud lleva hasta 12 archivos de 5 MB y alguno se cambia; lo que nadie usa se borra a las 24 horas |
+| Entrar al examen con el código | 100 cada 15 minutos | 5 por código cada 15 minutos | — | Un grupo de hasta 25 personas entra al mismo tiempo desde la misma red |
+| Responder, dar señal y entregar el examen | — | — | 120 por minuto | Al volver la conexión se envían juntas las respuestas pendientes; perder una es peor que recibirla dos veces |
+
+En el Vivero, muchas personas comparten la misma conexión: por eso los límites por conexión son amplios y los estrechos van por
+cuenta o por código. Las llamadas del personal y las de solo lectura con sesión no llevan uno propio.
+
+### Cabeceras de la respuesta
+
+- Todo lo que contesta la API lleva `Cache-Control: no-store`: nada con datos personales se queda guardado en un equipo compartido. La
+  excepción es `GET /publico/tramite`, que no lleva datos de nadie.
+- Un archivo recibido (documento, fotografía, acta, factura, material) sale con el tipo que se comprobó al recibirlo,
+  `X-Content-Type-Options: nosniff` y `Content-Disposition` con un nombre que arma el servidor, no el que traía: `inline` para PDF, JPG y
+  PNG; `attachment` para el XML.
+- Las páginas y la API llevan las cabeceras de `servidor-web/apd-cabeceras.conf`. `servidor-web/apd.conf` es el fragmento completo
+  para el servidor web, por integrar con el SIA (P295).
 
 ### Lo que llega tarde
 
@@ -123,7 +159,7 @@ Todo rechazo tiene la misma forma, la que el estándar ya sabe pintar:
 
 La respuesta trae `avisos: [{ clave, caso, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
 mandó. Por eso las listas del personal ya no llevan correos. Las claves y los casos son los de
-`sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`); `docs/AVISOS-POR-CORREO.md` numera distinto. Son estos:
+`sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`), y las mismas de `docs/AVISOS-POR-CORREO.md`. Son estos:
 
 `C1` Confirmar el correo (alta de la cuenta o activación del registro anterior) · `C2` Restablecer la contraseña · `C3` Cambio de contraseña · `C4` Cambio de correo · `C5` Entrada bloqueada por intentos fallidos · `C6` Bienvenida · `C7` Cuenta desbloqueada · `C8` Dato corregido · `S1` Solicitud enviada · `S2` Solicitud con observaciones · `S3` Observaciones por vencer · `S4` Solicitud cerrada por no corregir a tiempo · `S5` Documentos validados: cita de cotejo documental · `S6` Solicitud rechazada · `S7` Solicitud cerrada: se agotaron las oportunidades de corrección · `S8` Corrección recibida · `S9` Solicitud cancelada · `S10` Solicitud reabierta · `S11` Plazo para corregir ampliado por falla del sistema · `T1` Un día antes de la cita · `T2` Resultado de la cita · `T3` Cuenta bloqueada por identidad · `T4` Documento correcto recibido · `T5` Cita reprogramada · `F1` Factura disponible · `G1` Grupo asignado · `G2` Cambio o cancelación del grupo, o baja · `G3` Un día antes del curso · `G4` Resultado del examen · `A1` Acreditación entregada · `A2` Se abre la renovación, 90 días antes del vencimiento · `A3` Falta un mes para el vencimiento, 30 días antes · `A4` Una semana antes del vencimiento · `A5` El día que vence · `A6` Vencida, todavía renovable · `A7` Un mes antes de que termine el año para renovar · `A8` Acreditación cancelada · `A9` Reposición de la credencial · `D2` Pausas de cotejo documental vencidas sin retomarse.
 
@@ -165,7 +201,7 @@ Si una acreditación está vigente. Bloque 2.
 
 - **Quién:** Sin cuenta
 - **Pantallas:** `verificar`
-- **Límite:** por conexión
+- **Límite:** verificar una acreditación (sección 2)
 - **Recibe:** formulario `verificar`
 - **Devuelve:** `verificacion`
 - El número que no existe responde 404 con el mismo texto que uno mal escrito.
@@ -187,7 +223,7 @@ Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo
 
 - **Quién:** Sin cuenta
 - **Pantallas:** `cuenta`
-- **Límite:** por conexión
+- **Límite:** crear una cuenta (sección 2)
 - **Recibe:** formulario `cuenta`; archivos ya subidos: `foto`
 - **Guarda:** `solicitante` (alta) · `fotografia` (alta)
 - **Responde:** 202, siempre igual: «Te enviamos un correo para confirmar tu cuenta»
@@ -202,7 +238,7 @@ Escribir el código y crear la contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
 - **Pantallas:** `cuenta`, `entrar`
-- **Límite:** por conexión y por cuenta
+- **Límite:** escribir un código (sección 2)
 - **Recibe:** formulario `nueva-contrasena`
 - **Guarda:** `solicitante` (cambia contrasena_hash, estado, intentos_fallidos, bloqueada_hasta, debe_cambiar_contrasena) · `sesion_solicitante` (cambia cerrada_en)
 - **Responde:** 200 y a «Entra a tu cuenta»; no abre sesión
@@ -216,7 +252,7 @@ Pedir un código porque olvidó su contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
 - **Pantallas:** `entrar`
-- **Límite:** por conexión y por cuenta
+- **Límite:** pedir el código de contraseña olvidada (sección 2)
 - **Recibe:** formulario `recuperar`
 - **Responde:** 200, siempre igual, exista o no la cuenta
 - **Correos:** C2
@@ -228,7 +264,7 @@ Entrar con CURP y contraseña. Bloque 3.
 
 - **Quién:** Sin cuenta
 - **Pantallas:** `entrar`
-- **Límite:** por conexión y por cuenta
+- **Límite:** entrar (sección 2)
 - **Recibe:** formulario `entrar`
 - **Guarda:** `sesion_solicitante` (alta)
 - **Funciones de la base:** `anotar_intento`, `acceso_correcto`
@@ -275,16 +311,30 @@ Todo lo de «Mis trámites». Bloque 4.
 
 #### `PUT /perfil/contacto`
 
-Cambiar el teléfono (y el correo, si así se decide). Bloque 4.
+Cambiar el teléfono, o pedir el cambio de correo. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `datos`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `perfil-contacto`
-- **Guarda:** `solicitante` (cambia telefono, correo)
+- **Guarda:** `solicitante` (cambia telefono)
 - **Responde:** `persona.propia`
 - **Rechazos propios:** `correo_registrado`, `no_es_de_la_persona`
 - **Depende de:** P55
-- Mientras P55 no se decida, la ruta solo acepta el teléfono; con el correo responde 409 y dice cómo pedir el cambio. Si se decide que lo cambie la persona, aquí sale el aviso C4 al correo anterior.
+- El teléfono cambia al guardar. El correo todavía no: se manda un código al correo nuevo y la cuenta conserva el anterior hasta que la persona lo escribe (`POST /perfil/correo`). Es la propuesta de P55, que falta confirmar. Mientras el SIA no tenga ese tipo de código (hueco «codigo-correo»), con el correo responde 409 y dice cómo pedir el cambio.
+
+#### `POST /perfil/correo`
+
+Confirmar el correo nuevo con el código que llegó a él. Bloque 4.
+
+- **Quién:** Persona solicitante, con su sesión
+- **Pantallas:** `datos`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
+- **Guarda:** `solicitante` (cambia correo)
+- **Responde:** `persona.propia`
+- **Rechazos propios:** `correo_registrado`, `no_es_de_la_persona`
+- **Depende de:** P55
+- Hasta aquí cambia el correo. El código solo sirve para esto: no crea ni restablece una contraseña. Sale un aviso C4 al correo anterior, con un texto propio que se escribe al construirlo. Quedan sin efecto los códigos enviados antes al correo anterior y se cierran las demás sesiones. Quien ya no puede entrar a su correo no usa esta llamada: lo cambia el personal, en persona (P242).
 
 #### `PUT /perfil/foto`
 
@@ -292,6 +342,7 @@ Cambiar la fotografía. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `datos`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `perfil-foto`; archivos ya subidos: `foto`
 - **Guarda:** `fotografia` (alta; baja)
 - **Funciones de la base:** `depurar_fotografias`
@@ -313,6 +364,7 @@ Enviar una solicitud nueva con sus documentos. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `solicitud`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `solicitud`; archivos ya subidos: `documento`
 - **Guarda:** `organizacion` (alta) · `solicitud` (alta; cambia estado) · `documento` (alta)
 - **Responde:** 201 con la solicitud, su folio y su estado. `solicitud.propia`
@@ -326,6 +378,7 @@ Corregir lo observado y volver a enviar. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `solicitud`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `solicitud`; archivos ya subidos: `documento`
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`
 - **Guarda:** `solicitud` (cambia adscripcion, organizacion_id, acreditacion_anterior_id, factura_con_datos, nivel_estudios, carrera, carrera_tecnica, estatus_estudios, anios_experiencia, estado) · `documento` (alta)
@@ -347,6 +400,7 @@ Cargar el documento que no coincidió en la cita, el mismo día. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `corregir`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `corregir`; archivos ya subidos: `documento`
 - **Comprueba que no haya cambiado:** cita: `id`, `resultado` y `pausada_en`
 - **Guarda:** `documento` (alta)
@@ -360,6 +414,7 @@ Cancelar su solicitud. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `solicitud-cancelar`
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`
 - **Guarda:** `solicitud` (cambia estado, motivo_cierre)
@@ -399,6 +454,7 @@ Pedir la reposición. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `reposicion`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `reposicion`; archivos ya subidos: `acta`
 - **Guarda:** `reposicion` (alta)
 - **Responde:** `reposicion.propia`
@@ -411,6 +467,7 @@ Cargar el acta corregida. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `reposicion`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Recibe:** formulario `reposicion`; archivos ya subidos: `acta`
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
 - **Guarda:** `reposicion` (cambia estado, motivo, acta_archivo_clave, acta_nombre_original, acta_tipo_mime, acta_tamano_bytes, acta_sha256)
@@ -424,6 +481,7 @@ Cancelar la reposición que pidió. Bloque 4.
 
 - **Quién:** Persona solicitante, con su sesión
 - **Pantallas:** `tramites`
+- **Límite:** guardar algo con la sesión de la persona (sección 2)
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
 - **Guarda:** `reposicion` (cambia estado, observacion)
 - **Responde:** `reposicion.propia`
@@ -450,7 +508,7 @@ Recibir un archivo (documento, fotografía, acta, factura en PDF o XML) en esper
 
 - **Quién:** Persona solicitante, con su sesión; Sin cuenta; Atención de trámites (revisión y cotejo documental); Instructores y Capacitación; Persona instructora; Facturación; Dirección; Administración del sistema
 - **Pantallas:** `cuenta`, `datos`, `solicitud`, `corregir`, `reposicion`, `cotejo`, `entregar`, `atender-reposicion`, `factura`
-- **Límite:** por conexión
+- **Límite:** subir un archivo (sección 2)
 - **Responde:** `{ id, tipo, tamano, sha256 }`
 - **Depende de:** P26, P28
 - El id lo genera el navegador (UUID). Repetir el mismo id con el mismo contenido responde lo mismo; con otro contenido, 409 `ARCHIVO_DISTINTO`. El tipo se comprueba por el contenido, no por el nombre. A las fotografías se les quita la ubicación. Sin cuenta solo se admite la fotografía de «Crea tu cuenta», con un límite más corto. Lo que ningún formulario cita se borra a las 24 horas.
@@ -908,7 +966,7 @@ Entrar al examen con su código. Bloque 6.
 
 - **Quién:** Sin cuenta
 - **Pantallas:** `examen`
-- **Límite:** por conexión
+- **Límite:** entrar al examen con el código (sección 2)
 - **Recibe:** formulario `examen-entrar`
 - **Responde:** Nombre de la persona, curso, minutos y número de preguntas; abre la sesión del examen
 - **Depende de:** P29
@@ -920,6 +978,7 @@ Empezar: corre el tiempo y llegan las preguntas, sin las respuestas correctas. B
 
 - **Quién:** Quien presenta el examen, con su código
 - **Pantallas:** `examen`
+- **Límite:** responder, dar señal y entregar el examen (sección 2)
 - **Depende de:** P29
 
 #### `GET /examen`
@@ -936,6 +995,7 @@ Guardar una respuesta o su marca «Revisar después». Bloque 6.
 
 - **Quién:** Quien presenta el examen, con su código
 - **Pantallas:** `examen`
+- **Límite:** responder, dar señal y entregar el examen (sección 2)
 - **Depende de:** P29, P161
 - Mientras el servidor no confirme, la pantalla no la da por guardada.
 
@@ -945,6 +1005,7 @@ Señal de que sigue conectada; cierra la pausa si la había. Bloque 6.
 
 - **Quién:** Quien presenta el examen, con su código
 - **Pantallas:** `examen`
+- **Límite:** responder, dar señal y entregar el examen (sección 2)
 - **Responde:** `{ situacion, restante_ms, senal_cada_ms, pausa }`
 - **Depende de:** P29
 
@@ -954,6 +1015,7 @@ Entregar el examen. Bloque 6.
 
 - **Quién:** Quien presenta el examen, con su código
 - **Pantallas:** `examen`
+- **Límite:** responder, dar señal y entregar el examen (sección 2)
 - **Guarda:** `examen` (alta)
 - **Declara a la base:** `usuario_tipo`: sistema · `usuario`: la cuenta del examen en línea
 - **Responde:** `examen.resultado`, `solicitud.espera_liquidacion`
@@ -1395,13 +1457,14 @@ Datos que hoy calcula la versión de prueba y que calculará el servidor:
 | 403 | `SIN_PERMISO` | El perfil no tiene esta ruta |
 | 404 | `NO_EXISTE` | No existe, o es de otra persona |
 | 409 | `SESION_CAMBIO` | La página se abrió con otra cuenta |
-| 409 | `CONFLICTO` | Lo que se decidía cambió desde que se abrió |
+| 409 | `CONFLICTO` | Lo que se decidía cambió desde que se abrió, o dos cambios se cruzaron y el reintento tampoco pudo guardar |
 | 409 | `REPETIDO` | Ya existe, y no hay un código de la base que lo diga mejor |
+| 409 | `CLAVE_DISTINTA` | La misma `Idempotency-Key` llega de la misma sesión con otra llamada u otro contenido |
 | 409 | `ARCHIVO_DISTINTO` | Ese id ya tiene otro contenido |
 | 409 | `ARCHIVO_FALTANTE` | El formulario cita un archivo que no llegó o ya se borró |
 | 409 | `EXAMEN_CERRADO` | El examen ya se entregó, se suspendió o se acabó el tiempo |
 | 413 | `MUY_GRANDE` | La petición o el archivo pasan del máximo |
-| 429 | `DEMASIADOS_INTENTOS` | Se llegó al límite |
+| 429 | `DEMASIADOS_INTENTOS` | Se llegó a un límite de la sección 2; la cabecera `Retry-After` dice en cuántos segundos se puede volver a intentar |
 | 500 | `ERROR_INTERNO` | Falla del sistema; el detalle queda en el registro del servidor |
 | 503 | `SIN_SERVICIO` | La base no responde |
 
@@ -1428,6 +1491,7 @@ Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el 
 | Cerrar lo que no se corrigió a tiempo | cada noche | Se agrega (hueco «cierre-correccion») | S4 |
 | Encolar recordatorios y avisos de vencimiento | cada mañana | Se agrega (hueco «avisos-programados») | S3, T1, G3, A2, A3, A4, A5, A6, A7 |
 | Borrar archivos que ningún formulario citó, claves de repetición y sesiones vencidas | cada noche | Se agrega (hueco «archivos-en-espera») | — |
+| Borrar las cuentas nuevas cuyo correo nadie confirmó en 7 días | cada noche | Se agrega (hueco «cuentas-sin-confirmar») | — |
 | Recalcular calificaciones cuando se corrige la respuesta de una pregunta | a pedido | Se agrega (hueco «examen») | G4 |
 
 Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
@@ -1437,6 +1501,9 @@ Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
 | `archivos-en-espera` | Tabla de archivos recibidos | Ligar cada archivo con su sesión y su formulario, con su tamaño y su huella | 4 | P264 |
 | `repeticion` | Tabla de claves de repetición (`Idempotency-Key`) | Contestar un reintento con la primera respuesta | 2 | P264 |
 | `codigos` | Tabla de códigos de cuenta de `apd`, con la forma del módulo común del SIA | Guardar los códigos de las cuentas de este sistema | 3 | P265 |
+| `codigo-correo` | Un tipo de código para confirmar un correo nuevo, que no sirva para crear ni restablecer la contraseña | Que la propia persona cambie su correo en «Mi perfil», si se confirma P55 | 3 | P55 |
+| `cuentas-sin-confirmar` | Marca de cuenta por confirmar, y función que borra las que nadie confirmó | No conservar datos de quien no terminó su registro ni ocupar su CURP y su correo. Nunca borra una cuenta del registro anterior ni una con algún trámite | 3 | P294 |
+| `limites` | Conteo de peticiones por conexión, por cuenta y por sesión, y de archivos en espera | Aplicar los límites de la sección 2, con el módulo común del SIA si lo permite | 2 | P294 |
 | `aviso-cuenta-existente` | Correo para quien ya tiene cuenta | Avisarle a su dueño cuando alguien pide una cuenta con sus datos. Se agrega a la lista de correos y a la autorización que se pide al SIA | 3 | P252 |
 | `sesion-renovar` | Permiso para anotar el último uso de `sesion_solicitante` | Aplicar el cierre por falta de uso ya decidido | 3 | P253 |
 | `la-revisa` | «La está revisando …» en la solicitud | Decir en la bandeja quién tiene abierta cada solicitud | 5 | P122 |
@@ -1476,6 +1543,8 @@ Cada bloque se da por bueno cuando:
 | Cuentas del personal (`cuentas-personal`) | Cómo se registran los seis perfiles de este sistema en las cuentas del SIA, cómo pide la API la cuenta y el perfil de quien entró, y de dónde sale la lista de personas instructoras | Seis perfiles, con los nombres de la sección 4 |
 | Contraseña olvidada del personal | Si el SIA la va a tener o la restablece quien administra | No se ofrece en pantalla |
 | Cuenta nueva (P25, P252) | Si la propia persona puede pedir el código de invitación | Se diseñó así |
+| Límites (P294) | Si su módulo común cuenta por conexión, cuenta y sesión, y si las cifras de la sección 2 son compatibles con las suyas | Se marcan en cada llamada |
+| Servidor web (P295) | Que integre el fragmento de `servidor-web/` y si alguna cabecera choca con las suyas | Fragmento escrito y probado con las pantallas |
 | Correos | Permiso para que `apd` los encole, autorización de los que no son de cuentas y máximo por día | Se marcan en cada llamada |
 | Archivos (P26, P28) | Máximo por petición, y espacio y carpeta para 10 a 20 GB al año | 5 MB por archivo; el material, por partes |
 | Tareas programadas (P80) | Cómo se corren cada noche | Funciones listas en la base, salvo los huecos |
@@ -1486,5 +1555,5 @@ Cada bloque se da por bueno cuando:
 
 | Tema | Cómo está | Qué dice el contrato |
 |---|---|---|
-| Quién cambia el correo de una cuenta (P55) | Lo dejó para después (24/12/2026) | La persona cambia solo su teléfono. El correo de quien ya no puede entrar a él lo cambia el personal, con la persona presente (P242, 28/12/2026) |
+| Quién cambia el correo de una cuenta (P55) | Falta que lo confirme | Propuesta: lo cambia la persona y surte efecto al confirmarlo con un código que llega al correo nuevo, como dicen «Mi perfil» y los lineamientos (art. 71). Mientras el SIA no tenga ese código, solo cambia su teléfono. El correo de quien ya no puede entrar a él lo cambia el personal, con la persona presente (P242, 28/12/2026) |
 | Contraseña después del código (P252) | Sigue lo que usa el SIA (24/12/2026); falta la confirmación del SIA y la maqueta de «Crea tu cuenta» | Se diseñó así |

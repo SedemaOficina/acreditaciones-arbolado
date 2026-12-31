@@ -806,6 +806,7 @@ error no tenía salida.
 | 2026-12-29 | **Cada número de «Configuración» tiene un mínimo y un máximo** (cierra P289): fuera de ellos no se guarda. Los valores están en `db/apd/04-apd-catalogos.sql` y se cambian sin tocar las reglas | Liber, en tarjeta («Sí, con los límites propuestos», 29/12/2026; PR 174, bloque 247) |
 | 2026-12-30 | **Se corrige el trabajo del personal: dos personas a la vez, días inhábiles y enlaces por perfil.** Si otra persona guardó antes, la segunda recibe aviso y decide; nada se encima sin saberlo. Nadie queda en dos cursos en las mismas fechas: se impide, no solo se avisa (P292) | Liber, en tarjetas («El 4 y después el 5», 29/12/2026; «Impedirlo», 30/12/2026); «Sí, unir y publicar» al ver las capturas; bloque 4 de la auditoría del 29/12/2026 (PR 175, bloque 248) |
 | 2026-12-30 | **«Configuración» habla para quien la usa.** Cada valor dice qué es y a quién afecta, sin claves, números de pendiente ni fechas de decisiones; de dónde salió cada uno queda en «Origen de los valores de «Configuración»». Los valores van en apartados que se abren cerrados, con un buscador; nadie pierde de vista ninguno, y Capacitación encuentra abierto lo que puede cambiar. «Mi perfil» dice todo lo que hace cada perfil. | Liber Saltijeral («Sí, unir y publicar» al ver las capturas, 30/12/2026; bloque 5 de la auditoría del 29/12/2026; PR 176, bloque 249) |
+| 2026-12-31 | **La tabla de permisos dice lo que hacen las pantallas y se comprueba sola.** El directivo no abre «Catálogos», «Credenciales por entregar» ni «Reposiciones por atender», como ya funcionaba desde el 22/12/2026; con eso, en «Catálogos» deja de valer «los demás perfiles consultan» (15/12/2026). No cambia ninguna pantalla | Coordinación del proyecto, como corrección de un texto; Liber no lo ha confirmado y se puede cambiar después. Bloque 7 de la auditoría del 29/12/2026, que Liber eligió en ficha («El 7 y después el 8») |
 
 Siguen vigentes: una sola entrada «Grupos» para todos los perfiles, un solo grupo combinado con lugares por curso, grupo propio
 sólo de instituciones de gobierno, 7 días de anticipación, máximo 2 grupos a la vez y 25 personas, y el cupo lugar por lugar.
@@ -889,7 +890,7 @@ obtener la acreditación como dictaminador técnico de arbolado y para la superv
 derribo, trasplante y restitución de árboles; el Octavo Transitorio fija el plazo de los del dictaminador (180 días hábiles). La
 NADF-001-RNAT-2015 (5.1) prevé los lineamientos de las acreditaciones correspondientes. El
 anteproyecto («Lineamientos para tramitar y obtener las acreditaciones de poda y derribo y de dictaminador técnico de
-arbolado en la Ciudad de México», versión de trabajo 0.5, 72 artículos, 11 capítulos, 8 transitorios y 4 anexos) **no
+arbolado en la Ciudad de México») **no
 se guarda en este repositorio porque es público**: vive en el Proyecto de Claude del sistema, en
 `claude/LINEAMIENTOS-acreditaciones.md` (cruce y regla) y `claude/lineamientos/` (fuente para regenerar el Word).
 

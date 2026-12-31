@@ -4454,3 +4454,24 @@ Bloque 5 de la auditoría del 29/12/2026 (C5-04, C3-01, C5-11 y B4-01), elegido 
 - **«Mi perfil».** Lo que puede hacer cada perfil, completo según la tabla de permisos; se quitó una nota interna.
 - La base acepta los temas `pago` y `credencial` (`parametro_tema_ck`). Ningún valor, permiso, correo ni regla cambió.
 - Pruebas: `SOLO=configuracion6`. Las anteriores de «Configuración» abren solas los apartados.
+
+## 2026-12-31 · Bloque por asignar · Documentación y contrato con el SIA
+
+Bloque 7 de la auditoría del 29/12/2026 (B3-03, D1-01, D1-02, D1-03, D1-06, E1-12, E2-02, E2-04, B9-01 y F3-01), elegido por
+Liber en ficha.
+
+- **Permisos.** La tabla de `PROCESO-Y-REGLAS.md` decía de más o de menos en once filas; se corrigieron y se agregó «Cambiar la semana
+  de un grupo». `npm run comprobar-documentos` compara cada celda con el contrato, los parámetros de la base y las pantallas de cada
+  perfil. Se prueba a sí misma: cambia cada celda y exige que se note. Corre en GitHub en menos de un segundo.
+- **Versiones.** La credencial, el comprobante de recepción y el modelo de resolución citan los Lineamientos 0.20 (decían 0.11), y la
+  versión se escribe en un solo lugar. Los documentos vigentes ya no llevan a mano la versión del sistema.
+- **Contrato 0.2.** Límites de uso con cifra por llamada (propuesta, P294), la clave de repetición va con su sesión, orden de los
+  candados y un solo reintento ante un cruce, cabeceras de las respuestas, y la tarea que borra cuentas nuevas sin confirmar.
+- **Cambio de correo (P55).** El contrato propone que lo haga la persona con un código al correo nuevo, como ya dicen «Mi perfil» y los
+  lineamientos. Falta que Liber lo confirme.
+- **Servidor web.** `servidor-web/` trae el fragmento y sus cabeceras (P295). Al probarlo con nginx y todas las páginas se vieron dos
+  cosas que habrían fallado en el SIA: las páginas de error necesitan su propia política y los módulos del visor de PDF, su tipo.
+- **Respaldo.** Cómo se respaldan los archivos junto con la base, qué no trae `pg_dump` y cómo se comprueba al restaurar.
+- **Restos.** Los avisos por correo usan las mismas claves en todas partes; se corrigieron R40, R48, R63, R64, R65 y R75, el calendario de
+  días inhábiles, los parámetros del examen y las licencias de qrcode-generator y ESLint.
+- No cambian la base, los permisos, los correos ni las pantallas, salvo la versión citada en esos tres documentos.

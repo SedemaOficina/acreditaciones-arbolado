@@ -1,6 +1,6 @@
 # Proceso y reglas del trámite
 
-Cómo funciona hoy el trámite de acreditación en la versión de prueba 0.162: pasos, plazos, estados, permisos,
+Cómo funciona hoy el trámite de acreditación en la versión de prueba (la del archivo `VERSION`): pasos, plazos, estados, permisos,
 requisitos y las reglas R01 a R81. El tablero del proyecto toma de aquí su mapa y sus reglas cortas; una corrección se
 hace primero en este documento.
 
@@ -174,9 +174,12 @@ renueva (R63).
 | Instructor(a) | Personal de la Secretaría (clave instructor) | Sólo sus grupos: asistencia día por día, pase de lista del examen y aplicación del examen. Si conoce un hecho que amerite cancelar, lo informa. |
 | Directivo | Distinto de la administración del sistema | Consulta todo. Cancela acreditaciones con motivo y fundamento, reabre un cierre por error, desbloquea una cuenta y cancela solicitudes. |
 | Administración del sistema | Puede hacerlo todo | Todo lo anterior, y es la única que cambia la configuración de nivel A y B, los cupos, el calendario de días inhábiles y los catálogos. |
-| Público | Sin cuenta | Verifica una acreditación con su número (Vigente, Vencida o Cancelada). |
+| Público | Sin cuenta | Verifica una acreditación con su número (Vigente, Por iniciar, Vencida o Cancelada). |
 
 ● lo hace · ◐ solo consulta o solo una parte · — no tiene acceso.
+
+Esta tabla se comprueba sola: `npm run comprobar-documentos` compara cada celda con las llamadas del contrato, los parámetros de la
+base y las pantallas que abre cada perfil. Una fila nueva se liga a sus llamadas en `docs/permisos.json`.
 
 | Acción | Solicitante | Atención de trámites | Facturación | Coordinación de capacitación | Instructor(a) | Directivo | Administración | Público |
 |---|---|---|---|---|---|---|---|---|
@@ -186,11 +189,12 @@ renueva (R63).
 | Revisar solicitudes y validarlas con cita | — | ● | — | — | — | — | ● | — |
 | Atender la cita de cotejo documental (identidad, originales y pago) | — | ● | — | — | — | — | ● | — |
 | Cargar la factura del pago (PDF y XML) y quitar la que se cargó por error | — | — | ● | — | — | — | ● | — |
-| Armar grupos e inscribir personas | — | ● | — | — | — | ◐ | ● | — |
-| Asignar instructor, confirmar el grupo y ajustar su cupo y la hora de su examen | — | — | — | ● | — | ◐ | ● | — |
+| Armar grupos, inscribir o dar de baja personas y cancelar un grupo | — | ● | — | ◐ | — | ◐ | ● | — |
+| Cambiar la semana de un grupo por confirmar | — | ● | — | ● | — | ◐ | ● | — |
+| Asignar instructor, confirmar el grupo y ajustar su cupo y la hora de su examen | — | ◐ | — | ● | — | ◐ | ● | — |
 | Capturar asistencia, pasar lista y aplicar el examen (la persona instructora, sólo en sus grupos) | — | — | — | — | ● | — | ● | — |
-| Emitir y entregar la credencial | — | ● | — | — | — | ◐ | ● | — |
-| Revisar el acta y entregar la credencial repuesta (recibir la deteriorada) | — | ● | — | — | — | ◐ | ● | — |
+| Emitir y entregar la credencial | — | ● | — | — | — | — | ● | — |
+| Revisar el acta y entregar la credencial repuesta (recibir la deteriorada) | — | ● | — | — | — | — | ● | — |
 | Cancelar una acreditación (motivo y fundamento) | — | — | — | — | — | ● | ● | — |
 | Cancelar una solicitud (la persona, hasta su cotejo documental; el personal, con causa) | ◐ | ● | — | — | — | ● | ● | — |
 | Reprogramar la cita de cotejo documental antes de su día (una vez) | — | ● | — | — | — | ● | ● | — |
@@ -199,15 +203,15 @@ renueva (R63).
 | Corregir un dato que la persona registró mal (nombre, CURP, adscripción o estudios), el correo de quien ya no puede entrar a él (en persona, con su identificación oficial) y, en la cita, la factura a su nombre, con motivo | — | ● | — | — | — | — | ● | — |
 | «Consulta de acreditaciones» (padrón y ficha) | — | ● | — | — | — | ● | ● | — |
 | «Consulta de trámites» de una persona | — | ● | — | — | — | ● | ● | — |
-| Subir, reemplazar y publicar el material de estudio | — | — | — | ● | — | — | ● | ◐ |
+| Subir, reemplazar y publicar el material de estudio (la persona lo consulta con su trámite en espera de curso o con grupo) | ◐ | — | — | ● | — | — | ● | — |
 | Configuración de nivel A (operación) | — | — | — | ◐ | — | ◐ | ● | — |
 | Configuración de nivel B (con fundamento de la Gaceta) y cupos de cada curso | — | — | — | ◐ | — | ◐ | ● | — |
-| Cambiar el costo de un curso o la cuota de reposición (motivo y publicación) | — | — | — | — | — | ◐ | ● | — |
-| Registrar o corregir la reducción anual de la cuota para el personal de la Secretaría (con su oficio) | — | — | — | — | — | ◐ | ● | — |
-| Calendario de días inhábiles | — | — | — | — | — | — | ● | — |
-| Registrar un día de falla del sistema, que amplía plazos de corrección | — | — | — | — | — | — | ● | — |
-| Catálogos de empresas y carreras: corregir, juntar y ocultar | — | — | — | — | — | ◐ | ● | — |
-| Configuración de nivel C (perfiles, bloqueo, edad mínima) | — | — | — | — | — | — | — | — |
+| Cambiar el costo de un curso o la cuota de reposición (lo hará la administración, con motivo y publicación; falta su pantalla, P270) | — | — | — | — | — | — | — | — |
+| Registrar o corregir la reducción anual de la cuota para el personal de la Secretaría (con su oficio) | — | — | — | ◐ | — | ◐ | ● | — |
+| Calendario de días inhábiles | — | — | — | ◐ | — | ◐ | ● | — |
+| Registrar un día de falla del sistema, que amplía plazos de corrección | — | — | — | ◐ | — | ◐ | ● | — |
+| Catálogos de empresas y carreras: corregir, juntar y ocultar | — | — | — | — | — | — | ● | — |
+| Configuración de nivel C (perfiles, bloqueo, edad mínima); la cambia una versión nueva del sistema | — | — | — | ◐ | — | ◐ | ◐ | — |
 | Verificar una acreditación | ● | ● | ● | ● | ● | ● | ● | ● |
 | Editar o borrar la bitácora | — | — | — | — | — | — | — | — |
 
@@ -490,11 +494,11 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base. Último cambio: 29/12/2026.*
 
-**R40.** Quien aprueba recoge su credencial el mismo día del examen, en la oficina del Vivero. La pantalla «Entregar la credencial» (P203), desde «Credenciales por entregar» en el menú: comprueba la identidad con la identificación oficial y toma la fotografía de la credencial (no es la de la cuenta); imprime la credencial y el comprobante de recepción, carga el comprobante firmado y registra la entrega. Sin la foto y el comprobante no se registra. La usan atención de trámites y la administración del sistema; el directivo y la persona instructora no la ven o sólo consultan (decisión del 15/12/2026). La credencial de prueba muestra el marcador «[nombre de la persona titular]» hasta que se confirme quién firma (parámetros de nivel B; NADF-001, num. 5.5). Una entrega registrada por error la deshacen el directivo o la administración, con motivo: la credencial vuelve a estar por entregar y se toman otra fotografía y otro comprobante (Liber, 23/12/2026). Pendiente: el equipo de foto e impresión en el Vivero y quien no puede quedarse (P10).
+**R40.** Quien aprueba recoge su credencial el mismo día del examen, en la oficina del Vivero. La pantalla «Entregar la credencial» (P203), desde «Credenciales por entregar» en el menú: comprueba la identidad con la identificación oficial y toma la fotografía de la credencial (no es la de la cuenta); imprime la credencial y el comprobante de recepción, carga el comprobante firmado y registra la entrega. Sin la foto y el comprobante no se registra. La usan atención de trámites y la administración del sistema; el directivo ve la credencial en la ficha de la acreditación y la persona instructora no la ve (decisiones del 15/12 y del 22/12/2026). La credencial de prueba muestra el marcador «[nombre de la persona titular]» hasta que se confirme quién firma (parámetros de nivel B; NADF-001, num. 5.5). Una entrega registrada por error la deshacen el directivo o la administración, con motivo: la credencial vuelve a estar por entregar y se toman otra fotografía y otro comprobante (Liber, 23/12/2026). Pendiente: el equipo de foto e impresión en el Vivero y quien no puede quedarse (P10).
 
 *Origen: decisión. Vive en: Base · administración. Último cambio: 29/12/2026.*
 
-**R65.** La credencial no lleva huella digital ni año de antigüedad, y dice que puede ser cancelada conforme a los lineamientos (decisión 2026-10-23, P49). Se aparta del numeral 5.5 de la NADF-001-RNAT-2015; los lineamientos lo señalan para la Dirección Jurídica. El sistema no recaba huella ni calcula antigüedad. Tampoco imprime ni dibuja la credencial: su diseño (fondo, encuadre y tamaño de la foto, datos impresos, firmas, fundamento, logotipos y la leyenda) sigue pendiente (P49).
+**R65.** La credencial no lleva huella digital ni año de antigüedad, y dice que puede ser cancelada conforme a los lineamientos (decisión 2026-10-23, P49). Se aparta del numeral 5.5 de la NADF-001-RNAT-2015; los lineamientos lo señalan para la Dirección Jurídica. El sistema no recaba huella ni calcula antigüedad. La credencial que imprime (R40) es de prueba: su diseño (fondo, encuadre y tamaño de la foto, datos impresos, firmas, fundamento, logotipos y la leyenda) sigue pendiente (P49).
 
 *Origen: decisión. Vive en: Diseño · lineamientos.*
 
@@ -522,11 +526,11 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base. Último cambio: 20/12/2026.*
 
-**R63.** Cancelación de una acreditación (P120): la cancelan el directivo y la administración del sistema (decisión del 15/12/2026; parámetro perfiles_cancelan_acreditacion = directivo,administracion, nivel C); la persona instructora no cancela: informa los hechos. Según el anteproyecto de lineamientos (0.13 en adelante; vigente la 0.15), sólo los cargos directivos determinan la cancelación y quien administra la plataforma la registra. Desde la ficha en «Consulta de acreditaciones», con motivo (al menos 10 caracteres) y fundamento, en un diálogo de confirmación; la base guarda el día, quién, el motivo y el fundamento. Una cancelada deja de estar vigente desde ese día, no se renueva, no sirve de requisito y cancela su renovación y la reposición en trámite; también cancela su renovación ya emitida que todavía no empieza, con el mismo motivo y fundamento (si se cancela sólo la que no ha empezado, la anterior sigue vigente hasta su fecha, y así lo dicen «Mis trámites» y el correo); cancelar y renovar a la vez no deja viva la renovación (E2-03). «Verificar» la muestra «Cancelada». La versión de prueba genera la resolución de cancelación como modelo para la Dirección Jurídica. Pendiente con Jurídica: causas, audiencia, notificación y si puede volver a solicitar (P120).
+**R63.** Cancelación de una acreditación (P120): la cancelan el directivo y la administración del sistema (decisión del 15/12/2026; parámetro perfiles_cancelan_acreditacion = directivo,administracion, nivel C); la persona instructora no cancela: informa los hechos. Según el anteproyecto de lineamientos (0.13 en adelante), sólo los cargos directivos determinan la cancelación y quien administra la plataforma la registra. Desde la ficha en «Consulta de acreditaciones», con motivo (al menos 10 caracteres) y fundamento, en un diálogo de confirmación; la base guarda el día, quién, el motivo y el fundamento. Una cancelada deja de estar vigente desde ese día, no se renueva, no sirve de requisito y cancela su renovación y la reposición en trámite; también cancela su renovación ya emitida que todavía no empieza, con el mismo motivo y fundamento (si se cancela sólo la que no ha empezado, la anterior sigue vigente hasta su fecha, y así lo dicen «Mis trámites» y el correo); cancelar y renovar a la vez no deja viva la renovación (E2-03). «Verificar» la muestra «Cancelada». La versión de prueba genera la resolución de cancelación como modelo para la Dirección Jurídica. Pendiente con Jurídica: causas, audiencia, notificación y si puede volver a solicitar (P120).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 
-**R64.** Reposición de la credencial (P140, art. 15): la persona con su acreditación vigente y su credencial entregada la pide desde «Mis trámites», por pérdida, robo o deterioro. Por pérdida o robo sube el acta (PDF o foto, hasta 5 MB) y el personal la revisa en la ficha de la acreditación: la acepta o le pone observaciones. Por deterioro (rota, borrosa o ya no se lee; decisión del 21/12/2026) no hay acta ni revisión: la reposición nace con el acta aceptada y la cuota del día. Con el acta aceptada, la persona paga la cuota y el personal carga el XML de su factura (una sola exhibición que cubra la cuota) y marca la credencial repuesta: mismo número y vigencia. Por deterioro, el personal sólo entrega la nueva si marca «Recibí la credencial deteriorada»; la base lo exige (credencial_devuelta). El directivo y la persona instructora sólo consultan las reposiciones, también en la base (E1-02 y reposicion_solo_consulta). La reposición se cancela hasta antes de la entrega: la persona en «Mis trámites» o el personal, con motivo; la acreditación sigue igual y se puede pedir otra (Liber, 23/12/2026). La cuota es configurable con su publicación y fecha de inicio. Pendientes: el monto vigente (Finanzas); qué se hace con la credencial deteriorada recibida y si el desgaste normal paga la cuota completa (P237).
+**R64.** Reposición de la credencial (P140, art. 15): la persona con su acreditación vigente y su credencial entregada la pide desde «Mis trámites», por pérdida, robo o deterioro. Por pérdida o robo sube el acta (PDF o foto, hasta 5 MB) y el personal la revisa en «Reposiciones por atender»: la acepta o le pone observaciones. Por deterioro (rota, borrosa o ya no se lee; decisión del 21/12/2026) no hay acta ni revisión: la reposición nace con el acta aceptada y la cuota del día. Con el acta aceptada, la persona paga la cuota y el personal carga el XML de su factura (una sola exhibición que cubra la cuota) y marca la credencial repuesta: mismo número y vigencia. Por deterioro, el personal sólo entrega la nueva si marca «Recibí la credencial deteriorada»; la base lo exige (credencial_devuelta). El directivo sólo las consulta, en la ficha de la acreditación, y la persona instructora no las atiende, también en la base (E1-02 y reposicion_solo_consulta). La reposición se cancela hasta antes de la entrega: la persona en «Mis trámites» o el personal, con motivo; la acreditación sigue igual y se puede pedir otra (Liber, 23/12/2026). La cuota es configurable con su publicación y fecha de inicio. Pendientes: el monto vigente (Finanzas); qué se hace con la credencial deteriorada recibida y si el desgaste normal paga la cuota completa (P237).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 23/12/2026.*
 
@@ -538,7 +542,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: propuesta. Vive en: Base.*
 
-**R48.** Nada se borra salvo sesiones vencidas, requisitos de un curso y la fotografía anterior de la cuenta (R50). Los documentos sustituidos se conservan.
+**R48.** Nada se borra salvo sesiones vencidas, requisitos de un curso, la fotografía anterior de la cuenta (R50) y el pase de lista del día del examen registrado por error, que queda en la bitácora (R55). Los documentos sustituidos se conservan.
 
 *Origen: propuesta. Vive en: Base.*
 
@@ -558,7 +562,7 @@ reposición pide aparte el acta (por pérdida o robo; por deterioro, entregar la
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 29/12/2026.*
 
-**R75.** Catálogos de empresas y carreras (decisión 2026-12-15), pantalla «Catálogos» del menú de administración: las empresas, consultorías y personas físicas y las carreras que escriben las personas se depuran ahí. Administración corrige el nombre, junta dos que son la misma u oculta una de la lista (y la vuelve a mostrar), siempre con motivo, que queda en la bitácora; los demás perfiles consultan. Las solicitudes ya enviadas no cambian: la juntada se oculta y su nombre lleva a la que queda, con la que se cuentan y clasifican sus solicitudes; el nombre anterior de una corregida también lleva a ella. Un nombre corregido no puede ser el de otra. La solicitud sugiere sólo las vigentes. Pendiente: el catálogo inicial de empresas desde las facturas históricas (P226).
+**R75.** Catálogos de empresas y carreras (decisión 2026-12-15), pantalla «Catálogos» del menú de administración: las empresas, consultorías y personas físicas y las carreras que escriben las personas se depuran ahí. Administración corrige el nombre, junta dos que son la misma u oculta una de la lista (y la vuelve a mostrar), siempre con motivo, que queda en la bitácora; ningún otro perfil abre esta pantalla. Las solicitudes ya enviadas no cambian: la juntada se oculta y su nombre lleva a la que queda, con la que se cuentan y clasifican sus solicitudes; el nombre anterior de una corregida también lleva a ella. Un nombre corregido no puede ser el de otra. La solicitud sugiere sólo las vigentes. Pendiente: el catálogo inicial de empresas desde las facturas históricas (P226).
 
 *Origen: decisión. Vive en: Base · pantalla. Último cambio: 20/12/2026.*
 

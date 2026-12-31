@@ -109,6 +109,16 @@ for (const r of rutas) {
     }
   }
 }
+// Límites: toda llamada que guarda sin ser del personal dice el suyo; salir nunca se limita
+const SIN_LIMITE = new Set(['cta-salir']);
+for (const r of rutas) {
+  if (r.limite && !c.limites[r.limite]) falla(r.id, `el límite «${r.limite}» no existe`);
+  if (r.metodo !== 'GET' && !r.limite && !SIN_LIMITE.has(r.id) && r.quien.some((q) => ['publico', 'persona', 'examen'].includes(q))) falla(r.id, 'falta su límite');
+}
+for (const [id, l] of Object.entries(c.limites)) {
+  if (!rutas.some((r) => r.limite === id)) falla(`límite ${id}`, 'ninguna ruta lo usa');
+  if (!/\d/.test([l.conexion, l.cuenta, l.sesion].join(' '))) falla(`límite ${id}`, 'falta la cifra');
+}
 const usados = (campo) => new Set(rutas.flatMap((r) => r[campo] || []));
 // Las dos páginas fijas las sirve el servidor web sin pasar por la API (docs/PAGINAS-DE-ERROR.md)
 const FIJAS = new Set(['404', 'mantenimiento']);
@@ -147,7 +157,7 @@ const detalle = (r) => {
   const pon = (nombre, texto) => { if (texto) l.push(`- **${nombre}:** ${texto}`); };
   pon('Quién', r.quien.map((q) => c.perfiles[q]).join('; ') + (r.permiso ? ` (parámetro ${cod(r.permiso)})` : ''));
   pon('Pantallas', r.id === 'sia-menu' ? 'todas las del personal' : lista(r.pantallas));
-  pon('Límite', r.limite);
+  pon('Límite', r.limite && `${c.limites[r.limite].que.toLowerCase()} (sección 2)`);
   pon('Recibe', [r.formulario && `formulario ${lista(r.formulario)}`, r.archivos && `archivos ya subidos: ${lista(r.archivos)}`].filter(Boolean).join('; '));
   pon('Comprueba que no haya cambiado', r.vio);
   pon('Guarda', Object.entries(r.escribe || {}).map(([t, o]) => `${cod(t)} (${[o.alta && 'alta', o.cambio && `cambia ${o.cambio.join(', ')}`, o.baja && 'baja'].filter(Boolean).join('; ')})`).join(' · '));
@@ -167,6 +177,7 @@ const partes = {
   RUTAS: c.grupos.map((g) => `### ${g.nombre}\n\n${g.nota}\n\n${g.rutas.map((r) => `#### ${cod(`${r.metodo} ${r.ruta}`)}\n\n${r.que}. Bloque ${r.bloque}.\n\n${detalle(r)}`).join('\n\n')}`).join('\n\n'),
   VISTAS: `| Conjunto | Tabla | Campos |\n|---|---|---|\n${Object.entries(c.vistas).map(([n, v]) => `| ${cod(n)} | ${cod(v.tabla)} | ${v.campos.join(', ')}${v.nota ? `. *${celda(v.nota)}*` : ''} |`).join('\n')}`,
   DERIVADOS: `| Dato | De dónde sale |\n|---|---|\n${Object.entries(c.derivados).map(([n, t]) => `| ${cod(n)} | ${celda(t)} |`).join('\n')}`,
+  LIMITES: `| Para | Por conexión | Por cuenta o código | Por sesión | Por qué |\n|---|---|---|---|---|\n${Object.values(c.limites).map((l) => `| ${l.que} | ${l.conexion || '—'} | ${l.cuenta || '—'} | ${[l.sesion, l.espera && `en espera, ${l.espera}`].filter(Boolean).join('; ') || '—'} | ${l.porque} |`).join('\n')}`,
   NUNCA: lista(NUNCA),
   ERRORES_API: `| Estado | Código | Cuándo |\n|---|---|---|\n${c.errores_api.map(([e, k, t]) => `| ${e} | ${cod(k)} | ${celda(t)} |`).join('\n')}`,
   ERRORES_BASE: Object.entries(c.errores_base).map(([e, l]) => `- **${e}** (${l.length}): ${lista(l)}`).join('\n'),
