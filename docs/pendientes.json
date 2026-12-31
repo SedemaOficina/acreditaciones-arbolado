@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-30",
+  "actualizado": "2026-12-31",
   "grupos": [
     {
       "id": "direccion",
@@ -257,7 +257,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-10-15",
       "titulo": "Cambio de correo en «Mi perfil» sin comprobar que el correo nuevo es de la persona",
-      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026). Quien ya no puede entrar a su correo ya tiene salida: lo cambia el personal, en persona (P242, 28/12/2026). Queda el cambio que hace la propia persona en «Mi perfil». El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que también ese lo registre el personal y ya no la persona en «Mi perfil»; no pide nada nuevo al SIA; (2) que lo cambie la persona con un código al correo nuevo, para lo que el SIA tendría que agregar un tipo de código que no sirva para poner contraseña. En los dos casos sale un aviso al correo anterior (C4). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
+      "recomendacion": "Sin decidir: Liber lo dejó para después (24/12/2026) y se le volvió a preguntar en una ficha el 31/12/2026. Quien ya no puede entrar a su correo ya tiene salida: lo cambia el personal, en persona (P242, 28/12/2026). Queda el cambio que hace la propia persona en «Mi perfil». El SIA no tiene cambio de correo (en Plantaciones el correo de una cuenta no cambia). Dos caminos: (1) recomendado, que lo cambie la persona con un código al correo nuevo, como ya dicen «Mi perfil», las reglas y los lineamientos (art. 71); el SIA tendría que agregar un tipo de código que no sirva para poner contraseña, y mientras no exista solo se cambia el teléfono; (2) que también ese lo registre el personal, en persona; no pide nada nuevo al SIA, pero obliga a ir al Vivero y a cambiar «Mi perfil», las reglas y los lineamientos. El contrato está escrito con el (1). Hasta el 30/12/2026 la recomendación era la contraria. En los dos casos sale un aviso al correo anterior (C4). Ya construido: el correo nuevo no puede ser el de otra cuenta activa. El 21/12/2026 Liber había aceptado confirmarlo desde el correo nuevo.",
       "lineamientos": "Anteproyecto 0.5: Cap. XI. Incorporado."
     },
     {
@@ -934,6 +934,22 @@
       "desde": "2026-12-26",
       "titulo": "Base: registro de consultas de datos personales",
       "recomendacion": "Se agrega en el bloque 5, junto a la bitácora de cambios (docs/CONTRATO-API.md, sección 7)."
+    },
+    {
+      "id": "P294",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-31",
+      "titulo": "Límites de uso de la API y cuentas nuevas que nadie confirma",
+      "recomendacion": "El contrato propone cuántas veces se acepta cada llamada por conexión, por cuenta y por sesión, y cuántos archivos en espera (docs/CONTRATO-API.md, sección 2). Falta que el SIA diga si su módulo común lo permite y si las cifras son compatibles con las suyas. Falta también que Liber decida una propuesta: borrar a los 7 días la cuenta nueva cuyo correo nadie confirmó y que no tiene trámite; nunca una del registro anterior. Hoy ninguna cuenta se borra (R48): si se acepta, se agrega a esa regla y al aviso de privacidad; si no, se quita la tarea del contrato."
+    },
+    {
+      "id": "P295",
+      "grupo": "sia",
+      "bloquea": "etapa 3",
+      "desde": "2026-12-31",
+      "titulo": "Integrar el fragmento del servidor web y sus cabeceras",
+      "recomendacion": "Está escrito en servidor-web/ (apd.conf y apd-cabeceras.conf) y probado con las pantallas. El SIA pone la ruta pública, la carpeta y el destino de la API, y dice si alguna cabecera choca con las suyas. Bloquea la cámara y la ubicación, que hoy no se usan: si la fotografía de la credencial se toma directo de la cámara, hay que permitirla."
     },
     {
       "id": "P270",

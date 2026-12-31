@@ -58,7 +58,8 @@ cpSync(join(plantillaVersion, 'version-visible.js'), join(sitio, 'app/version-vi
 const versionEstandar = cambios ? cambios[1] : '0';
 // Política de contenido y de referente, la misma en todas las páginas (auditoría 2026-10-19, B7-01; decisión 9 de Liber).
 // GitHub Pages no deja poner encabezados: va como etiqueta meta, justo después de charset, antes de cualquier recurso.
-// En el SIA se manda como encabezado del servidor web (con frame-ancestors 'none', que en meta no aplica).
+// En el SIA se manda como encabezado del servidor web: servidor-web/apd-cabeceras.conf lleva la misma, más frame-ancestors, que en
+// meta no aplica. comprobar-documentos.mjs revisa que coincidan.
 //   blob: en img-src, worker-src y connect-src: vistas previas de fotos y documentos, y el visor de PDF.
 //   data: en img-src: el icono vacío (href="data:,") y las imágenes que arma el navegador al recodificar fotos.
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; "

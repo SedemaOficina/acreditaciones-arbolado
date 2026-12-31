@@ -1,0 +1,189 @@
+{
+  "que_es": "A qué llamadas de docs/contrato-api.json corresponde cada fila de la tabla de permisos de docs/PROCESO-Y-REGLAS.md. La lee herramientas/comprobar-documentos.mjs para comprobar cada celda. fila: cómo empieza el renglón; hace: las llamadas de la acción (●); consulta: las que solo la dejan ver (◐); parcial y no_hace: el perfil que puede solo una parte, o que usa la misma llamada para otra cosa, con su porqué; de_la_persona: también cuenta lo que hace antes de entrar; falta: el pendiente de lo que no está construido; nadie: tablas que la cuenta del servicio no cambia ni borra.",
+  "columnas": {
+    "Solicitante": "persona",
+    "Atención de trámites": "revision_cotejo",
+    "Facturación": "facturacion",
+    "Coordinación de capacitación": "capacitacion",
+    "Instructor(a)": "instructor",
+    "Directivo": "directivo",
+    "Administración": "administracion",
+    "Público": "publico"
+  },
+  "filas": [
+    {
+      "fila": "Crear su cuenta, enviar",
+      "hace": ["cta-crear", "cta-codigo", "cta-olvide", "cta-entrar", "cta-salir", "per-contacto", "per-correo", "per-foto", "per-enviar", "per-reenviar", "per-corregir"],
+      "consulta": ["cta-sesion", "per-tramites", "per-perfil", "per-solicitud", "per-corregir-ver"],
+      "de_la_persona": true
+    },
+    {
+      "fila": "Presentar el examen",
+      "hace": ["exa-entrar", "exa-iniciar", "exa-responder", "exa-senal", "exa-terminar"],
+      "consulta": ["exa-estado"],
+      "de_la_persona": true
+    },
+    {
+      "fila": "Pedir o cancelar la reposición",
+      "hace": ["per-reposicion", "per-reposicion-acta", "per-reposicion-cancelar"],
+      "consulta": ["per-reposicion-ver"]
+    },
+    {
+      "fila": "Revisar solicitudes y validarlas",
+      "hace": ["rev-decidir"],
+      "consulta": ["rev-lista", "rev-ver"]
+    },
+    {
+      "fila": "Atender la cita de cotejo",
+      "hace": ["cit-resultado", "cit-identidad"],
+      "consulta": ["cit-lista", "cit-ver"]
+    },
+    {
+      "fila": "Cargar la factura del pago",
+      "hace": ["fac-cargar", "fac-quitar"],
+      "consulta": ["fac-lista", "fac-ver"]
+    },
+    {
+      "fila": "Armar grupos",
+      "hace": ["gru-crear", "gru-agregar", "gru-baja", "gru-cancelar"],
+      "consulta": ["gru-lista", "gru-terminados"]
+    },
+    {
+      "fila": "Cambiar la semana",
+      "hace": ["gru-semana"],
+      "consulta": ["gru-lista"]
+    },
+    {
+      "fila": "Asignar instructor",
+      "hace": ["gru-instructor", "gru-confirmar", "gru-cupo", "gru-hora"],
+      "consulta": ["gru-lista"]
+    },
+    {
+      "fila": "Capturar asistencia",
+      "hace": ["gru-asistencia", "exa-llegada", "exa-deshacer", "exa-suspender", "exa-reponer"],
+      "consulta": ["gru-mios", "gru-lista-asistencia", "exa-aplicar"]
+    },
+    {
+      "fila": "Emitir y entregar la credencial",
+      "hace": ["cre-emitir", "cre-entregar"],
+      "consulta": ["cre-lista", "cre-ver"]
+    },
+    {
+      "fila": "Revisar el acta y entregar",
+      "hace": ["rep-acta", "rep-entregar", "rep-cancelar"],
+      "consulta": ["rep-lista", "rep-ver"]
+    },
+    {
+      "fila": "Cancelar una acreditación",
+      "hace": ["acr-cancelar"]
+    },
+    {
+      "fila": "Cancelar una solicitud",
+      "hace": ["ven-cancelar", "per-cancelar"],
+      "parcial": {
+        "persona": "Solo la suya, hasta su cotejo documental"
+      }
+    },
+    {
+      "fila": "Reprogramar la cita",
+      "hace": ["ven-reprogramar"]
+    },
+    {
+      "fila": "Reabrir un cierre",
+      "hace": ["ven-reabrir", "acr-deshacer"]
+    },
+    {
+      "fila": "Desbloquear una cuenta",
+      "hace": ["ven-desbloquear"]
+    },
+    {
+      "fila": "Corregir un dato",
+      "hace": ["ven-corregir"]
+    },
+    {
+      "fila": "«Consulta de acreditaciones»",
+      "hace": ["acr-lista", "acr-ver"]
+    },
+    {
+      "fila": "«Consulta de trámites»",
+      "hace": ["ven-buscar", "ven-ver"]
+    },
+    {
+      "fila": "Subir, reemplazar y publicar el material",
+      "hace": ["mat-agregar", "mat-editar", "arc-parte"],
+      "consulta": ["mat-lista", "mat-archivo", "per-material", "per-material-archivo"]
+    },
+    {
+      "fila": "Configuración de nivel A",
+      "hace": ["con-parametro"],
+      "consulta": ["con-ver"],
+      "parcial": {
+        "capacitacion": "Solo los horarios y lugares del curso y del examen (la base: parametro_sin_permiso)"
+      }
+    },
+    {
+      "fila": "Configuración de nivel B",
+      "hace": ["con-parametro", "con-cupos"],
+      "consulta": ["con-ver"],
+      "no_hace": {
+        "capacitacion": "Con «con-parametro» solo cambia los del nivel A del curso y del examen (la base: parametro_sin_permiso)"
+      }
+    },
+    {
+      "fila": "Cambiar el costo",
+      "falta": "P270"
+    },
+    {
+      "fila": "Registrar o corregir la reducción",
+      "hace": ["con-reduccion"],
+      "consulta": ["con-ver"]
+    },
+    {
+      "fila": "Calendario de días inhábiles",
+      "hace": ["con-inhabil"],
+      "consulta": ["con-ver"]
+    },
+    {
+      "fila": "Registrar un día de falla",
+      "hace": ["con-falla"],
+      "consulta": ["con-falla-alcance", "con-ver"]
+    },
+    {
+      "fila": "Catálogos de empresas",
+      "hace": ["cat-cambiar"],
+      "consulta": ["cat-ver"]
+    },
+    {
+      "fila": "Configuración de nivel C",
+      "consulta": ["con-ver"]
+    },
+    {
+      "fila": "Verificar una acreditación",
+      "hace": ["pub-verificar"]
+    },
+    {
+      "fila": "Editar o borrar la bitácora",
+      "nadie": ["bitacora"]
+    }
+  ],
+  "fuera": {
+    "estado": "Dice si el sistema responde",
+    "pub-tramite": "Requisitos y costos, abiertos a todos",
+    "sia-menu": "Los números del menú de cada perfil",
+    "doc-ver": "Comprobantes: cada quien, los de su trámite o su tarea",
+    "gru-ver": "La ficha de un grupo, que se abre desde las listas; la persona instructora, solo los suyos",
+    "arc-subir": "Paso previo de cada formulario con archivo",
+    "arc-documento": "Archivo de lo que ya se está viendo",
+    "arc-foto": "Archivo de lo que ya se está viendo",
+    "arc-factura": "Archivo de lo que ya se está viendo",
+    "arc-acta": "Archivo de lo que ya se está viendo"
+  },
+  "solo_aviso": {
+    "entregar.html": {
+      "directivo": "Ve un aviso con el enlace a la ficha de la acreditación, no la entrega"
+    },
+    "atender-reposicion.html": {
+      "directivo": "Ve un aviso con el enlace a la ficha de la acreditación, no la reposición"
+    }
+  }
+}

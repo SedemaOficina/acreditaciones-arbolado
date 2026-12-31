@@ -39,10 +39,13 @@ Conservan su número. La versión completa de la 5, la 6, la 11 y la 13 está en
    la API del módulo (recomendado, P29) o con su propia cuenta de servicio?
 8. ¿Cómo se programa cada noche la tarea que cierra las citas en pausa no retomadas, `apd.cerrar_pausas_vencidas()`, con la
    cuenta del servicio? (P80)
-10. ¿Puede la propia persona pedir el código de invitación al registrarse? (P252) El cambio de correo que hace la propia persona está sin decidir (P55); el de quien ya no puede entrar a él lo registra el personal, en persona (P242).
+10. ¿Puede la propia persona pedir el código de invitación al registrarse? (P252) Para que la propia persona cambie su correo, ¿puede el SIA agregar un código que confirme el correo nuevo y no sirva para poner contraseña? Es la propuesta, por confirmar (P55); el de quien ya no puede entrar a él lo registra el personal, en persona (P242).
 11. Tratamiento de los archivos que cargan las personas.
 12. ¿Qué avisos que no son de cuentas se autorizan, y con qué límite de envío? La lista está en `docs/AVISOS-POR-CORREO.md` (P23).
-13. Calendario de las pruebas de restauración de la base y los archivos.
+13. Calendario de las pruebas de restauración de la base y los archivos. Los dos respaldos se toman del mismo momento y se restauran
+    juntos (`docs/REGLAS.md`, «Respaldo»).
+14. ¿El módulo común cuenta peticiones por conexión, por cuenta y por sesión, y son compatibles las cifras que propone el contrato? (P294)
+15. ¿Puede integrar el fragmento de `servidor-web/`, y choca alguna de sus cabeceras con las del SIA? (P295)
 
 ## Respuestas del SIA
 

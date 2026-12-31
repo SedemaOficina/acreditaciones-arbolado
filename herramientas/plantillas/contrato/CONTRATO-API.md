@@ -10,7 +10,7 @@ define la conexión, no construye el servidor. Con esto, las pantallas y el serv
 prueba. La herramienta lo compara con la base, los formularios y las pantallas en cada prueba de GitHub: si alguno
 cambia y el contrato no, la prueba falla y dice qué falta.
 
-**Qué no trae.** Direcciones, límites ni detalles del servidor del SIA. Lo que depende del SIA está en la sección 9.
+**Qué no trae.** Direcciones ni detalles del servidor del SIA. Los límites de la sección 2 son los que propone este sistema. Lo que depende del SIA está en la sección 9.
 
 {{INDICE}}
 
@@ -38,6 +38,9 @@ Las rutas de este documento van después de la dirección de la API del proyecto
   núcleo del estándar, `vio` es lo que la pantalla tenía a la vista al decidir, y `archivos` cita los ya subidos:
   `[{ campo, id }]`.
 - Todo lo que guarda lleva la cabecera `Idempotency-Key`. El estándar ya la manda; los botones propios también deben mandarla.
+- La clave vale solo para la sesión que la mandó y para esa llamada con ese contenido. La misma clave desde otra sesión es una
+  llamada distinta y nunca recibe la respuesta de la primera; desde la misma sesión con otra llamada u otro contenido, 409
+  `CLAVE_DISTINTA`. En las llamadas sin sesión, una repetida recibe solo la respuesta general, sin datos de nadie. Se guardan 24 horas.
 - El servidor vuelve a validar `datos` con `db/esquemas-formularios/<formulario>.json` y el `validar.mjs` del estándar.
 - Fechas `AAAA-MM-DD`; momentos con zona horaria; montos como texto con dos decimales, para no perder centavos.
 
@@ -56,10 +59,34 @@ Las rutas de este documento van después de la dirección de la API del proyecto
 
 1. Abre una transacción y declara el contexto que piden las reglas: `apd.usuario`, `apd.usuario_tipo`, `apd.perfil`,
    `apd.solicitante_id` y, si la ruta lo dice, `apd.motivo`, `apd.fundamento` y `apd.pedida_en`.
-2. Bloquea la fila que decide (la solicitud, la cita, el grupo) y la compara con `vio`. Si cambió, 409 `CONFLICTO`, con el
-   enlace para volver a abrirla.
+2. Bloquea las filas que deciden y las compara con `vio`. Si cambiaron, 409 `CONFLICTO`, con el enlace para volver a abrirlas. Los
+   candados se piden siempre en este orden: **solicitud, cita, grupo**. Si son varias solicitudes, por su id, de menor a mayor.
 3. Guarda, encola los correos en la misma transacción y confirma. Si algo falla, tampoco sale ningún correo.
 4. Contesta con lo que quedó. Una clave repetida recibe la primera respuesta, sin guardar otra vez.
+5. Si PostgreSQL cancela la transacción porque se cruzó con otra (`40P01`), la repite completa una sola vez, desde el paso 1. Si
+   vuelve a pasar, 409 `CONFLICTO`. Ningún otro error se reintenta.
+
+### Límites
+
+Cada llamada dice cuál le toca. Las cifras son la propuesta de este sistema y se confirman con el SIA (P294): si el SIA
+pone un límite más corto, manda el suyo. Al llegar a uno, 429 `DEMASIADOS_INTENTOS` con `Retry-After`; la pantalla conserva lo
+escrito y dice cuándo volver a intentar.
+
+{{LIMITES}}
+
+En el Vivero, muchas personas comparten la misma conexión: por eso los límites por conexión son amplios y los estrechos van por
+cuenta o por código. La conexión es la que informa el servidor web, no la que escriba quien llama en una cabecera. Del personal solo
+se cuentan los archivos que sube; sus demás llamadas, y las de solo lectura con sesión, no llevan límite propio.
+
+### Cabeceras de la respuesta
+
+- Todo lo que contesta la API lleva `Cache-Control: no-store`: nada con datos personales se queda guardado en un equipo compartido. La
+  excepción es `GET /publico/tramite`, que no lleva datos de nadie.
+- Un archivo recibido (documento, fotografía, acta, factura, material) sale con el tipo que se comprobó al recibirlo,
+  `X-Content-Type-Options: nosniff` y `Content-Disposition` con un nombre que arma el servidor, no el que traía: `inline` para PDF, JPG y
+  PNG; `attachment` para el XML.
+- Las páginas y la API llevan las cabeceras de `servidor-web/apd-cabeceras.conf`. `servidor-web/apd.conf` es el fragmento completo
+  para el servidor web, por integrar con el SIA (P295).
 
 ### Lo que llega tarde
 
@@ -111,7 +138,7 @@ Todo rechazo tiene la misma forma, la que el estándar ya sabe pintar:
 
 La respuesta trae `avisos: [{ clave, caso, a }]`, con la dirección a medias (`fu***@ejemplo.local`): con eso la pantalla dice a dónde se
 mandó. Por eso las listas del personal ya no llevan correos. Las claves y los casos son los de
-`sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`); `docs/AVISOS-POR-CORREO.md` numera distinto. Son estos:
+`sitio/app/correos.js` (`T2.pausa` es la clave `T2`, caso `pausa`), y las mismas de `docs/AVISOS-POR-CORREO.md`. Son estos:
 
 {{CORREOS}}
 
@@ -198,6 +225,8 @@ Cada bloque se da por bueno cuando:
 | Cuentas del personal (`cuentas-personal`) | Cómo se registran los seis perfiles de este sistema en las cuentas del SIA, cómo pide la API la cuenta y el perfil de quien entró, y de dónde sale la lista de personas instructoras | Seis perfiles, con los nombres de la sección 4 |
 | Contraseña olvidada del personal | Si el SIA la va a tener o la restablece quien administra | No se ofrece en pantalla |
 | Cuenta nueva (P25, P252) | Si la propia persona puede pedir el código de invitación | Se diseñó así |
+| Límites (P294) | Si su módulo común cuenta por conexión, cuenta y sesión, y si las cifras de la sección 2 son compatibles con las suyas | Se marcan en cada llamada |
+| Servidor web (P295) | Que integre el fragmento de `servidor-web/` y si alguna cabecera choca con las suyas | Fragmento escrito y probado con las pantallas |
 | Correos | Permiso para que `apd` los encole, autorización de los que no son de cuentas y máximo por día | Se marcan en cada llamada |
 | Archivos (P26, P28) | Máximo por petición, y espacio y carpeta para 10 a 20 GB al año | 5 MB por archivo; el material, por partes |
 | Tareas programadas (P80) | Cómo se corren cada noche | Funciones listas en la base, salvo los huecos |
@@ -208,5 +237,5 @@ Cada bloque se da por bueno cuando:
 
 | Tema | Cómo está | Qué dice el contrato |
 |---|---|---|
-| Quién cambia el correo de una cuenta (P55) | Lo dejó para después (24/12/2026) | La persona cambia solo su teléfono. El correo de quien ya no puede entrar a él lo cambia el personal, con la persona presente (P242, 28/12/2026) |
+| Quién cambia el correo de una cuenta (P55) | Falta que lo confirme | Propuesta: lo cambia la persona y surte efecto al confirmarlo con un código que llega al correo nuevo, como dicen «Mi perfil» y los lineamientos (art. 71). Mientras el SIA no tenga ese código, solo cambia su teléfono. El correo de quien ya no puede entrar a él lo cambia el personal, con la persona presente (P242, 28/12/2026) |
 | Contraseña después del código (P252) | Sigue lo que usa el SIA (24/12/2026); falta la confirmación del SIA y la maqueta de «Crea tu cuenta» | Se diseñó así |

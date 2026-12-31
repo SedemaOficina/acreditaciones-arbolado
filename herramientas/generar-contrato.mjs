@@ -81,11 +81,6 @@ for (const r of rutas) {
   if (r.metodo === 'GET' && (r.escribe || r.vio || r.accion)) mal('un GET no cambia nada');
   if (!r.bloque) mal('falta en qué bloque se construye');
   for (const q of r.quien) if (!c.perfiles[q]) mal(`perfil ${q} desconocido`);
-  if (r.permiso) {
-    const lista = parametros.get(r.permiso);
-    if (!lista) mal(`el parámetro ${r.permiso} no existe`);
-    else if ([...lista].sort().join() !== [...r.quien].sort().join()) mal(`${r.permiso} dice ${lista.join(', ')} y la ruta ${r.quien.join(', ')}`);
-  }
   for (const p of r.pantallas || []) if (!pantallas.has(p)) mal(`la pantalla ${p} no existe`);
   for (const f of r.formulario || []) if (!formularios.has(f)) mal(`el formulario ${f} no existe`);
   for (const v of r.lee || []) if (!c.vistas[v]) mal(`conjunto de campos ${v} desconocido`);
@@ -108,6 +103,47 @@ for (const r of rutas) {
       }
     }
   }
+}
+// Permisos: quién hace una llamada es lo que dicen sus parámetros de la base (con dos, los de cualquiera), y ningún parámetro
+// de perfiles se queda sin comparar. El de solo consulta no da permiso: sus perfiles leen los grupos y no guardan nada en ellos
+const PERFILES_PERSONAL = ['revision_cotejo', 'facturacion', 'capacitacion', 'instructor', 'directivo', 'administracion'];
+const SOLO_LECTURA = 'perfiles_grupos_solo_lectura';
+const permisosDe = (r) => [r.permiso || []].flat();
+function revisaPermisos(params) {
+  const f = [];
+  for (const r of rutas) {
+    const nombres = permisosDe(r);
+    if (!nombres.length) continue;
+    const faltan = nombres.filter((n) => !params.has(n));
+    if (faltan.length) { f.push([r.id, `el parámetro ${faltan.join(', ')} no existe`]); continue; }
+    const lista = [...new Set(nombres.flatMap((n) => params.get(n)))].sort();
+    const personal = r.quien.filter((q) => PERFILES_PERSONAL.includes(q)).sort();
+    if (lista.join() !== personal.join()) f.push([r.id, `${nombres.join(' y ')} dice ${lista.join(', ')} y la ruta ${personal.join(', ')}`]);
+  }
+  for (const n of params.keys()) if (n !== SOLO_LECTURA && !rutas.some((r) => permisosDe(r).includes(n))) f.push([n, 'ninguna ruta lo usa: agréguelo en «permiso» de las que dependen de él']);
+  const deGrupos = rutas.filter((r) => r.id.startsWith('gru-'));
+  const guardan = new Set(deGrupos.filter((r) => r.metodo !== 'GET').flatMap((r) => r.quien));
+  const soloLeen = [...new Set(deGrupos.filter((r) => r.metodo === 'GET').flatMap((r) => r.quien))].filter((q) => !guardan.has(q)).sort();
+  if (soloLeen.join() !== [...(params.get(SOLO_LECTURA) || [])].sort().join()) f.push([SOLO_LECTURA, `en las rutas de grupos solo leen: ${soloLeen.join(', ')}`]);
+  return f;
+}
+const permisosMal = revisaPermisos(parametros);
+for (const f of permisosMal) falla(...f);
+// Y se prueba a sí misma: agregar o quitar un perfil en cualquier parámetro, o un parámetro nuevo, tiene que notarse
+if (!permisosMal.length) for (const [n, lista] of parametros) for (const p of PERFILES_PERSONAL) {
+  const otra = lista.includes(p) ? lista.filter((x) => x !== p) : lista.concat(p);
+  if (!revisaPermisos(new Map(parametros).set(n, otra)).length) falla(n, `la comprobación no nota ${lista.includes(p) ? 'quitar' : 'agregar'} «${p}»`);
+}
+if (!revisaPermisos(new Map(parametros).set('perfiles_de_prueba', ['directivo'])).length) falla('permisos', 'la comprobación no nota un parámetro nuevo');
+// Límites: toda llamada que guarda sin ser del personal dice el suyo; salir nunca se limita
+const SIN_LIMITE = new Set(['cta-salir']);
+for (const r of rutas) {
+  if (r.limite && !c.limites[r.limite]) falla(r.id, `el límite «${r.limite}» no existe`);
+  if (r.metodo !== 'GET' && !r.limite && !SIN_LIMITE.has(r.id) && r.quien.some((q) => ['publico', 'persona', 'examen'].includes(q))) falla(r.id, 'falta su límite');
+}
+for (const [id, l] of Object.entries(c.limites)) {
+  if (!rutas.some((r) => r.limite === id)) falla(`límite ${id}`, 'ninguna ruta lo usa');
+  if (!/\d/.test([l.conexion, l.cuenta, l.sesion].join(' '))) falla(`límite ${id}`, 'falta la cifra');
 }
 const usados = (campo) => new Set(rutas.flatMap((r) => r[campo] || []));
 // Las dos páginas fijas las sirve el servidor web sin pasar por la API (docs/PAGINAS-DE-ERROR.md)
@@ -145,9 +181,9 @@ const lista = (xs) => (xs || []).map(cod).join(', ');
 const detalle = (r) => {
   const l = [];
   const pon = (nombre, texto) => { if (texto) l.push(`- **${nombre}:** ${texto}`); };
-  pon('Quién', r.quien.map((q) => c.perfiles[q]).join('; ') + (r.permiso ? ` (parámetro ${cod(r.permiso)})` : ''));
+  pon('Quién', r.quien.map((q) => c.perfiles[q]).join('; ') + (r.permiso ? ` (parámetro ${permisosDe(r).map(cod).join(' y ')})` : ''));
   pon('Pantallas', r.id === 'sia-menu' ? 'todas las del personal' : lista(r.pantallas));
-  pon('Límite', r.limite);
+  pon('Límite', r.limite && `${c.limites[r.limite].que.toLowerCase()} (sección 2)`);
   pon('Recibe', [r.formulario && `formulario ${lista(r.formulario)}`, r.archivos && `archivos ya subidos: ${lista(r.archivos)}`].filter(Boolean).join('; '));
   pon('Comprueba que no haya cambiado', r.vio);
   pon('Guarda', Object.entries(r.escribe || {}).map(([t, o]) => `${cod(t)} (${[o.alta && 'alta', o.cambio && `cambia ${o.cambio.join(', ')}`, o.baja && 'baja'].filter(Boolean).join('; ')})`).join(' · '));
@@ -167,6 +203,7 @@ const partes = {
   RUTAS: c.grupos.map((g) => `### ${g.nombre}\n\n${g.nota}\n\n${g.rutas.map((r) => `#### ${cod(`${r.metodo} ${r.ruta}`)}\n\n${r.que}. Bloque ${r.bloque}.\n\n${detalle(r)}`).join('\n\n')}`).join('\n\n'),
   VISTAS: `| Conjunto | Tabla | Campos |\n|---|---|---|\n${Object.entries(c.vistas).map(([n, v]) => `| ${cod(n)} | ${cod(v.tabla)} | ${v.campos.join(', ')}${v.nota ? `. *${celda(v.nota)}*` : ''} |`).join('\n')}`,
   DERIVADOS: `| Dato | De dónde sale |\n|---|---|\n${Object.entries(c.derivados).map(([n, t]) => `| ${cod(n)} | ${celda(t)} |`).join('\n')}`,
+  LIMITES: `| Para | Por conexión | Por cuenta o código | Por sesión | Por qué |\n|---|---|---|---|---|\n${Object.values(c.limites).map((l) => `| ${l.que} | ${l.conexion || '—'} | ${l.cuenta || '—'} | ${[l.sesion, l.espera && `en espera, ${l.espera}`].filter(Boolean).join('; ') || '—'} | ${l.porque} |`).join('\n')}`,
   NUNCA: lista(NUNCA),
   ERRORES_API: `| Estado | Código | Cuándo |\n|---|---|---|\n${c.errores_api.map(([e, k, t]) => `| ${e} | ${cod(k)} | ${celda(t)} |`).join('\n')}`,
   ERRORES_BASE: Object.entries(c.errores_base).map(([e, l]) => `- **${e}** (${l.length}): ${lista(l)}`).join('\n'),

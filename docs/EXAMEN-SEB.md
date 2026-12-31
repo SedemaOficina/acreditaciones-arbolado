@@ -92,24 +92,25 @@ cuándo. La base (`db/apd`) sólo guarda la calificación (`apd.examen`); los c�
 módulo del examen. En la versión de prueba lo hace `app/examen-servidor.js`; en el SIA, la API del módulo (P29) debe
 cumplir esto:
 
-**Parámetros** (en `apd.parametro`, editables con bitácora; P214 tiene la recomendación):
+**Parámetros** (en `apd.parametro`). Existe `tope_pausa_min`; los otros dos se agregan con las tablas del examen (P267, hueco
+`examen` del contrato) y su nombre se fija entonces:
 
 | Parámetro | Valor | Qué es |
 |---|---|---|
-| `examen_senal_segundos` | 12 | Cada cuántos segundos manda la pantalla su señal de vida (entre 10 y 15) |
-| `examen_sin_senal_segundos` | 30 | Segundos sin señal tras los cuales el tiempo se detiene, desde la última señal |
-| `examen_tope_pausa_minutos` | 30 | Tiempo detenido acumulado por persona; al pasarlo, el tiempo vuelve a correr y decide quien aplica |
+| `tope_pausa_min` | 30 | Minutos detenidos por persona, como máximo; al pasarlos, el tiempo vuelve a correr y decide quien aplica (P214) |
+| Cada cuánto da señal (por agregar) | 12 segundos | Cada cuánto manda la pantalla su señal de vida (entre 10 y 15) |
+| Sin señal (por agregar) | 30 segundos | Tiempo sin señal tras el cual el reloj se detiene, desde la última señal |
 
 **Llamadas y reglas:**
 
 1. **Señal de vida** (`senal(codigo)`): la pantalla la manda mientras el examen está en curso, cada
-   `examen_senal_segundos`, y una vez más al volver la conexión, **después** de enviar las respuestas y marcas que
+   12 segundos, y una vez más al volver la conexión, **después** de enviar las respuestas y marcas que
    quedaron pendientes en la computadora. La hora es la del servidor, nunca la de la computadora. Responde lo mismo que
    «estado»: la situación, el tiempo que queda (`restante_ms`), cada cuánto mandar la señal (`senal_cada_ms`) y lo que se
    sabe de la pausa (`pausa`: la abierta con su inicio, el tiempo detenido total y si se llegó al tope).
 2. **Cómo se cuenta el tiempo**: `restante = inicio + duración + detenido − ahora`, donde `detenido` es la suma de las
    pausas cerradas más la abierta, sin pasar del tope. Hay pausa abierta cuando la última señal es más vieja que
-   `examen_sin_senal_segundos`; empieza en esa última señal (no al notarse la falta), así que un corte de 10 minutos
+   30 segundos; empieza en esa última señal (no al notarse la falta), así que un corte de 10 minutos
    detiene 10 minutos. Un corte más corto que el umbral no detiene nada.
 3. **Al llegar una señal** con una pausa abierta, la pausa se cierra y se anota en la bitácora (`apd.bitacora`, entidad
    `examen`, acción `examen_pausa`): código, inicio (la última señal), fin (esta señal), duración, cuánto de ella detuvo el

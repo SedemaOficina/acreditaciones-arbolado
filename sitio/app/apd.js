@@ -878,7 +878,6 @@
   }
   const moneda = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
-  /* Sábados y domingos inhábiles; sin calendario de días festivos (decisión del 26/10/2026, P150 resuelto) */
   // De lunes a viernes y sin un día inhábil del calendario (apd.es_habil; configuración, 13/12/2026)
   const esHabil = (iso) => { const f = String(iso).slice(0, 10); const d = new Date(`${f}T12:00:00Z`).getUTCDay(); return d !== 0 && d !== 6 && !INHABILES.has(f); };
   const diasInhabiles = () => [...INHABILES].sort();
@@ -1394,7 +1393,7 @@
     global.addEventListener('focus', fn);
     return undefined;
   }
-  /* Plazos en días hábiles (de lunes a viernes; sin calendario de festivos todavía), como apd.suma_dias_habiles: el día que
+  /* Plazos en días hábiles (de lunes a viernes, sin los del calendario de días inhábiles), como apd.suma_dias_habiles: el día que
      resulta de sumar n días hábiles a una fecha */
   function sumaHabiles(iso, n) {
     let d = String(iso).slice(0, 10);

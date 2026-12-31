@@ -1,7 +1,7 @@
 {
- "version": "0.1",
+ "version": "0.2",
  "estado": "aprobado",
- "actualizado": "2026-12-26",
+ "actualizado": "2026-12-31",
  "perfiles": {
   "publico": "Sin cuenta",
   "persona": "Persona solicitante, con su sesión",
@@ -85,6 +85,17 @@
   "acreditacion.situacion": "Vigente, por vencer, vencida o cancelada: `apd.estado_acreditacion`",
   "configuracion_historial": "Renglones de la bitácora de parámetros, cupos, días inhábiles y catálogos: `en, entidad, id, accion, antes, destino, motivo, fundamento, por`"
  },
+ "limites": {
+  "consulta": { "que": "Verificar una acreditación", "conexion": "30 por minuto", "porque": "Una inspección en campo consulta varias seguidas; nadie necesita recorrer el padrón" },
+  "cuenta-nueva": { "que": "Crear una cuenta", "conexion": "10 por hora", "cuenta": "3 por hora con la misma CURP o el mismo correo", "porque": "Desde la red del Vivero se registran varias personas; cada intento manda un correo" },
+  "codigo": { "que": "Escribir un código", "conexion": "30 cada 15 minutos", "cuenta": "5 por código: al quinto error el código deja de servir y se pide otro", "porque": "Un código de 6 números no admite más intentos" },
+  "olvide": { "que": "Pedir el código de contraseña olvidada", "conexion": "10 por hora", "cuenta": "3 por hora", "porque": "Cada petición manda un correo" },
+  "entrada": { "que": "Entrar", "conexion": "100 cada 15 minutos", "cuenta": "los de la base: `intentos_maximos` (5) y la pausa que le sigue", "porque": "El de la cuenta ya existe en la base; el de la conexión deja entrar a un grupo completo de 25 personas desde la misma red" },
+  "persona": { "que": "Guardar algo con la sesión de la persona", "sesion": "30 por hora", "porque": "Un trámite completo usa menos de diez. La base conserva además su tope de solicitudes por día (`solicitudes_por_dia`)" },
+  "archivos": { "que": "Subir un archivo", "conexion": "30 por hora sin cuenta (la fotografía de «Crea tu cuenta»)", "sesion": "60 por hora la persona; 300 por hora el personal", "espera": "20 archivos o 100 MB sin usar por sesión, lo que ocurra primero", "porque": "Una solicitud lleva hasta 12 archivos de 5 MB y alguno se cambia; cada cuenta nueva puede repetir su fotografía; el personal carga dos archivos por factura y los documentos de cada cita. Lo que nadie usa se borra a las 24 horas" },
+  "examen-entrada": { "que": "Entrar al examen con el código", "conexion": "100 cada 15 minutos", "cuenta": "5 por código cada 15 minutos", "porque": "Un grupo de hasta 25 personas entra al mismo tiempo desde la misma red" },
+  "examen": { "que": "Responder, dar señal y entregar el examen", "sesion": "120 por minuto", "porque": "Al volver la conexión se envían juntas las respuestas pendientes; perder una es peor que recibirla dos veces" }
+ },
  "grupos": [
   { "id": "publico", "nombre": "Sin cuenta", "nota": "Lo puede leer cualquiera. No lleva sesión y no devuelve datos de una persona, salvo los de la verificación pública.", "rutas": [
     { "id": "pub-tramite", "metodo": "GET", "ruta": "/publico/tramite", "que": "Requisitos, cuotas y duración de los cuatro cursos", "quien": ["publico"],
@@ -93,7 +104,7 @@
       "bloque": 2
     },
     { "id": "pub-verificar", "metodo": "GET", "ruta": "/publico/acreditaciones/:numero", "que": "Si una acreditación está vigente", "quien": ["publico"],
-      "limite": "por conexión",
+      "limite": "consulta",
       "pantallas": ["verificar"],
       "formulario": ["verificar"],
       "lee": ["verificacion"],
@@ -107,7 +118,7 @@
   ] },
   { "id": "cuenta", "nombre": "Cuenta y entrada de la persona", "nota": "Sigue lo que ya usa el SIA para sus cuentas (códigos de 6 números). Ninguna respuesta dice si una CURP o un correo ya tienen cuenta.", "rutas": [
     { "id": "cta-crear", "metodo": "POST", "ruta": "/cuenta", "que": "Pedir la cuenta: guarda los datos y la fotografía, y manda el código al correo", "quien": ["publico"],
-      "limite": "por conexión",
+      "limite": "cuenta-nueva",
       "pantallas": ["cuenta"],
       "formulario": ["cuenta"],
       "archivos": ["foto"],
@@ -120,7 +131,7 @@
       "depende": ["P252", "P25"]
     },
     { "id": "cta-codigo", "metodo": "POST", "ruta": "/cuenta/codigo", "que": "Escribir el código y crear la contraseña", "quien": ["publico"],
-      "limite": "por conexión y por cuenta",
+      "limite": "codigo",
       "pantallas": ["cuenta", "entrar"],
       "formulario": ["nueva-contrasena"],
       "avisos": ["C6", "C3"],
@@ -131,7 +142,7 @@
       "depende": ["P252", "P25"]
     },
     { "id": "cta-olvide", "metodo": "POST", "ruta": "/cuenta/olvide", "que": "Pedir un código porque olvidó su contraseña", "quien": ["publico"],
-      "limite": "por conexión y por cuenta",
+      "limite": "olvide",
       "pantallas": ["entrar"],
       "formulario": ["recuperar"],
       "avisos": ["C2"],
@@ -140,7 +151,7 @@
       "depende": ["P25"]
     },
     { "id": "cta-entrar", "metodo": "POST", "ruta": "/sesion", "que": "Entrar con CURP y contraseña", "quien": ["publico"],
-      "limite": "por conexión y por cuenta",
+      "limite": "entrada",
       "pantallas": ["entrar"],
       "formulario": ["entrar"],
       "lee": ["persona.sesion"],
@@ -176,17 +187,26 @@
       "lee": ["persona.propia", "foto.estado", "solicitud.minima", "parametro.publico"],
       "bloque": 4
     },
-    { "id": "per-contacto", "metodo": "PUT", "ruta": "/perfil/contacto", "que": "Cambiar el teléfono (y el correo, si así se decide)", "quien": ["persona"],
+    { "id": "per-contacto", "metodo": "PUT", "ruta": "/perfil/contacto", "que": "Cambiar el teléfono, o pedir el cambio de correo", "quien": ["persona"], "limite": "persona",
       "pantallas": ["datos"],
       "formulario": ["perfil-contacto"],
       "lee": ["persona.propia"],
       "errores": ["correo_registrado", "no_es_de_la_persona"],
-      "escribe": {"solicitante": {"cambio": ["telefono", "correo"]}},
-      "nota": "Mientras P55 no se decida, la ruta solo acepta el teléfono; con el correo responde 409 y dice cómo pedir el cambio. Si se decide que lo cambie la persona, aquí sale el aviso C4 al correo anterior.",
+      "escribe": {"solicitante": {"cambio": ["telefono"]}},
+      "nota": "El teléfono cambia al guardar. El correo todavía no: se manda un código al correo nuevo y la cuenta conserva el anterior hasta que la persona lo escribe (`POST /perfil/correo`). Es la propuesta de P55, que falta confirmar. Mientras el SIA no tenga ese tipo de código (hueco «codigo-correo»), con el correo responde 409 y dice cómo pedir el cambio.",
       "bloque": 4,
       "depende": ["P55"]
     },
-    { "id": "per-foto", "metodo": "PUT", "ruta": "/perfil/foto", "que": "Cambiar la fotografía", "quien": ["persona"],
+    { "id": "per-correo", "metodo": "POST", "ruta": "/perfil/correo", "que": "Confirmar el correo nuevo con el código que llegó a él", "quien": ["persona"], "limite": "persona",
+      "pantallas": ["datos"],
+      "lee": ["persona.propia"],
+      "errores": ["correo_registrado", "no_es_de_la_persona"],
+      "escribe": {"solicitante": {"cambio": ["correo"]}},
+      "nota": "Hasta aquí cambia el correo. El código solo sirve para esto: no crea ni restablece una contraseña. Sale un aviso C4 al correo anterior, con un texto propio que se escribe al construirlo. Quedan sin efecto los códigos enviados antes al correo anterior y se cierran las demás sesiones. Quien ya no puede entrar a su correo no usa esta llamada: lo cambia el personal, en persona (P242).",
+      "bloque": 4,
+      "depende": ["P55"]
+    },
+    { "id": "per-foto", "metodo": "PUT", "ruta": "/perfil/foto", "que": "Cambiar la fotografía", "quien": ["persona"], "limite": "persona",
       "pantallas": ["datos"],
       "formulario": ["perfil-foto"],
       "archivos": ["foto"],
@@ -202,7 +222,7 @@
       "nota": "De organizaciones y carreras, solo las activas y las juntadas (para reconocer el nombre anterior).",
       "bloque": 4
     },
-    { "id": "per-enviar", "metodo": "POST", "ruta": "/solicitudes", "que": "Enviar una solicitud nueva con sus documentos", "quien": ["persona"],
+    { "id": "per-enviar", "metodo": "POST", "ruta": "/solicitudes", "que": "Enviar una solicitud nueva con sus documentos", "quien": ["persona"], "limite": "persona",
       "pantallas": ["solicitud"],
       "formulario": ["solicitud"],
       "archivos": ["documento"],
@@ -214,7 +234,7 @@
       "nota": "En una sola transacción: nace el borrador, se registran los documentos y pasa a «enviada». Si algo falla no queda nada, ni se gasta folio.",
       "bloque": 4
     },
-    { "id": "per-reenviar", "metodo": "POST", "ruta": "/solicitudes/:folio/reenvio", "que": "Corregir lo observado y volver a enviar", "quien": ["persona"],
+    { "id": "per-reenviar", "metodo": "POST", "ruta": "/solicitudes/:folio/reenvio", "que": "Corregir lo observado y volver a enviar", "quien": ["persona"], "limite": "persona",
       "pantallas": ["solicitud"],
       "formulario": ["solicitud"],
       "archivos": ["documento"],
@@ -231,7 +251,7 @@
       "derivados": ["solicitud.cotejo_pausa", "cita.cierra"],
       "bloque": 4
     },
-    { "id": "per-corregir", "metodo": "POST", "ruta": "/solicitudes/:folio/correccion", "que": "Cargar el documento que no coincidió en la cita, el mismo día", "quien": ["persona"],
+    { "id": "per-corregir", "metodo": "POST", "ruta": "/solicitudes/:folio/correccion", "que": "Cargar el documento que no coincidió en la cita, el mismo día", "quien": ["persona"], "limite": "persona",
       "pantallas": ["corregir"],
       "formulario": ["corregir"],
       "archivos": ["documento"],
@@ -242,7 +262,7 @@
       "vio": "cita: `id`, `resultado` y `pausada_en`",
       "bloque": 4
     },
-    { "id": "per-cancelar", "metodo": "POST", "ruta": "/solicitudes/:folio/cancelacion", "que": "Cancelar su solicitud", "quien": ["persona"],
+    { "id": "per-cancelar", "metodo": "POST", "ruta": "/solicitudes/:folio/cancelacion", "que": "Cancelar su solicitud", "quien": ["persona"], "limite": "persona",
       "pantallas": ["tramites"],
       "formulario": ["solicitud-cancelar"],
       "accion": ["cancelar_solicitud"],
@@ -271,7 +291,7 @@
       "lee": ["persona.propia", "acreditacion.propia", "reposicion.propia", "cuota.vigente", "parametro.publico"],
       "bloque": 4
     },
-    { "id": "per-reposicion", "metodo": "POST", "ruta": "/acreditaciones/:numero/reposicion", "que": "Pedir la reposición", "quien": ["persona"],
+    { "id": "per-reposicion", "metodo": "POST", "ruta": "/acreditaciones/:numero/reposicion", "que": "Pedir la reposición", "quien": ["persona"], "limite": "persona",
       "pantallas": ["reposicion"],
       "formulario": ["reposicion"],
       "accion": ["reposicion"],
@@ -282,7 +302,7 @@
       "escribe": {"reposicion": {"alta": ["id", "acreditacion_id", "motivo", "acta_archivo_clave", "acta_nombre_original", "acta_tipo_mime", "acta_tamano_bytes", "acta_sha256"]}},
       "bloque": 4
     },
-    { "id": "per-reposicion-acta", "metodo": "POST", "ruta": "/reposiciones/:id/acta", "que": "Cargar el acta corregida", "quien": ["persona"],
+    { "id": "per-reposicion-acta", "metodo": "POST", "ruta": "/reposiciones/:id/acta", "que": "Cargar el acta corregida", "quien": ["persona"], "limite": "persona",
       "pantallas": ["reposicion"],
       "formulario": ["reposicion"],
       "accion": ["acta_corregida"],
@@ -294,7 +314,7 @@
       "vio": "reposición: `estado` y `estado_desde`",
       "bloque": 4
     },
-    { "id": "per-reposicion-cancelar", "metodo": "POST", "ruta": "/reposiciones/:id/cancelacion", "que": "Cancelar la reposición que pidió", "quien": ["persona"],
+    { "id": "per-reposicion-cancelar", "metodo": "POST", "ruta": "/reposiciones/:id/cancelacion", "que": "Cancelar la reposición que pidió", "quien": ["persona"], "limite": "persona",
       "pantallas": ["tramites"],
       "accion": ["cancelar_reposicion"],
       "lee": ["reposicion.propia"],
@@ -314,7 +334,7 @@
   ] },
   { "id": "archivos", "nombre": "Archivos", "nota": "Los archivos se suben antes que el formulario, uno por uno; el formulario solo cita su id. Así ninguna petición pasa de un archivo y un corte no obliga a repetir todo.", "rutas": [
     { "id": "arc-subir", "metodo": "PUT", "ruta": "/archivos/:id", "que": "Recibir un archivo (documento, fotografía, acta, factura en PDF o XML) en espera de su formulario", "quien": ["persona", "publico", "revision_cotejo", "capacitacion", "instructor", "facturacion", "directivo", "administracion"],
-      "limite": "por conexión",
+      "limite": "archivos",
       "pantallas": ["cuenta", "datos", "solicitud", "corregir", "reposicion", "cotejo", "entregar", "atender-reposicion", "factura"],
       "responde": "`{ id, tipo, tamano, sha256 }`",
       "nota": "El id lo genera el navegador (UUID). Repetir el mismo id con el mismo contenido responde lo mismo; con otro contenido, 409 `ARCHIVO_DISTINTO`. El tipo se comprueba por el contenido, no por el nombre. A las fotografías se les quita la ubicación. Sin cuenta solo se admite la fotografía de «Crea tu cuenta», con un límite más corto. Lo que ningún formulario cita se borra a las 24 horas.",
@@ -348,6 +368,7 @@
       "bloque": 5
     },
     { "id": "arc-acta", "metodo": "GET", "ruta": "/reposiciones/:id/acta", "que": "Ver el acta de la reposición", "quien": ["persona", "revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["reposicion", "atender-reposicion", "tramites"],
       "lee": ["reposicion.propia"],
       "bloque": 5
@@ -362,6 +383,7 @@
       "depende": ["cuentas-personal"]
     },
     { "id": "rev-lista", "metodo": "GET", "ruta": "/personal/revision", "que": "Bandeja «Pendientes de revisión documental»", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["revision"],
       "lee": ["persona.renglon", "solicitud.renglon", "documento.reenvio", "revision.personal", "organizacion.nombre", "parametro.publico", "dias.inhabiles", "curso.reglas"],
       "nota": "«La está revisando …» sale aquí cuando exista (P122).",
@@ -369,6 +391,7 @@
       "depende": ["P122"]
     },
     { "id": "rev-ver", "metodo": "GET", "ruta": "/personal/revision/:folio", "que": "Una solicitud con todo lo necesario para decidirla", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["revisar"],
       "lee": ["persona.atencion", "foto.estado", "solicitud.completa", "documento.revision", "revision.personal", "acreditacion.renglon", "requisito.publico", "organizacion.nombre", "carrera.lista", "cita.personal", "parametro.publico", "dias.inhabiles", "curso.reglas", "reduccion.vigente"],
       "derivados": ["solicitud.cotejo_pausa"],
@@ -376,6 +399,7 @@
       "bloque": 5
     },
     { "id": "rev-decidir", "metodo": "POST", "ruta": "/personal/revision/:folio", "que": "Registrar la revisión: validar con cita, observar o rechazar", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["revisar"],
       "formulario": ["revisar"],
       "accion": ["revision"],
@@ -387,18 +411,21 @@
       "bloque": 5
     },
     { "id": "cit-lista", "metodo": "GET", "ruta": "/personal/citas", "que": "Agenda de citas de cotejo documental", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["citas"],
       "lee": ["persona.renglon", "solicitud.renglon", "cita.personal", "documento.reenvio", "parametro.publico", "dias.inhabiles", "curso.reglas"],
       "derivados": ["solicitud.cotejo_pausa", "cita.cierra"],
       "bloque": 5
     },
     { "id": "cit-ver", "metodo": "GET", "ruta": "/personal/citas/:folio", "que": "La cita de una persona, con sus documentos", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["cotejo"],
       "lee": ["persona.atencion", "foto.estado", "solicitud.completa", "cita.personal", "documento.revision", "requisito.publico", "organizacion.nombre", "acreditacion.renglon", "parametro.publico", "dias.inhabiles", "curso.reglas"],
       "derivados": ["solicitud.cotejo_pausa", "solicitud.cita_motivo", "solicitud.inasistencias", "solicitud.cotejo_bloqueado", "solicitud.factura_en_cita", "cita.cierra"],
       "bloque": 5
     },
     { "id": "cit-resultado", "metodo": "POST", "ruta": "/personal/citas/:folio/resultado", "que": "Registrar lo que pasó en la cita", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["cotejo"],
       "formulario": ["cotejo"],
       "accion": ["cotejo", "doc"],
@@ -414,6 +441,7 @@
       "bloque": 5
     },
     { "id": "cit-identidad", "metodo": "POST", "ruta": "/personal/citas/:folio/no-es-la-persona", "que": "Quien llegó no es la persona: cierra la solicitud y bloquea la cuenta", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["cotejo"],
       "formulario": ["cita-bloquear"],
       "lee": ["solicitud.renglon"],
@@ -463,6 +491,7 @@
       "bloque": 5
     },
     { "id": "ven-reprogramar", "metodo": "POST", "ruta": "/personal/solicitudes/:folio/cita", "que": "Cambiar la cita antes de su día", "quien": ["revision_cotejo", "directivo", "administracion"],
+      "permiso": ["perfiles_atienden", "perfiles_reabren"],
       "pantallas": ["ventanilla"],
       "formulario": ["cita-reprogramar"],
       "accion": ["reprogramar"],
@@ -551,6 +580,7 @@
       "bloque": 5
     },
     { "id": "gru-semana", "metodo": "PUT", "ruta": "/personal/grupos/:folio/semana", "que": "Cambiar la semana de un grupo por confirmar", "quien": ["revision_cotejo", "capacitacion", "administracion"],
+      "permiso": ["perfiles_arman_grupos", "perfiles_asignan_instructor"],
       "pantallas": ["grupos"],
       "accion": ["proponer"],
       "lee": ["grupo.completo"],
@@ -686,7 +716,7 @@
       "depende": ["P29"]
     },
     { "id": "exa-entrar", "metodo": "POST", "ruta": "/examen/sesion", "que": "Entrar al examen con su código", "quien": ["publico"],
-      "limite": "por conexión",
+      "limite": "examen-entrada",
       "pantallas": ["examen"],
       "formulario": ["examen-entrar"],
       "responde": "Nombre de la persona, curso, minutos y número de preguntas; abre la sesión del examen",
@@ -694,7 +724,7 @@
       "bloque": 6,
       "depende": ["P29"]
     },
-    { "id": "exa-iniciar", "metodo": "POST", "ruta": "/examen/inicio", "que": "Empezar: corre el tiempo y llegan las preguntas, sin las respuestas correctas", "quien": ["examen"],
+    { "id": "exa-iniciar", "metodo": "POST", "ruta": "/examen/inicio", "que": "Empezar: corre el tiempo y llegan las preguntas, sin las respuestas correctas", "quien": ["examen"], "limite": "examen",
       "pantallas": ["examen"],
       "bloque": 6,
       "depende": ["P29"]
@@ -704,19 +734,19 @@
       "bloque": 6,
       "depende": ["P29"]
     },
-    { "id": "exa-responder", "metodo": "PUT", "ruta": "/examen/respuestas/:pregunta", "que": "Guardar una respuesta o su marca «Revisar después»", "quien": ["examen"],
+    { "id": "exa-responder", "metodo": "PUT", "ruta": "/examen/respuestas/:pregunta", "que": "Guardar una respuesta o su marca «Revisar después»", "quien": ["examen"], "limite": "examen",
       "pantallas": ["examen"],
       "nota": "Mientras el servidor no confirme, la pantalla no la da por guardada.",
       "bloque": 6,
       "depende": ["P29", "P161"]
     },
-    { "id": "exa-senal", "metodo": "POST", "ruta": "/examen/senal", "que": "Señal de que sigue conectada; cierra la pausa si la había", "quien": ["examen"],
+    { "id": "exa-senal", "metodo": "POST", "ruta": "/examen/senal", "que": "Señal de que sigue conectada; cierra la pausa si la había", "quien": ["examen"], "limite": "examen",
       "pantallas": ["examen"],
       "responde": "`{ situacion, restante_ms, senal_cada_ms, pausa }`",
       "bloque": 6,
       "depende": ["P29"]
     },
-    { "id": "exa-terminar", "metodo": "POST", "ruta": "/examen/envio", "que": "Entregar el examen", "quien": ["examen"],
+    { "id": "exa-terminar", "metodo": "POST", "ruta": "/examen/envio", "que": "Entregar el examen", "quien": ["examen"], "limite": "examen",
       "pantallas": ["examen"],
       "accion": ["examen"],
       "lee": ["examen.resultado"],
@@ -732,18 +762,21 @@
   ] },
   { "id": "acreditaciones", "nombre": "Personal: credenciales, reposiciones y acreditaciones", "nota": "Entregar la credencial, reponerla y consultar o cancelar una acreditación.", "rutas": [
     { "id": "cre-lista", "metodo": "GET", "ruta": "/personal/credenciales", "que": "Credenciales por entregar y las que esperan a que la institución de gobierno liquide", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["credenciales"],
       "lee": ["persona.renglon", "solicitud.renglon", "acreditacion.renglon", "grupo.completo", "inscripcion.basica", "examen.resultado", "documento.reenvio", "parametro.publico"],
       "derivados": ["solicitud.espera_liquidacion"],
       "bloque": 5
     },
     { "id": "cre-ver", "metodo": "GET", "ruta": "/personal/credenciales/:folio", "que": "Entregar la credencial de una persona", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["entregar"],
       "lee": ["persona.atencion", "foto.estado", "solicitud.renglon", "acreditacion.renglon", "examen.resultado", "inscripcion.basica", "grupo.completo", "documento.revision", "parametro.publico", "dias.inhabiles", "curso.reglas"],
       "derivados": ["acreditacion.entrega_deshecha_en", "solicitud.espera_liquidacion"],
       "bloque": 5
     },
     { "id": "cre-emitir", "metodo": "POST", "ruta": "/personal/credenciales/:folio/emision", "que": "Emitir la acreditación que esperaba a que la institución de gobierno liquidara", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["entregar"],
       "accion": ["emitir"],
       "lee": ["acreditacion.renglon"],
@@ -755,6 +788,7 @@
       "bloque": 5
     },
     { "id": "cre-entregar", "metodo": "POST", "ruta": "/personal/credenciales/:folio/entrega", "que": "Registrar la entrega con la fotografía de la credencial y el comprobante firmado", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["entregar"],
       "accion": ["entregada", "doc"],
       "archivos": ["foto_credencial", "acuse_entrega"],
@@ -803,16 +837,19 @@
       "bloque": 5
     },
     { "id": "rep-lista", "metodo": "GET", "ruta": "/personal/reposiciones", "que": "Reposiciones por atender", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["reposiciones"],
       "lee": ["persona.nombre", "acreditacion.renglon", "reposicion.personal", "parametro.publico"],
       "bloque": 5
     },
     { "id": "rep-ver", "metodo": "GET", "ruta": "/personal/reposiciones/:id", "que": "Una reposición", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["atender-reposicion"],
       "lee": ["persona.atencion", "acreditacion.renglon", "reposicion.personal", "factura.renglon", "cuota.vigente", "parametro.publico"],
       "bloque": 5
     },
     { "id": "rep-acta", "metodo": "POST", "ruta": "/personal/reposiciones/:id/revision", "que": "Aceptar el acta o decir qué debe corregir", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["atender-reposicion"],
       "formulario": ["reposicion-acta"],
       "accion": ["acta"],
@@ -824,6 +861,7 @@
       "bloque": 5
     },
     { "id": "rep-entregar", "metodo": "POST", "ruta": "/personal/reposiciones/:id/entrega", "que": "Entregar la credencial repuesta con su factura", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["atender-reposicion"],
       "formulario": ["reposicion-entrega"],
       "accion": ["repuesta"],
@@ -836,6 +874,7 @@
       "bloque": 5
     },
     { "id": "rep-cancelar", "metodo": "POST", "ruta": "/personal/reposiciones/:id/cancelacion", "que": "Cancelar una reposición", "quien": ["revision_cotejo", "administracion"],
+      "permiso": "perfiles_atienden",
       "pantallas": ["atender-reposicion"],
       "formulario": ["reposicion-cancelar"],
       "accion": ["cancelar_reposicion"],
@@ -1017,13 +1056,14 @@
   ["403", "SIN_PERMISO", "El perfil no tiene esta ruta"],
   ["404", "NO_EXISTE", "No existe, o es de otra persona"],
   ["409", "SESION_CAMBIO", "La página se abrió con otra cuenta"],
-  ["409", "CONFLICTO", "Lo que se decidía cambió desde que se abrió"],
+  ["409", "CONFLICTO", "Lo que se decidía cambió desde que se abrió, o dos cambios se cruzaron y el reintento tampoco pudo guardar"],
   ["409", "REPETIDO", "Ya existe, y no hay un código de la base que lo diga mejor"],
+  ["409", "CLAVE_DISTINTA", "La misma `Idempotency-Key` llega de la misma sesión con otra llamada u otro contenido"],
   ["409", "ARCHIVO_DISTINTO", "Ese id ya tiene otro contenido"],
   ["409", "ARCHIVO_FALTANTE", "El formulario cita un archivo que no llegó o ya se borró"],
   ["409", "EXAMEN_CERRADO", "El examen ya se entregó, se suspendió o se acabó el tiempo"],
   ["413", "MUY_GRANDE", "La petición o el archivo pasan del máximo"],
-  ["429", "DEMASIADOS_INTENTOS", "Se llegó al límite"],
+  ["429", "DEMASIADOS_INTENTOS", "Se llegó a un límite de la sección 2; la cabecera `Retry-After` dice en cuántos segundos se puede volver a intentar"],
   ["500", "ERROR_INTERNO", "Falla del sistema; el detalle queda en el registro del servidor"],
   ["503", "SIN_SERVICIO", "La base no responde"]
  ],
@@ -1049,6 +1089,7 @@
   {"id": "tar-correccion", "que": "Cerrar lo que no se corrigió a tiempo", "cuando": "cada noche", "funcion": null, "avisos": ["S4"], "hueco": "cierre-correccion"},
   {"id": "tar-avisos", "que": "Encolar recordatorios y avisos de vencimiento", "cuando": "cada mañana", "funcion": null, "avisos": ["S3", "T1", "G3", "A2", "A3", "A4", "A5", "A6", "A7"], "hueco": "avisos-programados"},
   {"id": "tar-limpieza", "que": "Borrar archivos que ningún formulario citó, claves de repetición y sesiones vencidas", "cuando": "cada noche", "funcion": null, "avisos": [], "hueco": "archivos-en-espera"},
+  {"id": "tar-cuentas", "que": "Borrar las cuentas nuevas cuyo correo nadie confirmó en 7 días (propuesta, P294)", "cuando": "cada noche", "funcion": null, "avisos": [], "hueco": "cuentas-sin-confirmar"},
   {"id": "tar-recalculo", "que": "Recalcular calificaciones cuando se corrige la respuesta de una pregunta", "cuando": "a pedido", "funcion": null, "avisos": ["G4"], "hueco": "examen"}
  ],
  "correos": {
@@ -1106,6 +1147,9 @@
   {"id": "archivos-en-espera", "que": "Tabla de archivos recibidos", "porque": "Ligar cada archivo con su sesión y su formulario, con su tamaño y su huella", "bloque": 4, "pendiente": "P264"},
   {"id": "repeticion", "que": "Tabla de claves de repetición (`Idempotency-Key`)", "porque": "Contestar un reintento con la primera respuesta", "bloque": 2, "pendiente": "P264"},
   {"id": "codigos", "que": "Tabla de códigos de cuenta de `apd`, con la forma del módulo común del SIA", "porque": "Guardar los códigos de las cuentas de este sistema", "bloque": 3, "pendiente": "P265"},
+  {"id": "codigo-correo", "que": "Un tipo de código para confirmar un correo nuevo, que no sirva para crear ni restablecer la contraseña", "porque": "Que la propia persona cambie su correo en «Mi perfil», si se confirma P55", "bloque": 3, "pendiente": "P55"},
+  {"id": "cuentas-sin-confirmar", "que": "Marca de cuenta por confirmar, y función que borra las que nadie confirmó", "porque": "No conservar datos de quien no terminó su registro. Es una propuesta por aprobar: hoy ninguna cuenta se borra (R48). Nunca borra una cuenta del registro anterior ni una con algún trámite", "bloque": 3, "pendiente": "P294"},
+  {"id": "limites", "que": "Conteo de peticiones por conexión, por cuenta y por sesión, y de archivos en espera", "porque": "Aplicar los límites de la sección 2, con el módulo común del SIA si lo permite", "bloque": 2, "pendiente": "P294"},
   {"id": "aviso-cuenta-existente", "que": "Correo para quien ya tiene cuenta", "porque": "Avisarle a su dueño cuando alguien pide una cuenta con sus datos. Se agrega a la lista de correos y a la autorización que se pide al SIA", "bloque": 3, "pendiente": "P252"},
   {"id": "sesion-renovar", "que": "Permiso para anotar el último uso de `sesion_solicitante`", "porque": "Aplicar el cierre por falta de uso ya decidido", "bloque": 3, "pendiente": "P253"},
   {"id": "la-revisa", "que": "«La está revisando …» en la solicitud", "porque": "Decir en la bandeja quién tiene abierta cada solicitud", "bloque": 5, "pendiente": "P122"},

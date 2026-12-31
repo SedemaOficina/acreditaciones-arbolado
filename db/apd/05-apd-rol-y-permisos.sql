@@ -10,7 +10,8 @@
 -- La contraseña nunca va en este guion ni en el repositorio.
 --
 -- Este proyecto no lee territorio (decisión 4): la cuenta NO recibe territorio_lectura.
--- Nada se borra salvo lo que el sistema permite borrar: sesiones vencidas y requisitos de un curso.
+-- Nada se borra salvo lo que el sistema permite borrar: sesiones vencidas, requisitos de un curso, la fotografía anterior de la
+-- cuenta y el pase de lista del último día registrado por error (cada uno con su regla).
 
 DO $$
 BEGIN
