@@ -250,8 +250,9 @@ calificación mínima 7.0 en poda y 8.0 en dictaminador. Una calificación regis
   archivo anterior y conserva si estaba publicado; lo publicado y
   vigente sale de `apd.material_publicado`. No es público (decisión de Liber del 27/12/2026): la API lo entrega, lista y
   archivos, sólo a la persona en sesión con un trámite `lista_para_curso` o `inscrita`, y sólo el de esa acreditación.
-- **Nada se borra** salvo sesiones vencidas y requisitos de un curso. Un documento nuevo sustituye al
-  anterior sin borrarlo.
+- **Nada se borra** salvo sesiones vencidas, requisitos de un curso, la fotografía anterior de la cuenta (R50) y el pase de
+  lista del día del examen registrado por error, que queda en la bitácora (R55). Un documento nuevo sustituye al anterior sin
+  borrarlo.
 - **La hora** sale de `apd.ahora()`. Sólo en una base de pruebas se puede simular; en producción, simularla
   es un error. Qué base es lo dice `apd.entorno()`, que sólo quien administra la base puede reemplazar.
 - **Errores**: cada regla incumplida trae un mensaje para la persona y un código (`HINT apd:<codigo>`) para
@@ -408,8 +409,8 @@ pone el cierre del grupo, no una persona (`cierre_de_grupo`).
 cambios, también la adscripción y la cancelación), sus documentos y sus reposiciones; con otra cuenta, o sin el id,
 `no_es_de_la_persona` (decisión de Liber del 21/12/2026, bloque 183). Lo que lee lo acota la API (P159).
 
-La cuenta del servicio (`apd_api`) tiene lo mínimo para operar (`05-apd-rol-y-permisos.sql`): no borra salvo sesiones y
-requisitos de un curso, no escribe la bitácora, no pide folios ni abre expedientes, no crea objetos y su `search_path` es
+La cuenta del servicio (`apd_api`) tiene lo mínimo para operar (`05-apd-rol-y-permisos.sql`): no borra salvo sesiones,
+requisitos de un curso, la fotografía anterior y un pase de lista del último día, no escribe la bitácora, no pide folios ni abre expedientes, no crea objetos y su `search_path` es
 `apd, pg_temp`, sin `public` (D-10): nada que alguien cree en `public` se resuelve antes que lo del esquema. De las funciones
 que corren con los permisos de quien instala sólo puede llamar las cuatro que usan sus reglas (`registrar`,
 `anotar_correccion`, `factura_retirar` y `reabrir_aplicar`), y sólo desde un disparador; las demás son de su tabla
@@ -437,9 +438,23 @@ toda la base; si no, exigir PostgreSQL 15 o mayor). La instalación lo avisa (WA
    `probar-reglas.mjs` pasa completo sobre la restaurada. El resultado se anota en la bitácora del proyecto.
 5. `herramientas/probar-base.sh` hace todo esto en cada corrida (paso 7), con la huella en otra carpeta.
 
-**Lo que ese respaldo no trae.** `pg_dump` guarda el esquema y los datos, no las cuentas del servidor: la cuenta `apd_api` y sus
-ajustes se vuelven a crear con `db/apd/05-apd-rol-y-permisos.sql`, y su contraseña la pone quien administra. Los permisos sobre las
-tablas sí vienen en el respaldo, pero solo se restauran si la cuenta ya existe: primero la cuenta y después `pg_restore`.
+**Lo que ese respaldo no trae.** `pg_dump` guarda el esquema y los datos, no las cuentas del servidor (`apd_api`)
+ni lo que se le quitó a PUBLIC sobre la base. Los permisos sobre las tablas sí vienen, pero solo se restauran si la cuenta ya existe. En un
+servidor nuevo, quien administra la base lo hace en este orden (`05-apd-rol-y-permisos.sql` no sirve para el primer paso, porque
+necesita el esquema ya creado):
+
+1. Antes de restaurar, crea la cuenta con lo mismo que dice ese guion, y le pone contraseña con `\password apd_api`. Crea también la
+   cuenta dueña del esquema, si no existe, con el mismo nombre:
+
+   ```sql
+   CREATE ROLE apd_api LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 20;
+   ALTER ROLE apd_api SET search_path = apd, pg_temp;
+   ```
+
+2. Restaura con `pg_restore --exit-on-error`. Con eso quedan el esquema, los datos y los permisos de la cuenta.
+3. Después de restaurar, repite lo de la instalación: `REVOKE TEMPORARY ON DATABASE … FROM PUBLIC;` y, en PostgreSQL 13 y 14,
+   `REVOKE CREATE ON SCHEMA public FROM PUBLIC;`.
+4. Comprueba, conectado como `apd_api`, que `SHOW search_path` dice `apd, pg_temp` y que `CREATE TEMP TABLE x (y int)` se rechaza.
 
 **Los archivos** (documentos, fotografías, actas de reposición y material de estudio) viven fuera de la base, que solo guarda su
 clave y su huella. Por eso (auditoría 2026-12-29):

@@ -941,7 +941,7 @@
       "bloquea": "etapa 3",
       "desde": "2026-12-31",
       "titulo": "Límites de uso de la API y cuentas nuevas que nadie confirma",
-      "recomendacion": "El contrato propone cuántas veces se acepta cada llamada por conexión, por cuenta y por sesión, y cuántos archivos en espera (docs/CONTRATO-API.md, sección 2). Falta que el SIA diga si su módulo común lo permite y si las cifras son compatibles con las suyas. También se agrega una tarea que borra, a los 7 días, la cuenta nueva cuyo correo nadie confirmó; nunca una del registro anterior."
+      "recomendacion": "El contrato propone cuántas veces se acepta cada llamada por conexión, por cuenta y por sesión, y cuántos archivos en espera (docs/CONTRATO-API.md, sección 2). Falta que el SIA diga si su módulo común lo permite y si las cifras son compatibles con las suyas. Falta también que Liber decida una propuesta: borrar a los 7 días la cuenta nueva cuyo correo nadie confirmó y que no tiene trámite; nunca una del registro anterior. Hoy ninguna cuenta se borra (R48): si se acepta, se agrega a esa regla y al aviso de privacidad; si no, se quita la tarea del contrato."
     },
     {
       "id": "P295",

@@ -172,7 +172,7 @@ renueva (R63).
 | Facturación | Una o dos personas, para la suplencia | Sólo carga la factura del pago (PDF y XML) desde su bandeja, después de la cita. Sin factura la persona no entra a la espera de grupo. |
 | Coordinador(a) de capacitación | Instructores y Capacitación (clave capacitacion) | Asigna o cambia la persona instructora, confirma el grupo, ajusta con motivo su cupo y la hora de su examen, y mantiene el material de estudio. |
 | Instructor(a) | Personal de la Secretaría (clave instructor) | Sólo sus grupos: asistencia día por día, pase de lista del examen y aplicación del examen. Si conoce un hecho que amerite cancelar, lo informa. |
-| Directivo | Distinto de la administración del sistema | Consulta todo. Cancela acreditaciones con motivo y fundamento, reabre un cierre por error, desbloquea una cuenta y cancela solicitudes. |
+| Directivo | Distinto de la administración del sistema | Consulta los trámites de una persona, los grupos, las acreditaciones y «Configuración»; no abre las listas donde se atiende un trámite ni «Catálogos». Cancela acreditaciones con motivo y fundamento, reabre un cierre por error, desbloquea una cuenta y cancela solicitudes. |
 | Administración del sistema | Puede hacerlo todo | Todo lo anterior, y es la única que cambia la configuración de nivel A y B, los cupos, el calendario de días inhábiles y los catálogos. |
 | Público | Sin cuenta | Verifica una acreditación con su número (Vigente, Por iniciar, Vencida o Cancelada). |
 

@@ -68,14 +68,15 @@ Las rutas de este documento van después de la dirección de la API del proyecto
 
 ### Límites
 
-Cada llamada dice cuál le toca. Las cifras son la propuesta de este sistema y se confirman con el SIA (P294): si su servidor web ya
+Cada llamada dice cuál le toca. Las cifras son la propuesta de este sistema y se confirman con el SIA (P294): si el SIA
 pone un límite más corto, manda el suyo. Al llegar a uno, 429 `DEMASIADOS_INTENTOS` con `Retry-After`; la pantalla conserva lo
 escrito y dice cuándo volver a intentar.
 
 {{LIMITES}}
 
 En el Vivero, muchas personas comparten la misma conexión: por eso los límites por conexión son amplios y los estrechos van por
-cuenta o por código. Las llamadas del personal y las de solo lectura con sesión no llevan uno propio.
+cuenta o por código. La conexión es la que informa el servidor web, no la que escriba quien llama en una cabecera. Del personal solo
+se cuentan los archivos que sube; sus demás llamadas, y las de solo lectura con sesión, no llevan límite propio.
 
 ### Cabeceras de la respuesta
 

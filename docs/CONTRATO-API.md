@@ -80,7 +80,7 @@ Las rutas de este documento van después de la dirección de la API del proyecto
 
 ### Límites
 
-Cada llamada dice cuál le toca. Las cifras son la propuesta de este sistema y se confirman con el SIA (P294): si su servidor web ya
+Cada llamada dice cuál le toca. Las cifras son la propuesta de este sistema y se confirman con el SIA (P294): si el SIA
 pone un límite más corto, manda el suyo. Al llegar a uno, 429 `DEMASIADOS_INTENTOS` con `Retry-After`; la pantalla conserva lo
 escrito y dice cuándo volver a intentar.
 
@@ -90,14 +90,15 @@ escrito y dice cuándo volver a intentar.
 | Crear una cuenta | 10 por hora | 3 por hora con la misma CURP o el mismo correo | — | Desde la red del Vivero se registran varias personas; cada intento manda un correo |
 | Escribir un código | 30 cada 15 minutos | 5 por código: al quinto error el código deja de servir y se pide otro | — | Un código de 6 números no admite más intentos |
 | Pedir el código de contraseña olvidada | 10 por hora | 3 por hora | — | Cada petición manda un correo |
-| Entrar | 30 cada 15 minutos | los de la base: `intentos_maximos` (5) y la pausa que le sigue | — | El de la cuenta ya existe en la base; el de la conexión lo complementa |
+| Entrar | 100 cada 15 minutos | los de la base: `intentos_maximos` (5) y la pausa que le sigue | — | El de la cuenta ya existe en la base; el de la conexión deja entrar a un grupo completo de 25 personas desde la misma red |
 | Guardar algo con la sesión de la persona | — | — | 30 por hora | Un trámite completo usa menos de diez. La base conserva además su tope de solicitudes por día (`solicitudes_por_dia`) |
-| Subir un archivo | 10 por hora sin cuenta (la fotografía de «Crea tu cuenta») | — | 60 por hora; en espera, 20 archivos o 100 MB sin usar por sesión, lo que ocurra primero | Una solicitud lleva hasta 12 archivos de 5 MB y alguno se cambia; lo que nadie usa se borra a las 24 horas |
+| Subir un archivo | 30 por hora sin cuenta (la fotografía de «Crea tu cuenta») | — | 60 por hora la persona; 300 por hora el personal; en espera, 20 archivos o 100 MB sin usar por sesión, lo que ocurra primero | Una solicitud lleva hasta 12 archivos de 5 MB y alguno se cambia; cada cuenta nueva puede repetir su fotografía; el personal carga dos archivos por factura y los documentos de cada cita. Lo que nadie usa se borra a las 24 horas |
 | Entrar al examen con el código | 100 cada 15 minutos | 5 por código cada 15 minutos | — | Un grupo de hasta 25 personas entra al mismo tiempo desde la misma red |
 | Responder, dar señal y entregar el examen | — | — | 120 por minuto | Al volver la conexión se envían juntas las respuestas pendientes; perder una es peor que recibirla dos veces |
 
 En el Vivero, muchas personas comparten la misma conexión: por eso los límites por conexión son amplios y los estrechos van por
-cuenta o por código. Las llamadas del personal y las de solo lectura con sesión no llevan uno propio.
+cuenta o por código. La conexión es la que informa el servidor web, no la que escriba quien llama en una cabecera. Del personal solo
+se cuentan los archivos que sube; sus demás llamadas, y las de solo lectura con sesión, no llevan límite propio.
 
 ### Cabeceras de la respuesta
 
@@ -553,7 +554,7 @@ Descargar el XML de la factura. Bloque 5.
 
 Ver el acta de la reposición. Bloque 5.
 
-- **Quién:** Persona solicitante, con su sesión; Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Persona solicitante, con su sesión; Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `reposicion`, `atender-reposicion`, `tramites`
 - **Devuelve:** `reposicion.propia`
 
@@ -575,7 +576,7 @@ Quién entró, su perfil y cuántos pendientes hay en cada sección del menú. B
 
 Bandeja «Pendientes de revisión documental». Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `revision`
 - **Devuelve:** `persona.renglon`, `solicitud.renglon`, `documento.reenvio`, `revision.personal`, `organizacion.nombre`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`
 - **Depende de:** P122
@@ -585,7 +586,7 @@ Bandeja «Pendientes de revisión documental». Bloque 5.
 
 Una solicitud con todo lo necesario para decidirla. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `revisar`
 - **Devuelve:** `persona.atencion`, `foto.estado`, `solicitud.completa`, `documento.revision`, `revision.personal`, `acreditacion.renglon`, `requisito.publico`, `organizacion.nombre`, `carrera.lista`, `cita.personal`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `reduccion.vigente`, `solicitud.cotejo_pausa`
 - De las citas, solo los horarios ocupados, sin nombres.
@@ -594,7 +595,7 @@ Una solicitud con todo lo necesario para decidirla. Bloque 5.
 
 Registrar la revisión: validar con cita, observar o rechazar. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `revisar`
 - **Recibe:** formulario `revisar`
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`; ids de los documentos vigentes que se vieron
@@ -607,7 +608,7 @@ Registrar la revisión: validar con cita, observar o rechazar. Bloque 5.
 
 Agenda de citas de cotejo documental. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `citas`
 - **Devuelve:** `persona.renglon`, `solicitud.renglon`, `cita.personal`, `documento.reenvio`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `solicitud.cotejo_pausa`, `cita.cierra`
 
@@ -615,7 +616,7 @@ Agenda de citas de cotejo documental. Bloque 5.
 
 La cita de una persona, con sus documentos. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `cotejo`
 - **Devuelve:** `persona.atencion`, `foto.estado`, `solicitud.completa`, `cita.personal`, `documento.revision`, `requisito.publico`, `organizacion.nombre`, `acreditacion.renglon`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `solicitud.cotejo_pausa`, `solicitud.cita_motivo`, `solicitud.inasistencias`, `solicitud.cotejo_bloqueado`, `solicitud.factura_en_cita`, `cita.cierra`
 
@@ -623,7 +624,7 @@ La cita de una persona, con sus documentos. Bloque 5.
 
 Registrar lo que pasó en la cita. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `cotejo`
 - **Recibe:** formulario `cotejo`; archivos ya subidos: `constancia_situacion_fiscal`
 - **Comprueba que no haya cambiado:** cita: `id`, `resultado` y `pausada_en`
@@ -638,7 +639,7 @@ Registrar lo que pasó en la cita. Bloque 5.
 
 Quien llegó no es la persona: cierra la solicitud y bloquea la cuenta. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `cotejo`
 - **Recibe:** formulario `cita-bloquear`
 - **Comprueba que no haya cambiado:** cita: `id` y `resultado`
@@ -699,7 +700,7 @@ Cancelar la solicitud de una persona. Bloque 5.
 
 Cambiar la cita antes de su día. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Dirección; Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Dirección; Administración del sistema (parámetro `perfiles_atienden` y `perfiles_reabren`)
 - **Pantallas:** `ventanilla`
 - **Recibe:** formulario `cita-reprogramar`
 - **Comprueba que no haya cambiado:** cita: `id` y `programada_en`
@@ -799,7 +800,7 @@ Dar de baja a una persona del grupo. Bloque 5.
 
 Cambiar la semana de un grupo por confirmar. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Instructores y Capacitación; Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Instructores y Capacitación; Administración del sistema (parámetro `perfiles_arman_grupos` y `perfiles_asignan_instructor`)
 - **Pantallas:** `grupos`
 - **Comprueba que no haya cambiado:** grupo: `estado` y `fecha_inicio`
 - **Guarda:** `grupo` (cambia fecha_inicio, hora_entrada)
@@ -1032,7 +1033,7 @@ Entregar la credencial, reponerla y consultar o cancelar una acreditación.
 
 Credenciales por entregar y las que esperan a que la institución de gobierno liquide. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `credenciales`
 - **Devuelve:** `persona.renglon`, `solicitud.renglon`, `acreditacion.renglon`, `grupo.completo`, `inscripcion.basica`, `examen.resultado`, `documento.reenvio`, `parametro.publico`, `solicitud.espera_liquidacion`
 
@@ -1040,7 +1041,7 @@ Credenciales por entregar y las que esperan a que la institución de gobierno li
 
 Entregar la credencial de una persona. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `entregar`
 - **Devuelve:** `persona.atencion`, `foto.estado`, `solicitud.renglon`, `acreditacion.renglon`, `examen.resultado`, `inscripcion.basica`, `grupo.completo`, `documento.revision`, `parametro.publico`, `dias.inhabiles`, `curso.reglas`, `acreditacion.entrega_deshecha_en`, `solicitud.espera_liquidacion`
 
@@ -1048,7 +1049,7 @@ Entregar la credencial de una persona. Bloque 5.
 
 Emitir la acreditación que esperaba a que la institución de gobierno liquidara. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `entregar`
 - **Comprueba que no haya cambiado:** solicitud: `estado` y `estado_desde`
 - **Guarda:** `acreditacion` (alta)
@@ -1060,7 +1061,7 @@ Emitir la acreditación que esperaba a que la institución de gobierno liquidara
 
 Registrar la entrega con la fotografía de la credencial y el comprobante firmado. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `entregar`
 - **Recibe:** archivos ya subidos: `foto_credencial`, `acuse_entrega`
 - **Guarda:** `documento` (alta) · `acreditacion` (cambia entregada_en)
@@ -1116,7 +1117,7 @@ Deshacer una entrega registrada por error. Bloque 5.
 
 Reposiciones por atender. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `reposiciones`
 - **Devuelve:** `persona.nombre`, `acreditacion.renglon`, `reposicion.personal`, `parametro.publico`
 
@@ -1124,7 +1125,7 @@ Reposiciones por atender. Bloque 5.
 
 Una reposición. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `atender-reposicion`
 - **Devuelve:** `persona.atencion`, `acreditacion.renglon`, `reposicion.personal`, `factura.renglon`, `cuota.vigente`, `parametro.publico`
 
@@ -1132,7 +1133,7 @@ Una reposición. Bloque 5.
 
 Aceptar el acta o decir qué debe corregir. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `atender-reposicion`
 - **Recibe:** formulario `reposicion-acta`
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
@@ -1145,7 +1146,7 @@ Aceptar el acta o decir qué debe corregir. Bloque 5.
 
 Entregar la credencial repuesta con su factura. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `atender-reposicion`
 - **Recibe:** formulario `reposicion-entrega`; archivos ya subidos: `factura_xml`
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
@@ -1158,7 +1159,7 @@ Entregar la credencial repuesta con su factura. Bloque 5.
 
 Cancelar una reposición. Bloque 5.
 
-- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema
+- **Quién:** Atención de trámites (revisión y cotejo documental); Administración del sistema (parámetro `perfiles_atienden`)
 - **Pantallas:** `atender-reposicion`
 - **Recibe:** formulario `reposicion-cancelar`
 - **Comprueba que no haya cambiado:** reposición: `estado` y `estado_desde`
@@ -1491,7 +1492,7 @@ Están los códigos de `db/apd/03-apd-reglas.sql`. Los de 500 significan que el 
 | Cerrar lo que no se corrigió a tiempo | cada noche | Se agrega (hueco «cierre-correccion») | S4 |
 | Encolar recordatorios y avisos de vencimiento | cada mañana | Se agrega (hueco «avisos-programados») | S3, T1, G3, A2, A3, A4, A5, A6, A7 |
 | Borrar archivos que ningún formulario citó, claves de repetición y sesiones vencidas | cada noche | Se agrega (hueco «archivos-en-espera») | — |
-| Borrar las cuentas nuevas cuyo correo nadie confirmó en 7 días | cada noche | Se agrega (hueco «cuentas-sin-confirmar») | — |
+| Borrar las cuentas nuevas cuyo correo nadie confirmó en 7 días (propuesta, P294) | cada noche | Se agrega (hueco «cuentas-sin-confirmar») | — |
 | Recalcular calificaciones cuando se corrige la respuesta de una pregunta | a pedido | Se agrega (hueco «examen») | G4 |
 
 Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
@@ -1502,7 +1503,7 @@ Lo que se agrega en cada bloque, con su pendiente. No se construye aquí.
 | `repeticion` | Tabla de claves de repetición (`Idempotency-Key`) | Contestar un reintento con la primera respuesta | 2 | P264 |
 | `codigos` | Tabla de códigos de cuenta de `apd`, con la forma del módulo común del SIA | Guardar los códigos de las cuentas de este sistema | 3 | P265 |
 | `codigo-correo` | Un tipo de código para confirmar un correo nuevo, que no sirva para crear ni restablecer la contraseña | Que la propia persona cambie su correo en «Mi perfil», si se confirma P55 | 3 | P55 |
-| `cuentas-sin-confirmar` | Marca de cuenta por confirmar, y función que borra las que nadie confirmó | No conservar datos de quien no terminó su registro ni ocupar su CURP y su correo. Nunca borra una cuenta del registro anterior ni una con algún trámite | 3 | P294 |
+| `cuentas-sin-confirmar` | Marca de cuenta por confirmar, y función que borra las que nadie confirmó | No conservar datos de quien no terminó su registro. Es una propuesta por aprobar: hoy ninguna cuenta se borra (R48). Nunca borra una cuenta del registro anterior ni una con algún trámite | 3 | P294 |
 | `limites` | Conteo de peticiones por conexión, por cuenta y por sesión, y de archivos en espera | Aplicar los límites de la sección 2, con el módulo común del SIA si lo permite | 2 | P294 |
 | `aviso-cuenta-existente` | Correo para quien ya tiene cuenta | Avisarle a su dueño cuando alguien pide una cuenta con sus datos. Se agrega a la lista de correos y a la autorización que se pide al SIA | 3 | P252 |
 | `sesion-renovar` | Permiso para anotar el último uso de `sesion_solicitante` | Aplicar el cierre por falta de uso ya decidido | 3 | P253 |

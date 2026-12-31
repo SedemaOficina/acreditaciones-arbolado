@@ -4466,12 +4466,14 @@ Liber en ficha.
 - **Versiones.** La credencial, el comprobante de recepción y el modelo de resolución citan los Lineamientos 0.20 (decían 0.11), y la
   versión se escribe en un solo lugar. Los documentos vigentes ya no llevan a mano la versión del sistema.
 - **Contrato 0.2.** Límites de uso con cifra por llamada (propuesta, P294), la clave de repetición va con su sesión, orden de los
-  candados y un solo reintento ante un cruce, cabeceras de las respuestas, y la tarea que borra cuentas nuevas sin confirmar.
+  candados y un solo reintento ante un cruce, y cabeceras de las respuestas. Propone además borrar a los 7 días las cuentas nuevas
+  sin confirmar; falta que Liber lo decida (P294). El contrato compara todos los parámetros de perfiles con sus llamadas.
 - **Cambio de correo (P55).** El contrato propone que lo haga la persona con un código al correo nuevo, como ya dicen «Mi perfil» y los
   lineamientos. Falta que Liber lo confirme.
 - **Servidor web.** `servidor-web/` trae el fragmento y sus cabeceras (P295). Al probarlo con nginx y todas las páginas se vieron dos
   cosas que habrían fallado en el SIA: las páginas de error necesitan su propia política y los módulos del visor de PDF, su tipo.
-- **Respaldo.** Cómo se respaldan los archivos junto con la base, qué no trae `pg_dump` y cómo se comprueba al restaurar.
+- **Respaldo.** Cómo se respaldan los archivos junto con la base, qué no trae `pg_dump`, en qué orden se restaura en un servidor
+  nuevo y cómo se comprueba.
 - **Restos.** Los avisos por correo usan las mismas claves en todas partes; se corrigieron R40, R48, R63, R64, R65 y R75, el calendario de
   días inhábiles, los parámetros del examen y las licencias de qrcode-generator y ESLint.
 - No cambian la base, los permisos, los correos ni las pantallas, salvo la versión citada en esos tres documentos.

@@ -1,5 +1,5 @@
 // PROBAR CABECERAS · Abre todas las páginas de sitio/ servidas por nginx con el fragmento de servidor-web/, en una carpeta
-// temporal y con los tres datos del SIA sustituidos, y revisa que ninguna cabecera estorbe: sin violaciones de la política de
+// temporal y con los datos del SIA sustituidos, y revisa que ninguna cabecera estorbe: sin violaciones de la política de
 // contenido, sin archivos rechazados por su tipo, y con el visor de PDF y las páginas de error funcionando.
 // No corre en GitHub (necesita nginx): se corre al cambiar servidor-web/ o la política. Uso: npm run probar-cabeceras
 import { execFileSync, spawn } from 'node:child_process';
@@ -21,17 +21,18 @@ cpSync(join(raiz, 'sitio'), join(tmp, 'web', sitio), { recursive: true });
 execFileSync('chmod', ['-R', 'a+rX', tmp]);
 for (const f of readdirSync(join(raiz, 'servidor-web')).filter((x) => x.endsWith('.conf'))) {
   writeFileSync(join(tmp, 'fragmentos', f), readFileSync(join(raiz, 'servidor-web', f), 'utf8').replaceAll('/RUTA/DE/LOS/FRAGMENTOS', join(tmp, 'fragmentos'))
-    .replaceAll('/RUTA/QUE/DEFINE/EL/SIA', join(tmp, 'web')).replaceAll('BACKEND_DEL_SIA', `127.0.0.1:${API}`).replaceAll('<sitio>', sitio));
+    .replaceAll('/RUTA/QUE/DEFINE/EL/SIA', join(tmp, 'web')).replaceAll('BACKEND_DEL_SIA', `127.0.0.1:${API}`).replaceAll('ZONA_DE_LA_ENTRADA', 'entrada').replaceAll('<sitio>', sitio));
 }
 writeFileSync(join(tmp, 'nginx.conf'), `daemon off; pid ${tmp}/pid; error_log ${tmp}/error.log; events {}
 http { include /etc/nginx/mime.types; default_type application/octet-stream; access_log off; client_body_temp_path ${tmp}/c; proxy_temp_path ${tmp}/p; fastcgi_temp_path ${tmp}/f; uwsgi_temp_path ${tmp}/u; scgi_temp_path ${tmp}/s;
-limit_req_zone $binary_remote_addr zone=auth:1m rate=1r/m;
+limit_req_zone $binary_remote_addr zone=entrada:1m rate=1r/m;
 server { listen 127.0.0.1:${PUERTO}; include ${tmp}/fragmentos/apd.conf; } }`);
 
 const fallas = [];
 let revisadas = 0;
 const comprueba = (ok, que) => { revisadas += 1; if (!ok) fallas.push(que); };
-const api = createServer((q, r) => { r.writeHead(503, { 'Content-Type': 'application/json' }); r.end('{"codigo":"SIN_SERVICIO"}'); }).listen(API, '127.0.0.1');
+const recibidas = [];
+const api = createServer((q, r) => { recibidas.push([q.method, q.url, q.headers['x-forwarded-for']]); r.writeHead(503, { 'Content-Type': 'application/json' }); r.end('{"codigo":"SIN_SERVICIO"}'); }).listen(API, '127.0.0.1');
 const nginx = spawn('nginx', ['-p', tmp, '-c', join(tmp, 'nginx.conf')], { stdio: 'inherit' });
 const url = `http://127.0.0.1:${PUERTO}/${sitio}/`;
 const espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -51,8 +52,16 @@ try {
   }
   const redirige = await fetch(url.slice(0, -1), { redirect: 'manual' });
   comprueba(redirige.status === 301 && redirige.headers.get('location') === `/${sitio}/`, 'la ruta sin diagonal no lleva a la que la tiene');
-  await pide('api/sesion', { method: 'POST' });
-  comprueba((await pide('api/sesion', { method: 'POST' })).status === 429, 'la entrada no contesta 429 al pasar del límite');
+  // La entrada: el límite cuenta solo los POST; consultar la sesión y salir nunca se frenan
+  const sesion = async (method) => (await pide('api/sesion', { method, headers: { 'X-Forwarded-For': '203.0.113.9' } })).status;
+  for (const m of ['GET', 'GET', 'DELETE', 'DELETE']) comprueba(await sesion(m) === 503, `${m} de la sesión se frena antes de entrar`);
+  comprueba(await sesion('POST') === 503, 'consultar la sesión gasta el límite de la entrada');
+  comprueba(await sesion('POST') === 429, 'la entrada no contesta 429 al pasar del límite');
+  for (const m of ['GET', 'DELETE']) comprueba(await sesion(m) === 503, `${m} de la sesión se frena después de llegar al límite`);
+  const enApi = recibidas.filter(([, u]) => u === '/api/apd/sesion');
+  comprueba(enApi.map(([m]) => m).join() === 'GET,GET,DELETE,DELETE,POST,GET,DELETE', `a la API llegaron ${enApi.map(([m]) => m).join()}`);
+  comprueba(recibidas.every(([, , de]) => de === '127.0.0.1'), 'la API recibe la conexión que escribió quien llama y no la que ve el servidor web');
+  comprueba((await pide('entrada-interna')).status === 404, 'la dirección interna de la entrada se puede pedir desde fuera');
 
   navegador = await chromium.launch();
   const contexto = await navegador.newContext();
